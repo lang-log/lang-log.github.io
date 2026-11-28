@@ -1,7 +1,7 @@
 'use strict';
 // Parts of a record page that need JavaScript (the page is complete without them):
 // - the Hugging Face models section, filled from the Hub when it scrolls into view;
-// - the Tree section, whose button asks dist/components/tree/tree.js to draw the branch;
+// - the Tree section, whose button asks dist/components/tree/tree.js to list the branch;
 // - country and script names and percentages, which the browser writes in the page's
 //   language (Intl), so no dictionary.
 (() => {
@@ -60,8 +60,6 @@
       window.LangLogTree.start();
     };
     button.addEventListener('click', start);
-    // A shared link to a drawn tree (?view=tree or other tree state) opens with the tree.
-    if (['view', 'x'].some((k) => new URLSearchParams(location.search).has(k))) start();
   }
   const hf = document.getElementById('hf-models');
   if (hf && window.LanguageModels) {

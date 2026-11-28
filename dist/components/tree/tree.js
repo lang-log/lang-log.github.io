@@ -1,38 +1,34 @@
 'use strict';
-// The classification tree of Lang Log, inside every record page (the branch below
-// that record: outline and zoomable tree) and on the top page (the members that open
-// under each row of the list, and the tree downloads). Every record has its own static
-// page; this script only draws the outline and the tree, and choosing a record opens
-// its page.
+// The classification tree of Lang Log, inside every record page (the outline of the branch
+// below that record) and on the top page (the members that open under each row of the list,
+// and the tree downloads). Every record has its own static page; this script only fills the
+// outline, and choosing a record opens its page. The list is the only view (issue #93, and on
+// record pages the owner's request of 2026-11-28): the tree is drawn only into the SVG download.
 //
 // Markup: one or more elements .atlas (atlas_html() in tools/components/tree.py), each with
 //   data-base  path from the page to the site root ("" on the top page, "../" ...);
-//   data-root  (record pages) the record whose branch is drawn;
+//   data-root  (record pages) the record whose branch is listed;
 //   data-src   (record pages) the source of that branch: glottolog, wals or a study id.
-// Each is drawn on its own, and finds its parts by class inside itself (.tree-outline,
-// .tree-viewport ...), so a page may hold more than one tree.
-// The top page has no tree view of its own (issue #93: the list and the tree are one):
-// its list (dist/components/explorer/explorer.js) opens each row into its members with members(), the
-// Download menu exports the whole tree, and dist/components/explorer/explorer.js narrows both to the languages
-// that match its conditions (window.LangLogTree.setMatch). The data is loaded on the
-// first opened row or download. Search has its own page, <site>/q?q=<terms>
-// (dist/q.html, dist/components/search-results/search-results.js).
-//
-// URL state (query string): x/y/z (tree centre and zoom); on record pages also
-// view=tree.
+// Each is mounted on its own, and finds its parts by class inside itself (.tree-outline,
+// .tree-export ...), so a page may hold more than one tree.
+// The top page's list (dist/components/explorer/explorer.js) opens each row into its members
+// with members(), the Download menu exports the whole tree, and
+// dist/components/explorer/explorer.js narrows both to the languages that match its conditions
+// (window.LangLogTree.setMatch). The data is loaded on the first opened row or download.
+// Search has its own page, <site>/q?q=<terms> (dist/q.html,
+// dist/components/search-results/search-results.js).
 (() => {
   const hosts = [...document.querySelectorAll('.atlas')];
   if (!hosts.length) return;
-  // The page's font stack (--font in style.css, which follows the interface language), for the canvas and the SVG export.
+  // The page's font stack (--font in style.css, which follows the interface language), for the SVG export.
   const siteFont = () => getComputedStyle(document.body).fontFamily;
-  const fmt = (n) => n.toLocaleString(),
-    esc = (s) =>
-      String(s ?? '').replace(
-        /[&<>"']/g,
-        (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
-      );
+  const esc = (s) =>
+    String(s ?? '').replace(
+      /[&<>"']/g,
+      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+    );
 
-  // One tree: its own state, drawing and controls, inside `host`.
+  // One tree: its own state and controls, inside `host`.
   function mount(host) {
     // A part of this tree, by its class (.tree-<part>).
     const $ = (part) => host.querySelector('.tree-' + part);
@@ -44,20 +40,8 @@
       unified,
       nodes,
       sourcePaths = {},
-      display = 'list',
-      positions = [],
-      scale = 1,
-      tx = 0,
-      ty = 0,
-      width = 800,
-      height = 500,
-      dirty = false,
-      customView = false,
-      restoring = false,
-      viewTimer = 0;
-    const bySource = new Map(),
-      canvas = $('canvas'),
-      ctx = canvas.getContext('2d');
+      positions = [];
+    const bySource = new Map();
     const children = (sid, id) => bySource.get(sid + '|' + id) || [],
       source = (id) => unified.sources[id],
       title = (id) => source(id)?.title || id;
@@ -72,10 +56,6 @@
             .trim() || '#' + h);
     // One colour for every node: all records are languoids, so the tree does not mark them by kind.
     const col = () => tok('397b7b');
-    const round = (v, d) => {
-      const f = 10 ** d;
-      return Math.round(v * f) / f;
-    };
     // Glottolog records to draw on the top page while conditions are set (the matching
     // languages, their ancestors and their dialects), or null for every record.
     let keep = null,
@@ -86,67 +66,6 @@
       if (data.nodes[id]) return base + window.LineagePaths.url(id);
       if (sourcePaths[id]) return base + sourcePaths[id];
       return base + 'record.html?domain=language&id=' + encodeURIComponent(id);
-    }
-    function open(id) {
-      location.href = pageURL(id);
-    }
-
-    function stateURL() {
-      const p = new URLSearchParams(location.search);
-      for (const k of branchPage ? ['view', 'x', 'y', 'z'] : ['x', 'y', 'z']) p.delete(k);
-      if (display === 'chart') {
-        if (branchPage) p.set('view', 'tree');
-        if (customView) {
-          p.set('x', String(round((width / 2 - tx) / scale, 0)));
-          p.set('y', String(round((height / 2 - ty) / scale, 0)));
-          p.set('z', String(Number(scale.toPrecision(4))));
-        }
-      }
-      const u = new URL(location.href);
-      u.search = p.toString();
-      return u;
-    }
-    function saveURL(push) {
-      if (restoring || !data) return;
-      const u = stateURL();
-      if (u.href === location.href) return;
-      try {
-        history[push ? 'pushState' : 'replaceState'](null, '', u);
-      } catch {
-        /* the browser refused (rate limit): keep the old URL */
-      }
-    }
-    function viewMoved() {
-      customView = true;
-      requestDraw();
-      clearTimeout(viewTimer);
-      viewTimer = setTimeout(() => saveURL(false), 400);
-    }
-    function applyURL() {
-      const p = new URLSearchParams(location.search);
-      restoring = true;
-      try {
-        display = branchPage && p.get('view') === 'tree' ? 'chart' : 'list';
-        showDisplay();
-        if (display === 'list') renderOutline();
-        else {
-          resize();
-          layout();
-          const x = parseFloat(p.get('x')),
-            y = parseFloat(p.get('y')),
-            z = parseFloat(p.get('z'));
-          if ([x, y, z].every(Number.isFinite) && z > 0) {
-            scale = Math.max(0.0001, Math.min(20, z));
-            tx = width / 2 - x * scale;
-            ty = height / 2 - y * scale;
-            customView = true;
-            requestDraw();
-          }
-        }
-        syncButtons();
-      } finally {
-        restoring = false;
-      }
     }
     function ancestors(id) {
       const a = [],
@@ -181,8 +100,7 @@
           }
         }
       }
-      if (display === 'chart') layout();
-      else renderOutline();
+      renderOutline();
     }
 
     // Outline: each row links to the record's page; opening a row shows its members
@@ -275,19 +193,7 @@
       out.appendChild(intro);
       for (const a of unified.anchors.__unplaced__ || []) out.appendChild(makeSourceBranch(a));
     }
-    function syncButtons() {
-      // The top page has no List / Tree switch: it draws the tree only.
-      $('list-button')?.setAttribute('aria-pressed', String(display === 'list'));
-      $('chart-button')?.setAttribute('aria-pressed', String(display === 'chart'));
-    }
-    function showDisplay() {
-      if ($('outline')) $('outline').hidden = display !== 'list';
-      // The top page never shows the canvas; it keeps only the Download menu.
-      $('viewport').hidden = !branchPage || display === 'list';
-      if ($('collapse')) $('collapse').hidden = display !== 'list';
-    }
-
-    // Zoomable tree on a canvas.
+    // The tree for the SVG download: every record's place in a drawing.
     function layout() {
       if (!data) return;
       positions = [];
@@ -324,11 +230,6 @@
             leaf += 7;
           }
       }
-      $('title').textContent = branchPage ? nodes[rootId].name : 'Independent roots & alternatives';
-      $('count').textContent =
-        fmt(positions.length) +
-        ' displayed occurrences · shared IDs may appear in multiple hypotheses';
-      fit();
     }
     function bounds() {
       if (!positions.length) return { x: 0, y: 0, w: 500, h: 500 };
@@ -344,129 +245,8 @@
       }
       return { x: minx, y: miny, w: maxx - minx + 280, h: maxy - miny + 40 };
     }
-    function fit() {
-      customView = false;
-      const b = bounds();
-      scale = Math.max(
-        0.0001,
-        Math.min((width - 60) / Math.max(b.w, 50), (height - 140) / Math.max(b.h, 50), 1.2),
-      );
-      tx = (width - b.w * scale) / 2 - b.x * scale;
-      ty = 100 + (height - 130 - b.h * scale) / 2 - b.y * scale;
-      requestDraw();
-    }
-    function requestDraw() {
-      if (display !== 'chart' || dirty) return;
-      dirty = true;
-      requestAnimationFrame(draw);
-    }
-    function draw() {
-      dirty = false;
-      ctx.clearRect(0, 0, width, height);
-      if (!nodes) return;
-      for (const p of positions) {
-        const x = p.x * scale + tx,
-          y = p.y * scale + ty,
-          par = p.parent;
-        if (par) {
-          const px = par.x * scale + tx,
-            py = par.y * scale + ty;
-          if (
-            Math.max(px, x) < -20 ||
-            Math.min(px, x) > width + 20 ||
-            Math.max(py, y) < -20 ||
-            Math.min(py, y) > height + 20
-          )
-            continue;
-          ctx.beginPath();
-          ctx.moveTo(px, py);
-          ctx.bezierCurveTo((px + x) / 2, py, (px + x) / 2, y, x, y);
-          ctx.strokeStyle = p.attachment
-            ? tok('976bb0')
-            : p.sid === 'glottolog'
-              ? col(nodes[p.id])
-              : tok('bc9156');
-          ctx.setLineDash(p.attachment ? [4, 4] : []);
-          ctx.globalAlpha = 0.5;
-          ctx.lineWidth = p.id === rootId ? 2 : 0.7;
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
-        if (x < -250 || x > width + 30 || y < -30 || y > height + 30) continue;
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = col(nodes[p.id]);
-        ctx.beginPath();
-        ctx.arc(
-          x,
-          y,
-          p.id === rootId ? 4 : Math.max(0.4, Math.min(2.5, scale * 2)),
-          0,
-          Math.PI * 2,
-        );
-        ctx.fill();
-        if (scale > 0.55 || p.id === rootId) {
-          ctx.font =
-            (window.matchMedia('(max-width:700px)').matches ? '16px ' : '11px ') + siteFont();
-          ctx.fillStyle = tok('2d463c');
-          ctx.fillText(
-            nodes[p.id].name + (p.attachment ? ' [' + title(p.sid) + ']' : ''),
-            x + 7,
-            y + 3,
-          );
-        }
-      }
-      ctx.globalAlpha = 1;
-    }
-    function resize() {
-      const box = $('viewport').getBoundingClientRect();
-      if (!box.width || !box.height) return;
-      const cx = (width / 2 - tx) / scale,
-        cy = (height / 2 - ty) / scale;
-      width = box.width;
-      height = box.height;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (!nodes) return;
-      if (customView) {
-        tx = width / 2 - cx * scale;
-        ty = height / 2 - cy * scale;
-        requestDraw();
-      } else fit();
-    }
-    function zoom(f, x = width / 2, y = height / 2) {
-      const next = Math.max(0.0001, Math.min(20, scale * f)),
-        r = next / scale;
-      tx = x - (x - tx) * r;
-      ty = y - (y - ty) * r;
-      scale = next;
-      viewMoved();
-    }
-    function nearest(x, y) {
-      let best = null,
-        dist = 100;
-      for (const p of positions) {
-        const d = (x - p.x * scale - tx) ** 2 + (y - p.y * scale - ty) ** 2;
-        if (d < dist) {
-          dist = d;
-          best = p;
-        }
-      }
-      return best;
-    }
-    function setDisplay(d) {
-      display = d;
-      showDisplay();
-      syncButtons();
-      if (d === 'chart') {
-        resize();
-        layout();
-      } else renderOutline();
-      saveURL(true);
-    }
     function exportSVG() {
-      if (!positions.length) layout();
+      layout();
       const b = bounds(),
         pad = 300,
         w = b.w + 2 * pad,
@@ -500,97 +280,16 @@
       setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     }
 
-    const pointers = new Map();
-    let moved = false,
-      down = null,
-      pinch = 0;
-    canvas.addEventListener('pointerdown', (e) => {
-      canvas.setPointerCapture(e.pointerId);
-      pointers.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
-      down = { x: e.offsetX, y: e.offsetY };
-      moved = false;
-      if (pointers.size === 2) {
-        const [a, b] = [...pointers.values()];
-        pinch = Math.hypot(a.x - b.x, a.y - b.y);
-      }
-    });
-    canvas.addEventListener('pointermove', (e) => {
-      if (pointers.has(e.pointerId)) {
-        const old = pointers.get(e.pointerId);
-        pointers.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
-        if (pointers.size === 2) {
-          const [a, b] = [...pointers.values()],
-            d = Math.hypot(a.x - b.x, a.y - b.y);
-          if (pinch) zoom(d / pinch, (a.x + b.x) / 2, (a.y + b.y) / 2);
-          pinch = d;
-          moved = true;
-        } else {
-          tx += e.offsetX - old.x;
-          ty += e.offsetY - old.y;
-          if (Math.hypot(e.offsetX - down.x, e.offsetY - down.y) > 4) moved = true;
-          viewMoved();
-        }
-        $('tooltip').hidden = true;
-        return;
-      }
-      const p = nearest(e.offsetX, e.offsetY);
-      if (p) {
-        $('tooltip').textContent = nodes[p.id].name + ' · ' + title(p.sid);
-        $('tooltip').style.left = Math.max(5, Math.min(width - 220, e.offsetX + 12)) + 'px';
-        $('tooltip').style.top = Math.max(5, e.offsetY - 35) + 'px';
-        $('tooltip').hidden = false;
-      } else $('tooltip').hidden = true;
-    });
-    canvas.addEventListener('pointerup', (e) => {
-      pointers.delete(e.pointerId);
-      if (!moved) {
-        const p = nearest(e.offsetX, e.offsetY);
-        if (p) open(p.id);
-      }
-      pinch = 0;
-    });
-    canvas.addEventListener('pointercancel', (e) => {
-      pointers.delete(e.pointerId);
-      moved = true;
-    });
-    canvas.addEventListener('pointerleave', () => {
-      $('tooltip').hidden = true;
-    });
-    canvas.addEventListener(
-      'wheel',
-      (e) => {
-        e.preventDefault();
-        zoom(Math.exp(-e.deltaY * 0.0015), e.offsetX, e.offsetY);
-      },
-      { passive: false },
-    );
-
-    if ($('list-button')) {
-      $('list-button').onclick = () => setDisplay('list');
-      $('chart-button').onclick = () => setDisplay('chart');
+    if ($('collapse'))
       $('collapse').onclick = () =>
         host.querySelectorAll('.tree-outline details[open]').forEach((e) => (e.open = false));
-    }
-    $('minus').onclick = () => zoom(1 / 1.5);
-    $('plus').onclick = () => zoom(1.5);
-    $('fit').onclick = () => {
-      fit();
-      saveURL(false);
-    };
     $('export').onclick = () => {
-      load().then(() => {
-        if (display !== 'chart') layout();
-        exportSVG();
-      });
+      load().then(exportSVG);
     };
-    window.addEventListener('popstate', applyURL);
-    new ResizeObserver(resize).observe($('viewport'));
     document.addEventListener('themechange', () => {
       for (const k in tc) delete tc[k];
-      requestDraw();
     });
-
-    // Record pages load the data only when the visitor asks for the tree (dist/record-page.js);
+    // Record pages load the data only when the tree is shown (dist/record-page.js);
     // the top page when a row of its list is first opened or the tree is downloaded.
     let loading = null;
     function load() {
@@ -626,12 +325,8 @@
       started = true;
       host.hidden = false;
       // The top page shows only the Download menu; its data waits for the first use.
-      if (!branchPage) {
-        showDisplay();
-        return;
-      }
-      $('count').textContent = 'Loading records…';
-      if ($('outline')) $('outline').innerHTML = '<p class="outline-empty">Loading records…</p>';
+      if (!branchPage) return;
+      $('outline').innerHTML = '<p class="outline-empty">Loading records…</p>';
       load()
         .then(() => {
           if (branchPage && !nodes[rootId]) {
@@ -639,13 +334,11 @@
               '<p class="load-error">This record is not in the tree data.</p>';
             return;
           }
-          applyURL();
+          renderOutline();
         })
         .catch((e) => {
-          if ($('outline'))
-            $('outline').innerHTML =
-              '<p class="load-error">' + esc(e.message) + '. Reload to retry.</p>';
-          $('count').textContent = e.message;
+          $('outline').innerHTML =
+            '<p class="load-error">' + esc(e.message) + '. Reload to retry.</p>';
           console.error(e);
         });
     }

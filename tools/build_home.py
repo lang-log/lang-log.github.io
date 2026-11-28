@@ -175,8 +175,8 @@ def families_html():
     # conditions shared by the views (tools/components/explorer.py), the map, then the
     # list. dist/components/explorer/explorer.js runs them; without JavaScript only the list
     # is shown (the map's points are drawn by the script, so its view starts hidden). The
-    # list carries the tree's Download menu (issue #93); its canvas stays hidden on this
-    # page and is drawn only for the SVG export (dist/components/tree/tree.js).
+    # list carries the tree's Download menu (issue #93), whose SVG entry draws the tree
+    # (dist/components/tree/tree.js).
     total = len(condition_languages(glottolog()))
     return (
         explore_open("home-section home-views", "", total, section_id="families")
