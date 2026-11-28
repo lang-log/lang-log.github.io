@@ -88,6 +88,7 @@ text:
     sign_languages: "Gebarentalen"
     writing_systems: "Schriftsystemen"
     dark_theme: "Donker thema"
+    menu: "Menu"
   map_view:
     about_this_map: "Over deze kaart"
     colour_by: "Kleuren op"

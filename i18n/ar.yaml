@@ -88,6 +88,7 @@ text:
     sign_languages: "لغات الإشارة"
     writing_systems: "أنظمة الكتابة"
     dark_theme: "الوضع الداكن"
+    menu: "القائمة"
   map_view:
     about_this_map: "حول هذه الخريطة"
     colour_by: "التلوين بحسب"

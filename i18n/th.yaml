@@ -88,6 +88,7 @@ text:
     sign_languages: "ภาษามือ"
     writing_systems: "ระบบการเขียน"
     dark_theme: "ธีมมืด"
+    menu: "เมนู"
   map_view:
     about_this_map: "เกี่ยวกับแผนที่นี้"
     colour_by: "ระบายสีตาม"

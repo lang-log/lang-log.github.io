@@ -88,6 +88,7 @@ text:
     sign_languages: "수어"
     writing_systems: "문자 체계"
     dark_theme: "어두운 테마"
+    menu: "메뉴"
   map_view:
     about_this_map: "이 지도에 대하여"
     colour_by: "색 구분 특성"

@@ -88,6 +88,7 @@ text:
     sign_languages: "Línguas de sinais"
     writing_systems: "Sistemas de escrita"
     dark_theme: "Tema escuro"
+    menu: "Menu"
   map_view:
     about_this_map: "Sobre este mapa"
     colour_by: "Colorir por"

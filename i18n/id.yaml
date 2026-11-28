@@ -88,6 +88,7 @@ text:
     sign_languages: "Bahasa isyarat"
     writing_systems: "Sistem tulisan"
     dark_theme: "Tema gelap"
+    menu: "Menu"
   map_view:
     about_this_map: "Tentang peta ini"
     colour_by: "Warnai menurut"
