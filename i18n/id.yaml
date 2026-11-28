@@ -49,7 +49,6 @@ text:
     date_unknown: "Tanggal tidak diketahui"
     sources_scope_lang_log_by: "Sumber dan cakupan · Lang Log by yoshi"
   records:
-    top: "Beranda"
     classification_by_source: "Klasifikasi menurut sumber"
     placement: "Penempatan:"
     other_direct_members: "Anggota langsung lain:"
@@ -341,6 +340,8 @@ text:
     reset_view: "Atur ulang tampilan"
     map_view: "Tampilan peta"
     close_map_view: "Tutup tampilan peta"
+    list_view: "Tampilan daftar"
+    close_list_view: "Tutup tampilan daftar"
     previous_point: "Titik sebelumnya"
     next_point: "Titik berikutnya"
     download_the_map_as_png: "Unduh peta sebagai PNG"

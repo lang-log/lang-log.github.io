@@ -49,7 +49,6 @@ text:
     date_unknown: "Không rõ ngày"
     sources_scope_lang_log_by: "Nguồn và phạm vi · Lang Log by yoshi"
   records:
-    top: "Trang chủ"
     classification_by_source: "Phân loại theo nguồn"
     placement: "Vị trí:"
     other_direct_members: "Các thành viên trực tiếp khác:"
@@ -341,6 +340,8 @@ text:
     reset_view: "Đặt lại khung nhìn"
     map_view: "Chế độ bản đồ"
     close_map_view: "Đóng chế độ bản đồ"
+    list_view: "Chế độ danh sách"
+    close_list_view: "Đóng chế độ danh sách"
     previous_point: "Điểm trước"
     next_point: "Điểm tiếp theo"
     download_the_map_as_png: "Tải bản đồ xuống dạng PNG"

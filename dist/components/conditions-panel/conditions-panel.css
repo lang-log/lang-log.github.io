@@ -1,0 +1,172 @@
+/* The conditions panel of the explorer (tools/components/conditions_panel.py, run by
+   dist/components/explorer/explorer.js). Every page loads this file (STYLES in
+   tools/components/__init__.py). */
+/* The two views of the top page and the record pages, shown together (the map, then the
+   list), and their conditions (dist/components/explorer/explorer.js,
+   tools/components/explorer.py). Colours are the variables at the top of style.css. */
+.explore-filter {
+  margin: 16px 0;
+}
+.explore-view + .explore-view {
+  margin-top: 16px;
+}
+/* The conditions are in the page from the start, so they are drawn with it; they work only
+   with scripts, so without them only the list is shown. */
+@media (scripting: none) {
+  .explore-filter {
+    display: none;
+  }
+}
+.wm-count {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.wm-legend .wm-selectall {
+  font-weight: 600;
+  border-bottom: 1px solid var(--line);
+}
+.wm-legend .wm-colour {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0 0 6px;
+  padding: 0;
+  cursor: default;
+}
+#points circle.wm-nodata {
+  opacity: 0.55;
+}
+.wm-conds-title {
+  font-size: 13px;
+  margin: 16px 0 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.wm-empty {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+.wm-cond {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+  background: var(--c-ffffff);
+}
+.wm-cond.wm-or {
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+  border-top-style: dashed;
+}
+.wm-cond.wm-or-next {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  border-bottom-style: dashed;
+}
+.wm-cond-head {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.wm-cond-head select {
+  flex: 1;
+  min-width: 0;
+}
+.wm-remove {
+  border: 0;
+  font-size: 18px;
+  line-height: 1;
+  padding: 6px 9px;
+  min-height: 36px;
+}
+.wm-join {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  margin: 6px 0;
+}
+.wm-join button {
+  font-size: 11px;
+  padding: 5px 12px;
+  border-radius: 0;
+  min-height: 32px;
+}
+.wm-join button {
+  border-radius: 0;
+}
+.wm-join button:first-child {
+  border-start-start-radius: 5px;
+  border-end-start-radius: 5px;
+}
+.wm-join button:last-child {
+  border-start-end-radius: 5px;
+  border-end-end-radius: 5px;
+  border-inline-start: 0;
+}
+.wm-join button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--c-ffffff);
+}
+.wm-add {
+  width: 100%;
+  margin-top: 10px;
+  font-size: 13px;
+  min-height: 40px;
+  border-style: dashed;
+}
+.wm-cond .wm-selectall {
+  margin-top: 6px;
+}
+/* NOT next to a condition's feature menu: pressed, the condition leaves out what it matches
+   (dist/components/explorer/explorer.js condBox). Drawn like the AND / OR buttons. */
+.wm-not {
+  font-size: 11px;
+  padding: 5px 9px;
+  min-height: 36px;
+}
+.wm-not[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--c-ffffff);
+}
+/* Minimum and Maximum of a number condition, the chosen language of a relative one, the
+   text of the Name condition and the minimum number of conditions (dist/components/explorer/explorer.js). */
+.wm-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+.wm-legend .wm-range label,
+.wm-legend .wm-language,
+.wm-legend .wm-min {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: default;
+}
+.wm-legend .wm-range label {
+  flex: 1 1 120px;
+}
+.wm-legend .wm-language,
+.wm-legend .wm-min {
+  margin-top: 6px;
+}
+.wm-legend .wm-min[hidden] {
+  display: none;
+}
+.wm-legend .wm-find {
+  margin-top: 6px;
+}
+/* A long list of values scrolls inside the condition. */
+.wm-legend ul.wm-long {
+  max-height: 320px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}

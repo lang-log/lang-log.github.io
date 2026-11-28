@@ -48,7 +48,6 @@ text:
     date_unknown: "日付不明"
     sources_scope_lang_log_by: "出典と範囲 · Lang Log by yoshi"
   records:
-    top: "トップ"
     classification_by_source: "出典ごとの分類"
     placement: "位置づけ:"
     other_direct_members: "ほかの直接の下位:"
@@ -340,6 +339,8 @@ text:
     reset_view: "元の表示に戻す"
     map_view: "マップビュー"
     close_map_view: "マップビューを閉じる"
+    list_view: "リストビュー"
+    close_list_view: "リストビューを閉じる"
     previous_point: "前の点"
     next_point: "次の点"
     download_the_map_as_png: "地図を PNG でダウンロード"

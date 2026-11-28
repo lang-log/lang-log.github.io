@@ -1,0 +1,32 @@
+/* The footer (tools/components/footer.py). Every page loads this file (STYLES in
+   tools/components/__init__.py). */
+/* Footer: each part (figures, sources, copyright, contact) on its own line, centred. */
+footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  padding: 17px 30px 28px;
+  font-size: 9px;
+  color: var(--muted);
+}
+@media (max-width: 700px) {
+  footer {
+    padding: 15px 18px 25px;
+    display: block;
+    line-height: 1.8;
+  }
+  /* Only the footer's own parts (footer()), never a span inside a part or in the
+     source credit, whose citation must stay inline with the comma after it. */
+  footer > span {
+    display: block;
+  }
+}
+@media (max-width: 700px) {
+  footer {
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+}

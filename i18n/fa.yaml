@@ -49,7 +49,6 @@ text:
     date_unknown: "تاریخ نامعلوم"
     sources_scope_lang_log_by: "منابع و دامنه · Lang Log by yoshi"
   records:
-    top: "خانه"
     classification_by_source: "رده‌بندی بر پایهٔ منبع"
     placement: "جایگاه:"
     other_direct_members: "دیگر اعضای مستقیم:"
@@ -341,6 +340,8 @@ text:
     reset_view: "بازنشانی نما"
     map_view: "نمای نقشه"
     close_map_view: "بستن نمای نقشه"
+    list_view: "نمای فهرست"
+    close_list_view: "بستن نمای فهرست"
     previous_point: "نقطهٔ قبلی"
     next_point: "نقطهٔ بعدی"
     download_the_map_as_png: "بارگیری نقشه به‌صورت PNG"

@@ -49,7 +49,6 @@ text:
     date_unknown: "Дата неизвестна"
     sources_scope_lang_log_by: "Источники и охват · Lang Log by yoshi"
   records:
-    top: "Главная"
     classification_by_source: "Классификация по источникам"
     placement: "Положение:"
     other_direct_members: "Другие прямые члены:"
@@ -341,6 +340,8 @@ text:
     reset_view: "Сбросить вид"
     map_view: "Режим карты"
     close_map_view: "Закрыть режим карты"
+    list_view: "Режим списка"
+    close_list_view: "Закрыть режим списка"
     previous_point: "Предыдущая точка"
     next_point: "Следующая точка"
     download_the_map_as_png: "Скачать карту в PNG"

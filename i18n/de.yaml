@@ -49,7 +49,6 @@ text:
     date_unknown: "Datum unbekannt"
     sources_scope_lang_log_by: "Quellen und Umfang · Lang Log by yoshi"
   records:
-    top: "Start"
     classification_by_source: "Klassifikation nach Quelle"
     placement: "Einordnung:"
     other_direct_members: "Weitere direkte Mitglieder:"
@@ -341,6 +340,8 @@ text:
     reset_view: "Ansicht zurücksetzen"
     map_view: "Kartenansicht"
     close_map_view: "Kartenansicht schließen"
+    list_view: "Listenansicht"
+    close_list_view: "Listenansicht schließen"
     previous_point: "Vorheriger Punkt"
     next_point: "Nächster Punkt"
     download_the_map_as_png: "Karte als PNG herunterladen"
