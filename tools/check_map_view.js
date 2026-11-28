@@ -83,17 +83,22 @@ function toolsOutside() {
     SUBPIXEL = 0.5; // rounding of box edges, in CSS pixels
   document.querySelectorAll('.lmap-wrap').forEach((wrap) => {
     const m = wrap.querySelector('svg.lmap').getBoundingClientRect();
-    wrap.querySelectorAll('.lmap-tools button, .lmap-tools summary').forEach((b) => {
-      if (!b.offsetWidth) return; // hidden, such as Reset before the map moves
-      const r = b.getBoundingClientRect();
-      if (
-        r.left < m.left - SUBPIXEL ||
-        r.right > m.right + SUBPIXEL ||
-        r.top < m.top - SUBPIXEL ||
-        r.bottom > m.bottom + SUBPIXEL
+    wrap
+      .querySelectorAll(
+        // The bar's own controls; the Download menu's entries are inside its closed <details>.
+        '.lmap-tools > button, .lmap-tools .lmap-pair button, .lmap-tools .downloads summary',
       )
-        out.push(b.getAttribute('aria-label'));
-    });
+      .forEach((b) => {
+        if (!b.offsetWidth) return; // hidden, such as Reset before the map moves
+        const r = b.getBoundingClientRect();
+        if (
+          r.left < m.left - SUBPIXEL ||
+          r.right > m.right + SUBPIXEL ||
+          r.top < m.top - SUBPIXEL ||
+          r.bottom > m.bottom + SUBPIXEL
+        )
+          out.push(b.getAttribute('aria-label'));
+      });
   });
   return out;
 }
