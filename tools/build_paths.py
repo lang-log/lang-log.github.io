@@ -41,6 +41,7 @@ from components.breadcrumb import breadcrumb
 from components.data_table import data_table, facts_table
 from components.header import header
 from components.hf_models import hf_html
+from components.materials_table import materials_table
 from components.source_credit import NEW_TAB, credit_line, source_credit
 from components.tree import atlas_html
 from locations import DIST, ROOT
@@ -781,9 +782,8 @@ def record_body(depth, i, sid):
     record_rows = [("Years of documentation", escape("–".join(years)))] if years else []
     record_rows += description_rows(f)
     records = facts_table(record_rows) if record_rows else ""
-    # The models section needs JavaScript; with nothing else in the group, the group starts
-    # hidden and dist/record-page.js shows it with the models.
-    body += group("Records and resources", records + hf_html(n), hidden=not records)
+    body += group("Records and resources", records)
+    body += group("Languoid materials", materials_table(n, iso_639_1.get(n.get("iso", ""), "")))
     if i in extra:
         links = [ext_link(n["source"])]
     else:

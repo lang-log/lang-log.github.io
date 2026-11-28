@@ -27,9 +27,11 @@ def data_table(head, rows):
 
 def facts_table(rows, header_html=False):
     """A table of one fact per row: the label as a row header, then the value (HTML).
-    With header_html the labels are HTML too (links), otherwise plain text."""
+    With header_html the labels are HTML too (links), otherwise plain text. A row with a
+    third item "hidden" starts hidden, for a value a script fills in and then shows."""
     body = "".join(
-        f'<tr><th scope="row">{k if header_html else escape(k)}</th><td>{v}</td></tr>'
-        for k, v in rows
+        f'<tr{" hidden" if r[2:] == ("hidden",) else ""}><th scope="row">'
+        f"{r[0] if header_html else escape(r[0])}</th><td>{r[1]}</td></tr>"
+        for r in rows
     )
     return f'<table class="data-table facts-table"><tbody>{body}</tbody></table>'
