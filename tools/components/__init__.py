@@ -44,6 +44,7 @@ STYLES = [
     "map",
     "data-table",
     "ipa-chart",
+    "site-icon",
     "conditions-panel",
     "list-view",
 ]

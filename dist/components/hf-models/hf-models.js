@@ -89,6 +89,7 @@ window.LanguageModels = (() => {
       pending.delete(key);
     }
   }
+  // Links to the Hub end with its icon, as site_link() in tools/components/site_icon.py writes.
   function modelHTML(m) {
     const scope =
       m.languages.includes('multilingual') ||
@@ -96,15 +97,16 @@ window.LanguageModels = (() => {
         ? 'Multiple language tags'
         : 'Matching language tag';
     const license = m.cardData?.license;
-    return `<article class="hf-model"><a href="${escape(modelLink(m.id))}" target="_blank" rel="noopener noreferrer">${escape(m.id)} ↗</a><div class="hf-tags"><span>${escape(m.pipeline_tag || 'Task unspecified')}</span><span>${escape(scope)}</span></div><small>Matched: ${m.matched.map(escape).join(', ')} · ${Number(m.downloads || 0).toLocaleString()} downloads${typeof license === 'string' ? ' · ' + escape(license) : ''}</small></article>`;
+    return `<article class="hf-model"><a class="site-link" href="${escape(modelLink(m.id))}" target="_blank" rel="noopener noreferrer">${escape(m.id)}<span class="site-icon site-icon-huggingface" aria-hidden="true"></span></a><div class="hf-tags"><span>${escape(m.pipeline_tag || 'Task unspecified')}</span><span>${escape(scope)}</span></div><small>Matched: ${m.matched.map(escape).join(', ')} · ${Number(m.downloads || 0).toLocaleString()} downloads${typeof license === 'string' ? ' · ' + escape(license) : ''}</small></article>`;
   }
   function mount(host, node, options = {}) {
     const codes = codesFor(node);
-    host.innerHTML = `<h3>🤗 Hugging Face models</h3>`;
+    // In the Languoid materials table the row's label is the heading (dist/record-page.js).
+    host.innerHTML = options.heading === false ? '' : `<h3>🤗 Hugging Face models</h3>`;
     if (!codes.length) {
       host.insertAdjacentHTML(
         'beforeend',
-        `<a class="hf-browse" href="https://huggingface.co/models?search=${encodeURIComponent(node.name)}" target="_blank" rel="noopener noreferrer">Search the name on Hugging Face ↗</a>`,
+        `<a class="hf-browse site-link" href="https://huggingface.co/models?search=${encodeURIComponent(node.name)}" target="_blank" rel="noopener noreferrer">Search the name on Hugging Face<span class="site-icon site-icon-huggingface" aria-hidden="true"></span></a>`,
       );
       return;
     }
@@ -124,7 +126,7 @@ window.LanguageModels = (() => {
       links.innerHTML = codes
         .map(
           (c) =>
-            `<a class="hf-browse" href="${escape(hubURL(c, selectedTask))}" target="_blank" rel="noopener noreferrer">All ${escape(c)} models ↗</a>`,
+            `<a class="hf-browse site-link" href="${escape(hubURL(c, selectedTask))}" target="_blank" rel="noopener noreferrer">All ${escape(c)} models<span class="site-icon site-icon-huggingface" aria-hidden="true"></span></a>`,
         )
         .join('');
       status.textContent = 'Loading public model metadata from Hugging Face…';

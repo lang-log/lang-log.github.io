@@ -42,6 +42,7 @@ from components.data_table import EMPTY, data_table, facts_table
 from components.header import header
 from components.hf_models import hf_html
 from components.ipa_chart import consonant_table, vowel_chart
+from components.materials_table import materials_table
 from components.source_credit import NEW_TAB, credit_line, source_credit
 from components.tree import atlas_html
 from locations import DIST, ROOT
@@ -64,7 +65,17 @@ from source_versions import CLDR, GLOTTOLOG, SOURCE_TITLES
 
 OUT = DIST
 # Top-level names in dist/ that a family or source slug must not take.
-RESERVED = {"map", "data", "i18n", "stats", "sources", "features", "schema", "components"}
+RESERVED = {
+    "map",
+    "data",
+    "i18n",
+    "stats",
+    "sources",
+    "features",
+    "schema",
+    "components",
+    "site-icons",
+}
 # Directories of earlier builds that no longer exist; removed on each run.
 OLD_DIRS = {
     "families",
@@ -759,7 +770,8 @@ def record_body(depth, i, sid):
     body += group("Features", features_html(n, f))
     record_rows = [("Years of documentation", escape("–".join(years)) if years else "")]
     record_rows += description_rows(f)
-    body += group("Records and resources", facts_table(record_rows) + hf_html(n))
+    body += group("Records and resources", facts_table(record_rows))
+    body += group("Languoid materials", materials_table(n, iso_639_1.get(n.get("iso", ""), "")))
     if i in extra:
         links = [ext_link(n["source"])]
     else:
