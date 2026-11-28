@@ -341,7 +341,6 @@ text:
     close_list_view: "목록 보기 닫기"
     previous_point: "이전 지점"
     next_point: "다음 지점"
-    download_the_map_as_png: "지도를 PNG로 내려받기"
     records_at_this_point: "이 지점의 기록"
     public_domain: "(퍼블릭 도메인)."
     sister_languoids: "자매 languoids"
