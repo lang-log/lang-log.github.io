@@ -1634,3 +1634,9 @@ text:
     classification: "Klasyfikacja"
     names_and_codes: "Nazwy i kody"
     feature_data: "Dane o cechach"
+  consent:
+    text: "Zezwól na pliki cookie, aby pomóc uczynić Lang Log jeszcze bardziej wartościowym."
+    allow: "Zezwól"
+    decline: "Odrzuć"
+    privacy_policy: "Polityka prywatności"
+    cookie_settings: "Ustawienia plików cookie"

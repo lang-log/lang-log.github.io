@@ -1634,3 +1634,9 @@ text:
     classification: "طبقه‌بندی"
     names_and_codes: "نام‌ها و کدها"
     feature_data: "دادهٔ ویژگی‌ها"
+  consent:
+    text: "لطفاً اجازهٔ استفاده از کوکی‌ها را بدهید تا Lang Log ارزشمندتر شود."
+    allow: "اجازه دادن"
+    decline: "رد کردن"
+    privacy_policy: "سیاست حریم خصوصی"
+    cookie_settings: "تنظیمات کوکی"

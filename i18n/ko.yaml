@@ -1634,3 +1634,9 @@ text:
     classification: "분류"
     names_and_codes: "이름과 코드"
     feature_data: "특성 데이터"
+  consent:
+    text: "Lang Log를 더욱 가치 있게 만들 수 있도록 쿠키 사용을 허용해 주세요."
+    allow: "허용"
+    decline: "거부"
+    privacy_policy: "개인정보 처리방침"
+    cookie_settings: "쿠키 설정"

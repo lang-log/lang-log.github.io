@@ -1634,3 +1634,9 @@ text:
     classification: "वर्गीकरण"
     names_and_codes: "नाम और कोड"
     feature_data: "विशेषता डेटा"
+  consent:
+    text: "Lang Log को और भी मूल्यवान बनाने में मदद के लिए कृपया कुकी की अनुमति दें।"
+    allow: "अनुमति दें"
+    decline: "अस्वीकार करें"
+    privacy_policy: "निजता नीति"
+    cookie_settings: "कुकी सेटिंग"

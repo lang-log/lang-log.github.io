@@ -1634,3 +1634,9 @@ text:
     classification: "Phân loại"
     names_and_codes: "Tên và mã"
     feature_data: "Dữ liệu đặc trưng"
+  consent:
+    text: "Vui lòng cho phép cookie để giúp Lang Log ngày càng giá trị hơn."
+    allow: "Cho phép"
+    decline: "Từ chối"
+    privacy_policy: "Chính sách quyền riêng tư"
+    cookie_settings: "Cài đặt cookie"

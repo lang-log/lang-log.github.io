@@ -1634,3 +1634,9 @@ text:
     classification: "Sınıflandırma"
     names_and_codes: "Adlar ve kodlar"
     feature_data: "Özellik verisi"
+  consent:
+    text: "Lang Log'u daha da değerli kılmamıza yardımcı olmak için lütfen çerezlere izin verin."
+    allow: "İzin ver"
+    decline: "Reddet"
+    privacy_policy: "Gizlilik politikası"
+    cookie_settings: "Çerez ayarları"

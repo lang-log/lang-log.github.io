@@ -1634,3 +1634,9 @@ text:
     classification: "Classificatie"
     names_and_codes: "Namen en codes"
     feature_data: "Kenmerkgegevens"
+  consent:
+    text: "Sta cookies toe om Lang Log nog waardevoller te maken."
+    allow: "Toestaan"
+    decline: "Weigeren"
+    privacy_policy: "Privacybeleid"
+    cookie_settings: "Cookie-instellingen"

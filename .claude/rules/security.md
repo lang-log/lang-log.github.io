@@ -13,6 +13,12 @@ The shared rule is `web-security.md` in the `research-aide` repository (security
 - Every link that opens a new tab has `rel="noopener noreferrer"`.
 - `dist/404.html` is served at any depth, so it uses root-relative links (`/style.css`) instead of `<base>`.
 
+## Measurement
+
+- The owner chose Google Tag Manager with Google Analytics 4, behind a consent bar: `dist/components/consent/consent.js` (and `consent.css`) asks every visitor once, loads GTM only after "Allow", saves the choice in `localStorage` (`cookies`), and puts "Cookie settings" in every footer to ask again. Declining sends nothing and deletes the `_ga` cookies.
+- The bar's text is the owner's wording, in `consent` of every `i18n/<code>.yaml`. The privacy policy is `privacy.html` at the site's root.
+- The component does nothing while `GTM_ID` in `consent.js` is empty. The container ID and the GTM and Google Analytics sources in `CSP` (`tools/security_policy.py`) go in together, in one pull request.
+
 ## Response headers (Cloudflare in front of GitHub Pages)
 
 The owner's choice (2026-11-24): `lang-log.com` goes through the Cloudflare proxy, so the live site gets the headers GitHub Pages cannot send.

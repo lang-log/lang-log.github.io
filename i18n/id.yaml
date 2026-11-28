@@ -1634,3 +1634,9 @@ text:
     classification: "Klasifikasi"
     names_and_codes: "Nama dan kode"
     feature_data: "Data fitur"
+  consent:
+    text: "Izinkan cookie untuk membantu menjadikan Lang Log makin bernilai."
+    allow: "Izinkan"
+    decline: "Tolak"
+    privacy_policy: "Kebijakan privasi"
+    cookie_settings: "Pengaturan cookie"

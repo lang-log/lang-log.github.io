@@ -35,6 +35,7 @@ def page(title, body, up, scripts=()):
         + script("theme-toggle", up)
         + f'<script src="{up}i18n.js"></script>'
         + script("language-menu", up)
+        + script("consent", up, " defer")
         + "".join(f'<script src="{up}{escape(s)}"></script>' for s in scripts)
         + '</head><body class="info-page">\n'
         + header(up or "./", up)

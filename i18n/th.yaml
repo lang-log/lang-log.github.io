@@ -1634,3 +1634,9 @@ text:
     classification: "การจำแนก"
     names_and_codes: "ชื่อและรหัส"
     feature_data: "ข้อมูลลักษณะ"
+  consent:
+    text: "โปรดอนุญาตคุกกี้เพื่อช่วยให้ Lang Log มีคุณค่ายิ่งขึ้น"
+    allow: "อนุญาต"
+    decline: "ปฏิเสธ"
+    privacy_policy: "นโยบายความเป็นส่วนตัว"
+    cookie_settings: "การตั้งค่าคุกกี้"
