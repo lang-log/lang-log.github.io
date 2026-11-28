@@ -18,6 +18,7 @@ If the shared rules are not in your context (the import above can be skipped, fo
 - **Simple and loosely coupled.** Always keep the structure as simple and as loosely coupled as possible (`simple-structure.md` in `research-aide`). Behaviour needed on several pages, such as the maps, is written once and shared, not rewritten per page.
 - **Fix things once, at the source.** Page generators in `tools/`, each UI component in its own directory (`dist/components/<name>/` for its style and script, `tools/components/` for its markup), which pages only call; never patch one generated page.
 - **One look.** Every page is built from the same components; reuse one before adding a new one (`ui-design.md`).
+- **No guide needed.** Anyone can use every feature from the first visit, with no Get started page, tour or help text; a feature that needs explaining gets a better design (`no-guide.md` in `research-aide`).
 
 ## Where the rules are
 
@@ -36,5 +37,6 @@ If the shared rules are not in your context (the import above can be skipped, fo
 - `.claude/rules/ui-design.md` (`dist/**`, `tools/build_*.py`, `tools/components/**`): reusing components, one directory per component, phone layout, pages without JavaScript, shareable state, accessible controls.
 - `.claude/skills/add-to-lang-log/`: the steps for adding a component, interface text or data (`SKILL.md` says which file in `references/` to read).
 - `.claude/skills/ui-edge-cases/`: the edge cases to try (zoom, width, touch, keyboard, theme, language, fonts, data) before a pull request that changes what visitors see (`SKILL.md` says which file in `references/` to read).
+- `../research-aide/.claude/skills/i18n/SKILL.md`: the shared steps for interface text in every language; read it before changing any `i18n/<code>.yaml` or words a visitor sees.
 - `docs/`: the documentation (no GitHub Wiki): `docs/site.md` (how the pages work), `docs/data.md` (how the data is built), `docs/urls.md` (every address and query parameter) and `docs/components.md` (every UI component by name).
 - Browsers: `.github/workflows/browsers.yml` runs the shared browser check (`browser-check.md` in `research-aide`) on every pull request; add a page there when a new kind of page appears.
