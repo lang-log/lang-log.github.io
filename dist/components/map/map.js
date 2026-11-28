@@ -683,7 +683,8 @@
       return btn;
     }
     // The Download menu: the markup of download_menu() in tools/components/download_menu.py,
-    // with one entry per format, named by its format (the owner's choice, 2026-11-28).
+    // with one entry per format, named by its format alone (the owner's choice, 2026-11-28);
+    // both save the current view.
     function downloadMenu() {
       var menu = document.createElement('details');
       menu.className = 'menu downloads';
@@ -695,8 +696,8 @@
       var panel = document.createElement('div');
       panel.className = 'menu-panel';
       [
-        ['PNG (current view)', exportPNG],
-        ['SVG (current view)', exportSVG],
+        ['PNG', exportPNG],
+        ['SVG', exportSVG],
       ].forEach(function (entry) {
         var b = document.createElement('button');
         b.type = 'button';
