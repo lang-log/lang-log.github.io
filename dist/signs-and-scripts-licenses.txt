@@ -28,6 +28,8 @@ https://www.unicode.org/Public/17.0.0/ucd/
 https://github.com/unicode-org/cldr
 Unicode data are retained with source attribution. Glyph samples are derived from UCD letter characters, not copied images.
 
+Script sample pictures: for the scripts no Noto font can draw yet, the sample is a picture from Wikimedia Commons, kept as published and under its own license (public domain, CC0, CC BY or CC BY-SA). Each is credited with its file name, author and license under the picture and in the source list, with a link to its Commons page.
+
 Other papers, books and standard chapters are cited via links and concise summaries. Their text and illustrations are not relicensed by this atlas. Source metadata, scope and provenance are also included in the JSON and XML exports.
 
 --- Power CLDF GPL-3.0 license ---
