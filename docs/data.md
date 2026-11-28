@@ -45,7 +45,7 @@ XML schema v3 uses canonical nodes, named sources, source-conditioned placement 
 
 ## Sign languages and writing systems
 
-`tools/build_site.sh` builds this data with `tools/build_visual.py` and checks it with `tools/validate_visual.py` on every build; `dist/signs-and-scripts.json`, `.xml` and `.opml` are not committed.
+Script sample pictures for samples no font can draw are kept in `source-data/signs-and-scripts/pictures/` with their register `pictures.json` (`tools/glyph_pictures.py`; see "Script samples" in `docs/site.md`). `tools/build_site.sh` builds this data with `tools/build_visual.py` and checks it with `tools/validate_visual.py` on every build; `dist/signs-and-scripts.json`, `.xml` and `.opml` are not committed.
 
 Coverage: every Glottolog sign-language record (including families and dialects; the catalog groups that are not languoids are left out, see Lang Log data), the Power et al. CLDF manual-alphabet samples, the Abner et al. consensus trees, the downloaded ISO 15924 table and the SIL Scripts Index. Exact script codes are merged; SIL-local IDs remain distinct. The counts of each are in `counts` in `dist/signs-and-scripts.json`; they measure different units and do not establish exhaustive coverage of world literature or all proposed genealogies.
 

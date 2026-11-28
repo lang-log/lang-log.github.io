@@ -35,8 +35,7 @@
 // and 0 is "No data"; a range is lo~hi, either end may be empty, and ,0 adds "No data";
 // text is URL-encoded; @<Glottocode> names the chosen language; k is the colour feature;
 // m the minimum number of conditions). Other parameters are kept as they are, except the
-// former view=list and view=map, which are dropped; view=tree is dist/components/tree/tree.js's drawn
-// tree on record pages and is kept.
+// former view=list, view=map and view=tree, which are dropped.
 (function () {
   'use strict';
   var $ = function (id) {
@@ -290,7 +289,7 @@
 
   function writeURL() {
     var p = new URLSearchParams(location.search);
-    if (!(scope && p.get('view') === 'tree')) p.delete('view');
+    p.delete('view');
     ['c', 'k', 'm'].forEach(function (key) {
       p.delete(key);
     });
