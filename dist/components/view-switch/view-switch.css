@@ -1,7 +1,5 @@
 /* The switch between views (.seg, one segmented control with aria-pressed buttons): the
-   List / Tree switch of the record
-   pages' and the sign and script atlas's toolbars (tools/build_paths.py,
-   dist/signs-and-scripts.html). It comes after the .toolbar button rule above, so its
+   List / Tree switch of the sign and script atlas's toolbar (dist/signs-and-scripts.html). It comes after the .toolbar button rule above, so its
    buttons drop that rule's border and radius. */
 .seg {
   display: inline-flex;
