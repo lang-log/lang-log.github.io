@@ -43,8 +43,10 @@
 //   selector written by build_paths.py) or a legend entry of the top page's map
 //   (showGroup(), called by dist/components/explorer/explorer.js) makes its points the ones stepped through, and
 //   goes to the first of them.
-// - PNG: the PNG button downloads the map as it is on screen (land, borders, points), drawn
-//   on a canvas from the same map files and the colours the page's CSS gives them.
+// - Download: the Download menu (the same <details class="menu downloads"> as download_menu() in
+//   tools/components/download_menu.py) saves the map as it is on screen (land, borders, points),
+//   from the same map files and the colours the page's CSS gives them: as a PNG PNG_WIDTH_PX
+//   wide whatever the size of the screen, or as an SVG.
 //
 // Other pages can reuse it: window.LangLogMap.mount(svg) on an <svg> with the attributes
 // tools/components/map.py writes (viewBox, data-map, data-base, data-min, data-world, data-r). The
@@ -82,9 +84,10 @@
   // the ring of .lmap-picked (dist/record.css), so it can be told apart among crowded points.
   var PICK_SHARE = 1.8;
   var PICKED = 'lmap-picked';
-  // Pixels of the PNG per CSS pixel of the map on screen.
-  var PNG_SCALE = 2;
-  var PNG_NAME = 'lang-log-map.png';
+  // Width of the PNG in pixels, on every screen (the owner's request, 2026-11-28: a phone gave
+  // 759 x 379); the height follows the map's shape on screen.
+  var PNG_WIDTH_PX = 3000;
+  var FILE_NAME = 'lang-log-map';
   // Points are circles, or squares (<rect>) for the other members of a record's parent
   // (tools/components/map.py). These read and change a point's centre and its radius (half the
   // side of a square), whichever shape it has.
@@ -679,6 +682,34 @@
       btn.addEventListener('click', onClick);
       return btn;
     }
+    // The Download menu: the markup of download_menu() in tools/components/download_menu.py,
+    // with one entry per format, named by its format (the owner's choice, 2026-11-28).
+    function downloadMenu() {
+      var menu = document.createElement('details');
+      menu.className = 'menu downloads';
+      var summary = document.createElement('summary');
+      summary.setAttribute('aria-label', 'Download');
+      summary.title = 'Download';
+      summary.appendChild(icon(ICON_DOWNLOAD));
+      menu.appendChild(summary);
+      var panel = document.createElement('div');
+      panel.className = 'menu-panel';
+      [
+        ['PNG (current view)', exportPNG],
+        ['SVG (current view)', exportSVG],
+      ].forEach(function (entry) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = entry[0];
+        b.addEventListener('click', function () {
+          menu.open = false;
+          entry[1]();
+        });
+        panel.appendChild(b);
+      });
+      menu.appendChild(panel);
+      return menu;
+    }
     // Two buttons in one box with a line between them, [ - | + ] and [ < | > ] (the owner's
     // requests, 2026-11-23); each half stays its own button, for the keyboard and screen
     // readers (record.css draws the box).
@@ -715,16 +746,7 @@
         step(1);
       }),
     );
-    var pngBtn = document.createElement('button');
-    pngBtn.type = 'button';
-    pngBtn.className = 'lmap-png';
-    pngBtn.appendChild(icon(ICON_DOWNLOAD));
-    pngBtn.setAttribute('aria-label', 'Download the map as PNG');
-    pngBtn.title = 'Download the map as PNG';
-    pngBtn.addEventListener('click', function () {
-      exportPNG();
-    });
-    bar.appendChild(pngBtn);
+    bar.appendChild(downloadMenu());
     var fullBtn = document.createElement('button');
     fullBtn.type = 'button';
     fullBtn.className = 'lmap-full-btn';
@@ -1084,96 +1106,209 @@
       var n = parseFloat(v);
       return isNaN(n) ? 1 : n;
     }
-    // own is the drawn element (a map file's path or a point); a fill, stroke or vector-effect
-    // written on it wins over the CSS, as in the SVG.
-    function paint(ctx, shape, own, cs, k, opacity) {
-      var fill = own.getAttribute('fill') === 'none' ? 'none' : cs.fill,
-        stroke = own.getAttribute('stroke') === 'none' ? 'none' : cs.stroke,
-        sw = parseFloat(cs.strokeWidth) || 0;
-      // k turns screen pixels into units of the map; a scaling line is in those units already.
-      if ((own.getAttribute('vector-effect') || cs.vectorEffect) !== 'non-scaling-stroke') k = 1;
-      ctx.globalAlpha = opacity * share(cs.fillOpacity);
-      if (fill && fill !== 'none') {
-        ctx.fillStyle = fill;
-        ctx.fill(shape);
-      }
-      ctx.globalAlpha = opacity;
-      if (stroke && stroke !== 'none' && sw > 0) {
-        ctx.strokeStyle = stroke;
-        ctx.lineWidth = sw * k;
-        var dash = cs.strokeDasharray;
-        ctx.setLineDash(
+    // The map as it is on screen, in the units of the map: the background colour and every
+    // shape drawn (land and borders from the map files, then the points), each with the
+    // colours, lines and opacity its CSS gives it. The box, and so the mark of its point, is
+    // left out.
+    function scene() {
+      var uses = Array.prototype.filter.call(svg.querySelectorAll('.lmap-bg use'), function (u) {
+        return getComputedStyle(u).display !== 'none' && !u.closest('[style*="display: none"]');
+      });
+      return Promise.all(
+        uses.map(function (u) {
+          return mapFile(u.getAttribute('href').split('#')[0]);
+        }),
+      ).then(function (docs) {
+        var shapes = [];
+        uses.forEach(function (u, i) {
+          var own = docs[i].getElementById(u.getAttribute('href').split('#')[1]);
+          if (!own || !own.getAttribute('d')) return;
+          shapes.push(
+            look(
+              own,
+              getComputedStyle(u),
+              own.getAttribute('d'),
+              parseFloat(u.getAttribute('x')) || 0,
+              1,
+            ),
+          );
+        });
+        var was = picked;
+        pick(null);
+        draw();
+        Array.prototype.forEach.call(svg.querySelectorAll(POINTS), function (c) {
+          if (c.closest('.lmap-inset')) return;
+          var cs = getComputedStyle(c);
+          if (cs.display === 'none') return;
+          var xy = pointXY(c),
+            r = pointR(c),
+            d = isSquare(c)
+              ? 'M' +
+                (xy[0] - r) +
+                ' ' +
+                (xy[1] - r) +
+                'h' +
+                2 * r +
+                'v' +
+                2 * r +
+                'h' +
+                -2 * r +
+                'Z'
+              : 'M' +
+                (xy[0] - r) +
+                ' ' +
+                xy[1] +
+                'a' +
+                r +
+                ' ' +
+                r +
+                ' 0 1 0 ' +
+                2 * r +
+                ' 0' +
+                'a' +
+                r +
+                ' ' +
+                r +
+                ' 0 1 0 ' +
+                -2 * r +
+                ' 0Z';
+          shapes.push(look(c, cs, d, 0, share(cs.opacity)));
+        });
+        if (was && was.isConnected) {
+          pick(was);
+          draw();
+        }
+        return { background: getComputedStyle(svg).backgroundColor, shapes: shapes };
+      });
+    }
+    // One shape of scene(): own is the drawn element (a map file's path or a point); a fill,
+    // stroke or vector-effect written on it wins over the CSS, as in the SVG. A line that does
+    // not scale (fixed) is in CSS pixels; the others are in units of the map.
+    function look(own, cs, d, dx, opacity) {
+      var dash = cs.strokeDasharray;
+      return {
+        d: d,
+        dx: dx,
+        fill: own.getAttribute('fill') === 'none' ? 'none' : cs.fill,
+        fillOpacity: share(cs.fillOpacity),
+        stroke: own.getAttribute('stroke') === 'none' ? 'none' : cs.stroke,
+        width: parseFloat(cs.strokeWidth) || 0,
+        dash:
           dash && dash !== 'none'
             ? dash.split(/[ ,]+/).map(function (v) {
-                return parseFloat(v) * k;
+                return parseFloat(v);
               })
             : [],
-        );
-        ctx.stroke(shape);
-      }
+        fixed: (own.getAttribute('vector-effect') || cs.vectorEffect) === 'non-scaling-stroke',
+        opacity: opacity,
+      };
+    }
+    // The size of the map on screen, in CSS pixels, or null while it has none.
+    function screenBox() {
+      var box = svg.getBoundingClientRect();
+      return box.width && box.height ? box : null;
+    }
+    function save(blob, ext) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = FILE_NAME + '.' + ext;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () {
+        URL.revokeObjectURL(a.href);
+      });
     }
     function exportPNG() {
-      var box = svg.getBoundingClientRect();
-      if (!box.width || !box.height) return;
+      var box = screenBox();
+      if (!box) return;
+      var px = PNG_WIDTH_PX / box.width; // pixels of the PNG per CSS pixel on screen
       var canvas = document.createElement('canvas');
-      canvas.width = Math.round(box.width * PNG_SCALE);
-      canvas.height = Math.round(box.height * PNG_SCALE);
+      canvas.width = PNG_WIDTH_PX;
+      canvas.height = Math.round(box.height * px);
       var ctx = canvas.getContext('2d');
       // preserveAspectRatio meet: the view, centred, as large as fits.
       var s = Math.min(canvas.width / view.w, canvas.height / view.h),
         ox = (canvas.width - view.w * s) / 2 - view.x * s,
         oy = (canvas.height - view.h * s) / 2 - view.y * s;
-      // One CSS pixel of line width in the units of the map.
-      var k = PNG_SCALE / s;
-      var uses = Array.prototype.filter.call(svg.querySelectorAll('.lmap-bg use'), function (u) {
-        return getComputedStyle(u).display !== 'none' && !u.closest('[style*="display: none"]');
-      });
-      Promise.all(
-        uses.map(function (u) {
-          return mapFile(u.getAttribute('href').split('#')[0]);
-        }),
-      )
-        .then(function (docs) {
-          ctx.fillStyle = getComputedStyle(svg).backgroundColor;
+      scene()
+        .then(function (m) {
+          ctx.fillStyle = m.background;
           ctx.fillRect(0, 0, canvas.width, canvas.height);
-          uses.forEach(function (u, i) {
-            var own = docs[i].getElementById(u.getAttribute('href').split('#')[1]);
-            if (!own || !own.getAttribute('d')) return;
-            ctx.setTransform(s, 0, 0, s, ox + (parseFloat(u.getAttribute('x')) || 0) * s, oy);
-            paint(ctx, new Path2D(own.getAttribute('d')), own, getComputedStyle(u), k, 1);
+          m.shapes.forEach(function (p) {
+            // k turns CSS pixels of a fixed line into units of the map.
+            var k = p.fixed ? px / s : 1;
+            ctx.setTransform(s, 0, 0, s, ox + p.dx * s, oy);
+            var shape = new Path2D(p.d);
+            ctx.globalAlpha = p.opacity * p.fillOpacity;
+            if (p.fill && p.fill !== 'none') {
+              ctx.fillStyle = p.fill;
+              ctx.fill(shape);
+            }
+            ctx.globalAlpha = p.opacity;
+            if (p.stroke && p.stroke !== 'none' && p.width > 0) {
+              ctx.strokeStyle = p.stroke;
+              ctx.lineWidth = p.width * k;
+              ctx.setLineDash(
+                p.dash.map(function (v) {
+                  return v * k;
+                }),
+              );
+              ctx.stroke(shape);
+            }
           });
-          // The PNG leaves out the box, and so the mark of its point too.
-          var was = picked;
-          pick(null);
-          draw();
-          Array.prototype.forEach.call(svg.querySelectorAll(POINTS), function (c) {
-            if (c.closest('.lmap-inset')) return;
-            var cs = getComputedStyle(c);
-            if (cs.display === 'none') return;
-            var xy = pointXY(c),
-              r = pointR(c),
-              shape = new Path2D();
-            if (isSquare(c)) shape.rect(xy[0] - r, xy[1] - r, 2 * r, 2 * r);
-            else shape.arc(xy[0], xy[1], r, 0, 2 * Math.PI);
-            ctx.setTransform(s, 0, 0, s, ox, oy);
-            paint(ctx, shape, c, cs, k, share(cs.opacity));
-          });
-          if (was && was.isConnected) {
-            pick(was);
-            draw();
-          }
           canvas.toBlob(function (blob) {
-            if (!blob) return;
-            var a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = PNG_NAME;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(function () {
-              URL.revokeObjectURL(a.href);
-            });
+            if (blob) save(blob, 'png');
           }, 'image/png');
+        })
+        .catch(function () {});
+    }
+    // The SVG has the size of the map on screen and its view, so fixed lines keep their width
+    // in CSS pixels (vector-effect), and it can be enlarged without loss.
+    function exportSVG() {
+      var box = screenBox();
+      if (!box) return;
+      scene()
+        .then(function (m) {
+          var NS = 'http://www.w3.org/2000/svg';
+          var doc = document.implementation.createDocument(NS, 'svg', null);
+          var root = doc.documentElement;
+          function attrs(e, a) {
+            Object.keys(a).forEach(function (n) {
+              e.setAttribute(n, a[n]);
+            });
+            return e;
+          }
+          attrs(root, {
+            viewBox: [view.x, view.y, view.w, view.h].join(' '),
+            width: Math.round(box.width),
+            height: Math.round(box.height),
+          });
+          root.appendChild(
+            attrs(doc.createElementNS(NS, 'rect'), {
+              x: view.x,
+              y: view.y,
+              width: view.w,
+              height: view.h,
+              fill: m.background,
+            }),
+          );
+          m.shapes.forEach(function (p) {
+            var e = attrs(doc.createElementNS(NS, 'path'), {
+              d: p.d,
+              fill: p.fill || 'none',
+              stroke: p.width > 0 && p.stroke ? p.stroke : 'none',
+            });
+            if (p.dx) e.setAttribute('transform', 'translate(' + p.dx + ' 0)');
+            if (p.fillOpacity !== 1) e.setAttribute('fill-opacity', p.fillOpacity);
+            if (p.opacity !== 1) e.setAttribute('opacity', p.opacity);
+            if (p.width > 0) e.setAttribute('stroke-width', p.width);
+            if (p.dash.length) e.setAttribute('stroke-dasharray', p.dash.join(' '));
+            if (p.fixed) e.setAttribute('vector-effect', 'non-scaling-stroke');
+            root.appendChild(e);
+          });
+          var text = new XMLSerializer().serializeToString(doc);
+          save(new Blob([text], { type: 'image/svg+xml' }), 'svg');
         })
         .catch(function () {});
     }

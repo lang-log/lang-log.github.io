@@ -53,7 +53,7 @@ function measure() {
   if (!host) return null;
   const svg = host.querySelector('svg.lmap'),
     key = host.querySelector('.lmap-key:not([hidden])'),
-    button = host.querySelector('.lmap-tools .lmap-png'),
+    button = host.querySelector('.lmap-tools .downloads summary'),
     line = svg.querySelector('.lmap-border');
   const box = (e) => {
     const r = e.getBoundingClientRect();
@@ -80,7 +80,7 @@ function toolsOutside() {
     SUBPIXEL = 0.5; // rounding of box edges, in CSS pixels
   document.querySelectorAll('.lmap-wrap').forEach((wrap) => {
     const m = wrap.querySelector('svg.lmap').getBoundingClientRect();
-    wrap.querySelectorAll('.lmap-tools button').forEach((b) => {
+    wrap.querySelectorAll('.lmap-tools button, .lmap-tools summary').forEach((b) => {
       if (!b.offsetWidth) return; // hidden, such as Reset before the map moves
       const r = b.getBoundingClientRect();
       if (

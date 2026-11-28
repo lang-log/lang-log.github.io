@@ -142,7 +142,9 @@
   justify-self: start;
   justify-content: flex-start;
 }
-.lmap-tools button {
+.lmap-tools > button,
+.lmap-tools .lmap-pair button,
+.lmap-tools .downloads summary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -159,9 +161,32 @@
 /* Every button in the bar shows an SVG icon (icon() in dist/components/map/map.js), not text, so it
    looks and sits the same in every font and browser (the owner's request, 2026-11-23). */
 @media (hover: hover) {
-  .lmap-tools button:hover {
+  .lmap-tools > button:hover,
+  .lmap-tools .lmap-pair button:hover,
+  .lmap-tools .downloads summary:hover {
     background: var(--c-e3e9df);
   }
+}
+/* The Download menu (downloadMenu() in dist/components/map/map.js, the menu of
+   dist/components/download-menu/): its button looks like the other buttons of the bar, and its
+   entries like those of every Download menu. The bar is at the right on every page, right to
+   left too, so the menu opens leftwards from its right edge and stays inside the map. */
+.lmap-tools .downloads {
+  position: relative;
+}
+.lmap-tools .downloads summary {
+  list-style: none;
+  cursor: pointer;
+}
+.lmap-tools .downloads summary::-webkit-details-marker {
+  display: none;
+}
+.lmap-tools .downloads[open] summary {
+  background: var(--c-e3e9df);
+}
+.lmap-tools .downloads .menu-panel {
+  left: auto;
+  right: 0;
 }
 /* Two buttons as one box split by a line, [ - | + ] and [ < | > ] (pair() in dist/components/map/map.js):
    the halves touch, the first keeps its end border as the line, and only the outer corners are
@@ -252,7 +277,9 @@
   transform: scale(var(--lmap-screen-shrink));
   transform-origin: top right;
 }
-.lmap-full .lmap-tools button {
+.lmap-full .lmap-tools > button,
+.lmap-full .lmap-tools .lmap-pair button,
+.lmap-full .lmap-tools .downloads summary {
   min-width: calc(44px * var(--lmap-screen-grow));
   height: calc(44px * var(--lmap-screen-grow));
   padding: 0 calc(8px * var(--lmap-screen-grow));
@@ -262,7 +289,9 @@
 .lmap-full .lmap-tools .lmap-full-btn {
   padding: 0;
 }
-.lmap-full .lmap-tools button svg {
+.lmap-full .lmap-tools > button svg,
+.lmap-full .lmap-tools .lmap-pair button svg,
+.lmap-full .lmap-tools .downloads summary svg {
   zoom: var(--lmap-screen-grow);
 }
 /* The lines of the map in the map view: borders and the locator's frames. */
