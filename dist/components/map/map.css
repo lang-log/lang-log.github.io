@@ -187,6 +187,9 @@
 .lmap-tools .downloads .menu-panel {
   left: auto;
   right: 0;
+  /* As wide as its two short entries, so it fits under any button of the bar. */
+  min-width: 0;
+  width: max-content;
 }
 /* Two buttons as one box split by a line, [ - | + ] and [ < | > ] (pair() in dist/components/map/map.js):
    the halves touch, the first keeps its end border as the line, and only the outer corners are
