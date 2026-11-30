@@ -88,6 +88,7 @@ text:
     sign_languages: "İşaret dilleri"
     writing_systems: "Yazı sistemleri"
     dark_theme: "Koyu tema"
+    menu: "Menü"
   map_view:
     about_this_map: "Bu harita hakkında"
     colour_by: "Renklendirme ölçütü"

@@ -88,6 +88,7 @@ text:
     sign_languages: "زبان‌های اشاره"
     writing_systems: "نظام‌های نوشتاری"
     dark_theme: "حالت تیره"
+    menu: "منو"
   map_view:
     about_this_map: "دربارهٔ این نقشه"
     colour_by: "رنگ‌آمیزی بر اساس"

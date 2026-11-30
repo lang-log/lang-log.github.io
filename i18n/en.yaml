@@ -104,6 +104,7 @@ text:
     sign_languages: "Sign languages"
     writing_systems: "Writing systems"
     dark_theme: "Dark theme"
+    menu: "Menu"
   map_view:
     about_this_map: "About this map"
     colour_by: "Colour by"

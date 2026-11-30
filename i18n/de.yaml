@@ -88,6 +88,7 @@ text:
     sign_languages: "Gebärdensprachen"
     writing_systems: "Schriftsysteme"
     dark_theme: "Dunkles Design"
+    menu: "Menü"
   map_view:
     about_this_map: "Über diese Karte"
     colour_by: "Färben nach"

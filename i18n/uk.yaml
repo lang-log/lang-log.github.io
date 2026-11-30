@@ -88,6 +88,7 @@ text:
     sign_languages: "Жестові мови"
     writing_systems: "Системи письма"
     dark_theme: "Темна тема"
+    menu: "Меню"
   map_view:
     about_this_map: "Про цю мапу"
     colour_by: "Колір за ознакою"

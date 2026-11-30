@@ -87,6 +87,7 @@ text:
     sign_languages: "手話"
     writing_systems: "文字体系"
     dark_theme: "ダークテーマ"
+    menu: "メニュー"
   map_view:
     about_this_map: "この地図について"
     colour_by: "色分けする特性"

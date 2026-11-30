@@ -40,3 +40,4 @@ If the shared rules are not in your context (the import above can be skipped, fo
 - `../research-aide/.claude/skills/i18n/SKILL.md`: the shared steps for interface text in every language; read it before changing any `i18n/<code>.yaml` or words a visitor sees.
 - `docs/`: the documentation (no GitHub Wiki): `docs/site.md` (how the pages work), `docs/data.md` (how the data is built), `docs/urls.md` (every address and query parameter) and `docs/components.md` (every UI component by name).
 - Browsers: `.github/workflows/browsers.yml` runs the shared browser check (`browser-check.md` in `research-aide`) on every pull request; add a page there when a new kind of page appears.
+- Apps: `.github/workflows/apps.yml` builds the Android and iOS apps from the site on every change to `main` (`mobile-apps.md` in `research-aide`); change the site, never the apps.

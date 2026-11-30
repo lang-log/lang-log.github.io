@@ -88,6 +88,7 @@ text:
     sign_languages: "手語"
     writing_systems: "文字系統"
     dark_theme: "深色主題"
+    menu: "選單"
   map_view:
     about_this_map: "關於本地圖"
     colour_by: "著色依據"

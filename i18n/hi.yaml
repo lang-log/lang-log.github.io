@@ -88,6 +88,7 @@ text:
     sign_languages: "सांकेतिक भाषाएँ"
     writing_systems: "लेखन-प्रणालियाँ"
     dark_theme: "डार्क थीम"
+    menu: "मेनू"
   map_view:
     about_this_map: "इस मानचित्र के बारे में"
     colour_by: "इसके अनुसार रंग"
