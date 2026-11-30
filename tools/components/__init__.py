@@ -45,6 +45,7 @@ STYLES = [
     "data-table",
     "conditions-panel",
     "list-view",
+    "consent",
 ]
 
 

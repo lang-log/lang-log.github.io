@@ -1630,3 +1630,9 @@ text:
     classification: "التصنيف"
     names_and_codes: "الأسماء والرموز"
     feature_data: "بيانات السمات"
+  consent:
+    text: "يُرجى السماح بملفات تعريف الارتباط للمساعدة في جعل Lang Log أكثر قيمة."
+    allow: "السماح"
+    decline: "الرفض"
+    privacy_policy: "سياسة الخصوصية"
+    cookie_settings: "إعدادات ملفات تعريف الارتباط"

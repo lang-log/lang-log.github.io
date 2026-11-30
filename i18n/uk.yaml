@@ -1630,3 +1630,9 @@ text:
     classification: "Класифікація"
     names_and_codes: "Назви й коди"
     feature_data: "Дані про ознаки"
+  consent:
+    text: "Дозвольте файли cookie, щоб допомогти зробити Lang Log ще ціннішим."
+    allow: "Дозволити"
+    decline: "Відхилити"
+    privacy_policy: "Політика конфіденційності"
+    cookie_settings: "Налаштування файлів cookie"

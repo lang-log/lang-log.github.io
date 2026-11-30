@@ -1629,3 +1629,9 @@ text:
     classification: "分類"
     names_and_codes: "名前とコード"
     feature_data: "特性データ"
+  consent:
+    text: "Lang Logをもっと価値あるものにするため、Cookieの利用を許可してください。"
+    allow: "許可する"
+    decline: "許可しない"
+    privacy_policy: "プライバシーポリシー"
+    cookie_settings: "Cookieの設定"

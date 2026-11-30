@@ -1630,3 +1630,9 @@ text:
     classification: "分類"
     names_and_codes: "名稱與代碼"
     feature_data: "特徵資料"
+  consent:
+    text: "請允許使用 Cookie，協助 Lang Log 變得更有價值。"
+    allow: "允許"
+    decline: "拒絕"
+    privacy_policy: "隱私權政策"
+    cookie_settings: "Cookie 設定"

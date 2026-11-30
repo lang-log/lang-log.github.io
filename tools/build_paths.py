@@ -964,6 +964,7 @@ def page(depth, title, body):
         + script("theme-toggle", up)
         + f'<script src="{up}i18n.js"></script>'
         + script("language-menu", up)
+        + script("consent", up, " defer")
         + script("map", up, " defer")
         + "</head>"
         '<body class="variant-page">'
