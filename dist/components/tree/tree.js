@@ -189,7 +189,7 @@
       if (keep) return;
       const intro = document.createElement('p');
       intro.className = 'root-context';
-      intro.textContent = 'Cross-family / outgroup source trees';
+      intro.textContent = 'Trees across families';
       out.appendChild(intro);
       for (const a of unified.anchors.__unplaced__ || []) out.appendChild(makeSourceBranch(a));
     }
