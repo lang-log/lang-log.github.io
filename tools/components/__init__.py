@@ -43,6 +43,7 @@ STYLES = [
     "source-credit",
     "map",
     "data-table",
+    "ipa-chart",
     "conditions-panel",
     "list-view",
 ]

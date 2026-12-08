@@ -38,9 +38,10 @@ from html import escape
 
 from components import asset, script, stylesheets
 from components.breadcrumb import breadcrumb
-from components.data_table import data_table, facts_table
+from components.data_table import EMPTY, data_table, facts_table
 from components.header import header
 from components.hf_models import hf_html
+from components.ipa_chart import consonant_table, vowel_chart
 from components.source_credit import NEW_TAB, credit_line, source_credit
 from components.tree import atlas_html
 from locations import DIST, ROOT
@@ -272,33 +273,22 @@ def source_link(sid):
 
 
 def names_rows(n):
-    """The facts-table rows for a record's own names and the names other sources record."""
+    """The facts-table row of a record's name in its own language."""
     own = sorted({r["text"] for r in n.get("nativeNames", [])})
-    seen = {}
-    for r in n.get("names", []):
-        if r.get("placeholder"):
-            continue
-        seen.setdefault((r["text"], r.get("lang", "")), set()).add(r.get("provider", ""))
-    rows = []
-    if own:
-        rows.append(
-            (
-                "Name in this language",
-                f'<span dir="auto">{" / ".join(escape(x) for x in own)}</span>',
-            )
-        )
-    if seen:  # an empty toggle would open onto nothing, so leave it out
-        items = "".join(
-            f'<li dir="auto">{escape(t)} <span class="muted">{escape(tag or "tag unspecified")} · {escape(" · ".join(sorted(p)))}</span></li>'
-            for (t, tag), p in sorted(seen.items())
-        )
-        rows.append(
-            (
-                "Recorded names and spellings",
-                f'<details><summary>{len(seen)}</summary><ul class="name-list">{items}</ul></details>',
-            )
-        )
-    return rows
+    value = f'<span dir="auto">{" / ".join(escape(x) for x in own)}</span>' if own else ""
+    return [("Name in this language", value)]
+
+
+def aliases_html(n):
+    """The other names the sources record, small and faint under the record's name, joined
+    by commas (owner)."""
+    names = sorted(
+        {r["text"] for r in n.get("names", []) if not r.get("placeholder")} - {n["name"]},
+        key=str.lower,
+    )
+    if not names:
+        return ""
+    return f'<p class="aliases notranslate" dir="auto">{escape(", ".join(names))}</p>'
 
 
 def ext_link(sid):
@@ -518,12 +508,11 @@ def children_html(depth, i):
     )
 
 
-def group(title, inner, hidden=False):
+def group(title, inner):
     """One group of a record page (names, codes, classification ...): a heading and its tables.
-    The groups and their order are the owner's (2026-11-23); a group with nothing in it is left out."""
-    if not inner:
-        return ""
-    return f'<section class="record-group"{" hidden" if hidden else ""}><h2>{escape(title)}</h2>{inner}</section>'
+    The groups and their order are the owner's. Every group and row is shown, with a hyphen
+    for a missing value (owner)."""
+    return f'<section class="record-group"><h2>{escape(title)}</h2>{inner}</section>'
 
 
 def codes_rows(n, f):
@@ -532,25 +521,26 @@ def codes_rows(n, f):
     rows = [("Glottocode" if i in nodes else "ID", escape(i))]
     if i in extra:
         rows.append(("Source", escape(sources[n["source"]]["title"])))
-    if n.get("iso"):
-        rows.append(("ISO 639-3", escape(n["iso"])))
-        if n["iso"] in iso_639_1:
-            rows.append(("ISO 639-1", escape(iso_639_1[n["iso"]])))
-    meta = f["linguameta"]
-    if meta and meta["iso639_2b"]:
-        rows.append(("ISO 639-2/B", escape(meta["iso639_2b"])))
-    registry = f["registry"]
-    if registry:
-        rows.append(("Language tag", f'<span dir="ltr">{escape(registry["tag"])}</span>'))
-        rows.append(("Code scope", f"<span>{escape(SCOPES[registry['scope']])}</span>"))
-        if registry["macrolanguage"]:
-            rows.append(("Macrolanguage", escape(registry["macrolanguage"])))
-        if registry["replaced_by"]:
-            rows.append(("Replaced by", escape(registry["replaced_by"])))
-        if registry["retired"]:
-            rows.append(("Retired tags", escape(", ".join(registry["retired"]))))
-    if n.get("wals"):
-        rows.append(("WALS code", escape(", ".join(n["wals"]))))
+    iso = n.get("iso") or ""
+    meta = f["linguameta"] or {}
+    registry = f["registry"] or {}
+    rows += [
+        ("ISO 639-3", escape(iso)),
+        ("ISO 639-1", escape(iso_639_1.get(iso, ""))),
+        ("ISO 639-2/B", escape(meta.get("iso639_2b") or "")),
+        (
+            "Language tag",
+            f'<span dir="ltr">{escape(registry["tag"])}</span>' if registry else "",
+        ),
+        (
+            "Code scope",
+            f"<span>{escape(SCOPES[registry['scope']])}</span>" if registry else "",
+        ),
+        ("Macrolanguage", escape(registry.get("macrolanguage") or "")),
+        ("Replaced by", escape(registry.get("replaced_by") or "")),
+        ("Retired tags", escape(", ".join(registry.get("retired") or []))),
+        ("WALS code", escape(", ".join(n.get("wals") or []))),
+    ]
     return rows
 
 
@@ -593,10 +583,9 @@ def number_html(value):
 
 
 def speakers_html(f):
-    out = ""
     meta = f["linguameta"]
-    if meta and meta["speakers"]:
-        out += facts_table([("Estimated speakers", number_html(meta["speakers"]))])
+    speakers = meta["speakers"] if meta else None
+    out = facts_table([("Estimated speakers", number_html(speakers) if speakers else "")])
     societies = [
         (
             [
@@ -609,14 +598,12 @@ def speakers_html(f):
         )
         for x in f["societies"]
     ]
-    if societies:
-        out += data_table(["Society", "Region", "Focal year"], societies)
+    out += data_table(["Society", "Region", "Focal year"], societies)
     rows = [
         ([region_html(c["country"]), percent_html(c["population_percent"])], "")
         for c in f["speakers_by_country"]
     ]
-    if rows:
-        out += data_table(["Country", "Share of the population"], rows)
+    out += data_table(["Country", "Share of the population"], rows)
     return out
 
 
@@ -629,7 +616,7 @@ def society_html(f):
         for c in f["speakers_by_country"]
         if c["official_status"]
     ]
-    return data_table(["Country", "Status"], rows) if rows else ""
+    return data_table(["Country", "Status"], rows)
 
 
 def vitality_html(f):
@@ -639,8 +626,6 @@ def vitality_html(f):
         rows.append((sentence_case(f["endangerment"]["value"]), "glottolog"))
     if f["linguameta"] and f["linguameta"]["endangerment"]:
         rows.append((f["linguameta"]["endangerment"], "linguameta"))
-    if not rows:
-        return ""
     return data_table(
         ["Endangerment", "Source"],
         [([f"<span>{escape(v)}</span>", escape(SOURCE_TITLES[sid])], "") for v, sid in rows],
@@ -648,56 +633,51 @@ def vitality_html(f):
 
 
 def features_html(n, f):
-    out = ""
     plural = f["plural_categories"]
-    if plural:
-        words = escape(", ".join(plural["values"]))
-        out += facts_table(
-            [("Plural categories", f'<span class="notranslate" dir="ltr">{words}</span>')]
+    words = escape(", ".join(plural["values"])) if plural else ""
+    out = facts_table(
+        [
+            (
+                "Plural categories",
+                f'<span class="notranslate" dir="ltr">{words}</span>' if words else "",
+            )
+        ]
+    )
+    # The charts are too wide for a cell of the facts table, so each gets its own heading.
+    for x in f["phonemes"]:
+        tones = escape(" ".join(x["tones"])) or EMPTY
+        out += (
+            '<section class="ipa-inventory"><h3>'
+            f'<a class="notranslate" href="https://phoible.org/inventories/view/{escape(x["inventory"])}" '
+            f'target="_blank" rel="noopener noreferrer">{escape(x["contributor"])} {escape(x["inventory"])} ↗</a></h3>'
+            f"<h4>Consonants</h4>{consonant_table(x['consonants']) or f'<p>{EMPTY}</p>'}"
+            f"<h4>Vowels</h4>{vowel_chart(x['vowels']) or f'<p>{EMPTY}</p>'}"
+            f'<h4>Tones</h4><p class="notranslate" dir="ltr">{tones}</p>'
+            "</section>"
         )
-    inventories = [
-        (
-            [
-                f'<a class="notranslate" href="https://phoible.org/inventories/view/{escape(x["inventory"])}" '
-                f'target="_blank" rel="noopener noreferrer">{escape(x["contributor"])} {escape(x["inventory"])} ↗</a>',
-            ]
-            + [
-                f'<span dir="ltr"><span>{len(x[k])}</span> <span class="notranslate phonemes">{escape(" ".join(x[k]))}</span></span>'
-                if x[k]
-                else ""
-                for k in ("consonants", "vowels", "tones")
-            ],
-            "",
-        )
-        for x in f["phonemes"]
-    ]
-    if inventories:
-        out += data_table(["Inventory", "Consonants", "Vowels", "Tones"], inventories)
+    if not f["phonemes"]:
+        out += facts_table([("Consonants", ""), ("Vowels", ""), ("Tones", "")])
     seen = {}
     for w in n.get("wals") or []:
         for feature, value in wals_values.get(w, []):
             seen.setdefault(feature, value)
-    if seen:
-        rows = [
-            ([f"<span>{escape(name)}</span>", f"<span>{escape(v)}</span>"], "")
-            for (_, name), v in sorted(seen.items())
-        ]
-        # As long as a hundred rows, so folded like the recorded names (names_rows).
-        out += facts_table(
-            [
-                (
-                    "Feature values",
-                    f"<details><summary>{len(rows)}</summary>{data_table(['Feature', 'Value'], rows)}</details>",
-                )
-            ]
-        )
-    return out
+    rows = [
+        ([f"<span>{escape(name)}</span>", f"<span>{escape(v)}</span>"], "")
+        for (_, name), v in sorted(seen.items())
+    ]
+    # As long as a hundred rows, so folded.
+    folded = (
+        f"<details><summary>{len(rows)}</summary>{data_table(['Feature', 'Value'], rows)}</details>"
+        if rows
+        else ""
+    )
+    return out + facts_table([("Feature values", folded)])
 
 
 def description_rows(f):
     d = f["description"]
     if not d:
-        return []
+        return [("Most extensive description", "")]
     value = f"<span>{escape(sentence_case(d['value']))}</span>"
     if d.get("reference"):
         value += f'<br><span class="notranslate">{escape(d["reference"])}</span>'
@@ -709,14 +689,13 @@ def medium_rows(n, f):
     # exist only in a study tree or WALS are spoken languages. Each word is its own
     # element, so dist/components/language-menu/language-menu.js translates them one by one.
     words = medium_words(n if "modality" in n else labels(None))
-    rows = [("Medium", " · ".join(f"<span>{escape(w)}</span>" for w in words))]
     main = [s for s in f["scripts"] if s["use"] == "main"]
     other = [s for s in f["scripts"] if s["use"] == "other"]
-    if main:
-        rows.append(("Scripts", scripts_html(main)))
-    if other:
-        rows.append(("Other scripts", scripts_html(other)))
-    return rows
+    return [
+        ("Medium", " · ".join(f"<span>{escape(w)}</span>" for w in words)),
+        ("Scripts", scripts_html(main)),
+        ("Other scripts", scripts_html(other)),
+    ]
 
 
 def region_html(code):
@@ -726,32 +705,32 @@ def region_html(code):
 
 def place_rows(n):
     """Area, countries (named by dist/record-page.js in the page's language) and the point."""
-    rows = []
-    if n.get("area"):
-        rows.append(("Area", f"<span>{escape(n['area'])}</span>"))
-    if n.get("countries"):
-        rows.append(
-            (
-                "Countries",
-                ", ".join(region_html(c) for c in n["countries"].split(";")),
-            )
-        )
+    point = ""
     if n["id"] in coords:
         lon, lat = coords[n["id"]]
-        rows.append(("Coordinates", f'<span dir="ltr">{lat}, {lon}</span>'))
-    return rows
+        point = f'<span dir="ltr">{lat}, {lon}</span>'
+    return [
+        ("Area", f"<span>{escape(n['area'])}</span>" if n.get("area") else ""),
+        (
+            "Countries",
+            ", ".join(region_html(c) for c in n["countries"].split(";"))
+            if n.get("countries")
+            else "",
+        ),
+        ("Coordinates", point),
+    ]
 
 
 def record_body(depth, i, sid):
     """Everything on a record page after the breadcrumb, in the owner's groups (2026-11-23):
     names, codes, medium and writing, classification, place, speakers, vitality, status in
-    society, features, records and resources, links. A group with nothing in it is left out."""
+    society, features, records and resources, links."""
     n = rec(i)
     names = names_rows(n)
     place = place_rows(n)
     years = documented.get(i)
     f = facts(i if i in nodes else None, n.get("iso") or None)
-    body = f"<h1>{escape(n['name'])}</h1>"
+    body = f"<h1>{escape(n['name'])}</h1>" + aliases_html(n)
     # The map comes first, right under the name, with the tree of the record's descendants
     # as the list view behind the same switch as the top page's (owner, 2026-11-24). A
     # record with no descendants shows only the map; one with no map keeps the tree under
@@ -762,7 +741,7 @@ def record_body(depth, i, sid):
     if the_map:
         body += record_views(depth, i, sid, the_map, langs)
     members = children_html(depth, i) + (lang_log_members(depth, i) if i in nodes else "")
-    body += group("Names", facts_table(names) if names else "")
+    body += group("Names", facts_table(names))
     body += group("Codes", facts_table(codes_rows(n, f)))
     body += group("Medium and writing", facts_table(medium_rows(n, f)))
     body += group(
@@ -773,17 +752,14 @@ def record_body(depth, i, sid):
         + members
         + ("" if tree_in_views else tree_html(depth, i, sid)),
     )
-    body += group("Place", facts_table(place) if place else "")
+    body += group("Place", facts_table(place))
     body += group("Speakers", speakers_html(f))
     body += group("Vitality", vitality_html(f))
     body += group("Status in society", society_html(f))
     body += group("Features", features_html(n, f))
-    record_rows = [("Years of documentation", escape("–".join(years)))] if years else []
+    record_rows = [("Years of documentation", escape("–".join(years)) if years else "")]
     record_rows += description_rows(f)
-    records = facts_table(record_rows) if record_rows else ""
-    # The models section needs JavaScript; with nothing else in the group, the group starts
-    # hidden and dist/record-page.js shows it with the models.
-    body += group("Records and resources", records + hf_html(n), hidden=not records)
+    body += group("Records and resources", facts_table(record_rows) + hf_html(n))
     if i in extra:
         links = [ext_link(n["source"])]
     else:

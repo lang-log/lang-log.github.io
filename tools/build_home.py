@@ -193,7 +193,7 @@ def families_html():
         + '<ul id="colour-legend" class="lmap-key" hidden></ul>'
         "</div></div>"
         + f'<div class="explore-view" data-view="list">{atlas_html("", downloads=downloads)}{groups}'
-        '<div class="outgroups"><h3>Cross-family / outgroup source trees</h3>'
+        '<div class="outgroups"><h3>Trees across families</h3>'
         f'<ul class="record-links">{rows_unplaced}</ul></div></div>'
         "</section>"
     )
