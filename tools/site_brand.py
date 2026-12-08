@@ -1,12 +1,14 @@
-"""The site name, the owner's profile link, the copyright line and the contact line: one place for each.
+"""The site name, the owner's profile link, the copyright line, the footer's link to the Sources
+page and the contact line: one place for each.
 
 Every page title ends with TITLE_SUFFIX, and "yoshi" in the header links to
 PROFILE_URL (the owner's title rule: research-aide .claude/rules/titles.md and
 .claude/rules/titles.md here). The page generators (tools/build_home.py,
 tools/build_paths.py) write them from here. The hand-written pages in dist/
 carry the same text: `--check` (run by tools/build_site.sh) fails if one of
-them differs, and `--write` rewrites their "by yoshi" link and contact line from here.
-Every page has one footer with the contact line (contact_line()).
+them differs, and `--write` rewrites their "by yoshi" link, Sources link and contact line from here.
+Every page has one footer with the link to the Sources page (sources_line()) and the contact
+line (contact_line()).
 
 dist/components/language-menu/language-menu.js switches the profile link to the interface language by changing
 the language part of the link's own address, so it keeps no copy of
@@ -43,6 +45,10 @@ COPYRIGHT = f"© 2026 {OWNER}. All rights reserved."
 # The contact address shown in the footer of every page (owner, 2026-11-23). Mail to it
 # is forwarded to the owner by Cloudflare Email Routing.
 CONTACT_EMAIL = "contact@lang-log.com"
+# The Sources page, which credits every source with its license (written by
+# tools/build_home.py). The footer of every page links to it instead of naming the sources
+# (owner).
+SOURCES_PAGE = "sources/"
 
 
 # The favicon links every page carries, relative to the page (`up` is "../" per level).
@@ -99,12 +105,27 @@ def contact_line(tag="span"):
     )
 
 
+# Any link to the Sources page in a footer, whatever its address.
+ANY_SOURCES = re.compile(r'<span class="sources"><a href="(/?)[^"]*">[^<]*</a></span>')
+
+
+def sources_line(up=""):
+    """The footer's link to the Sources page, relative to the page (`up` is "../" per level, or
+    "/" for dist/404.html, which is served at any depth). "Sources" is translated by
+    dist/components/language-menu/language-menu.js."""
+    return f'<span class="sources"><a href="{escape(up + SOURCES_PAGE)}">Sources</a></span>'
+
+
 def problems(text):
     out = []
     if text.count(by_yoshi()) != 1 or len(ANY_BY.findall(text)) != 1:
         out.append('does not have the current "by yoshi" link exactly once')
     if text.count("<footer") != 1 or text.count(CONTACT_EMAIL) != 2 or contact_line() not in text:
         out.append("does not have one footer with the current contact line (contact_line())")
+    if len(ANY_SOURCES.findall(text)) != 1 or (
+        sources_line() not in text and sources_line("/") not in text
+    ):
+        out.append("does not have the current link to the Sources page (sources_line()) once")
     title = re.search(r"<title>([^<]*)</title>", text)
     if not title or not title.group(1).endswith(TITLE_SUFFIX.strip()):
         out.append(f'has a title that does not end with "{TITLE_SUFFIX.strip()}"')
@@ -124,6 +145,7 @@ def main(argv):
             text = page.read_text(encoding="utf-8")
             new = ANY_BY.sub(lambda m: by_yoshi(m.group(1), m.group(2)), text)
             new = ANY_CONTACT.sub(lambda m: contact_line(m.group(1)), new)
+            new = ANY_SOURCES.sub(lambda m: sources_line(m.group(1)), new)
             if new != text:
                 page.write_text(new, encoding="utf-8")
         return 0

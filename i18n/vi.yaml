@@ -112,7 +112,6 @@ text:
   home:
     search: "Tìm kiếm"
     one_plain_page_per_glottolog: ": mỗi bản ghi Glottolog có một trang đơn giản, kèm cách phân loại và bản đồ."
-    sources_glottolog_wals_published_study: "Nguồn: Glottolog, WALS, cây phả hệ của các nghiên cứu đã công bố và danh mục chữ viết, mỗi nguồn theo giấy phép riêng"
     copyright: "© 2026 MATSUURA Yoshihiro. Bảo lưu mọi quyền."
     contact: "Liên hệ:"
     top_level_languoids: "Languoids cấp cao nhất"
@@ -421,8 +420,6 @@ text:
     roots_in_the_list: "{count} gốc trong danh sách"
     same_sampled_ids_compared_incompatible: "Đã so sánh cùng {count} mã mẫu · {count2} cặp nhánh không tương thích liên quan đến bản ghi này."
     genealogical_family_roots_isolates_non: "{count} gốc ngữ hệ phả hệ · {count2} ngôn ngữ biệt lập · {count3} nhóm không mang tính phả hệ"
-    glottolog_wals_phlorest: "Glottolog {version} + WALS + {count} cây tóm tắt Phlorest · Truy xuất {name}"
-    source_snapshots_retrieved: "Các phiên bản nguồn được truy xuất {name}"
     expanded_according_to_glottolog: "{name} · mở rộng theo Glottolog {version}"
     according_to_under: "Theo {name}: thuộc {name2}"
     according_to: "Theo {name}"

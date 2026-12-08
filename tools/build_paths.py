@@ -39,6 +39,7 @@ from html import escape
 from components import asset, script, stylesheets
 from components.breadcrumb import breadcrumb
 from components.data_table import EMPTY, data_table, facts_table
+from components.footer import footer
 from components.header import header
 from components.hf_models import hf_html
 from components.ipa_chart import consonant_table, vowel_chart
@@ -867,17 +868,18 @@ def map_html(depth, i):
     if context:
         key.append(f'<li class="lmap-key-ctx" data-points="{ctx_points}">Sister languoids</li>')
     key_html = f'<ul class="lmap-key">{"".join(key)}</ul>' if key else ""
-    # No caption under the map (owner, 2026-11-22): the sources are credited in the footer
-    # and on the Sources page.
+    # No caption under the map (owner, 2026-11-22): the sources are credited on the Sources
+    # page.
     return f'<figure class="lmap-figure">{svg}{key_html}</figure>'
 
 
-# Credit for the data on every page: Glottolog and WALS (CC BY 4.0 requires it), the IANA
-# registry and Unicode CLDR (tools/record_facts.py; sources in source-data/sources.json).
-# One source per line (owner, 2026-11-24), then the contact line.
+# Credit for the data of the record pages: Glottolog and WALS (CC BY 4.0 requires it), the
+# IANA registry and Unicode CLDR (tools/record_facts.py; sources in source-data/sources.json).
+# One source per line (owner, 2026-11-24). It is shown on the Sources page
+# (tools/build_home.py), which the footer of every page links to (owner).
 CC_BY = "https://creativecommons.org/licenses/by/4.0/"
 
-FOOTER = source_credit(
+SOURCE_CREDIT = source_credit(
     credit_line(
         "Classification, names, endangerment and descriptions from",
         GLOTTOLOG,
@@ -956,7 +958,7 @@ def page(depth, title, body):
         + "</head>"
         '<body class="variant-page">'
         + header(up, up)
-        + f"<main>{body}</main>{FOOTER}{page_scripts(up)}</body></html>"
+        + f"<main>{body}</main>{footer(up, copyright=False)}{page_scripts(up)}</body></html>"
     )
 
 

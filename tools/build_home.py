@@ -44,7 +44,6 @@ drawn from dist/random.json, which this script writes (not committed):
 
 from html import escape
 import re
-import datetime
 import json
 
 from components import asset, script, stylesheets
@@ -68,10 +67,10 @@ from site_brand import (
     GOOGLE_SITE_VERIFICATION,
     HOME_TITLE,
     SITE_NAME_META,
+    SOURCES_PAGE,
     WEBSITE_JSONLD,
     icon_links,
 )
-from source_versions import GLOTTOLOG
 
 # TODO: sections planned for the top page, not built yet (owner, 2026-11-06):
 # - Data sources band: names (and logos only where each source's brand terms
@@ -100,7 +99,6 @@ def random_pools():
 # Links next to the Random button on the top page: (page, label).
 GUIDE_LINKS = [
     ("stats/", "Stats"),
-    ("sources/", "Sources"),
     ("releases.html", "Releases"),
 ]
 
@@ -244,6 +242,7 @@ def sources_section():
         f'<p><a href="../{bp.SOURCE_SLUG["wals"]}/">WALS families in Lang Log</a></p>' + register
     )
     text = text.replace("<!-- source-register -->", register)
+    text = text.replace("<!-- source-credit -->", bp.SOURCE_CREDIT)
     if "<!-- " in text:
         raise SystemExit(
             "sources-and-scope.html: unknown placeholder " + text[text.index("<!-- ") :][:40]
@@ -410,8 +409,6 @@ def sub_page(slug, title, body, scripts=()):
 
 
 def main():
-    st = bp.unified["stats"]
-    retrieved = datetime.date.fromisoformat(bp.data["retrieved"]).strftime("%-d %b %Y")
     description = (
         "Lang Log: an atlas of language families, sign languages and writing systems, "
         "with source-linked classifications, alternative hypotheses and exportable data."
@@ -443,10 +440,7 @@ def main():
         "</section>\n"
         f"{families_html()}"
         "</main>\n"
-        + footer(
-            f"{GLOTTOLOG} + WALS + {st['summaryTrees']} Phlorest summary trees · Retrieved {retrieved}",
-            "Sources: Glottolog, WALS, published study trees and script catalogs, each under its own license",
-        )
+        + footer("")
         + "\n"
         + script("random-row")
         + script("search-box")
@@ -460,7 +454,7 @@ def main():
     )
     (DIST / "index.html").write_text(html, encoding="utf-8")
     sub_page("stats", "Stats", stats_body(), scripts=(asset("figures", "js"),))
-    sub_page("sources", "Sources & scope", sources_section())
+    sub_page(SOURCES_PAGE.rstrip("/"), "Sources & scope", sources_section())
     (DIST / "random.json").write_text(
         json.dumps(random_pools(), separators=(",", ":")), encoding="utf-8"
     )

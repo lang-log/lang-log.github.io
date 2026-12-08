@@ -112,7 +112,6 @@ text:
   home:
     search: "Szukaj"
     one_plain_page_per_glottolog: ": prosta strona dla każdego rekordu Glottologu, z klasyfikacją i mapą."
-    sources_glottolog_wals_published_study: "Źródła: Glottolog, WALS, drzewa z opublikowanych badań i katalogi pism, każde na własnej licencji"
     copyright: "© 2026 MATSUURA Yoshihiro. Wszelkie prawa zastrzeżone."
     contact: "Kontakt:"
     top_level_languoids: "Languoids najwyższego poziomu"
@@ -421,8 +420,6 @@ text:
     roots_in_the_list: "Korzenie na liście: {count}"
     same_sampled_ids_compared_incompatible: "Porównano te same identyfikatory z próby ({count}) · pary niezgodnych kladów dotyczące tego rekordu: {count2}."
     genealogical_family_roots_isolates_non: "Korzenie rodzin genealogicznych: {count} · języki izolowane: {count2} · kategorie niegenealogiczne: {count3}"
-    glottolog_wals_phlorest: "Glottolog {version} + WALS + drzewa podsumowujące Phlorest ({count}) · Pobrano {name}"
-    source_snapshots_retrieved: "Wersje źródeł pobrano {name}"
     expanded_according_to_glottolog: "{name} · rozwinięte według Glottologu {version}"
     according_to_under: "Według {name}: w obrębie {name2}"
     according_to: "Według {name}"

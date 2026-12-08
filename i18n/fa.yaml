@@ -112,7 +112,6 @@ text:
   home:
     search: "جست‌وجو"
     one_plain_page_per_glottolog: ": برای هر رکورد Glottolog یک صفحهٔ ساده، همراه با رده‌بندی و نقشهٔ آن."
-    sources_glottolog_wals_published_study: "منابع: Glottolog، WALS، درخت‌های پژوهش‌های منتشرشده و فهرست‌های خط‌ها، هر کدام با مجوز خودش"
     copyright: "© ۲۰۲۶ MATSUURA Yoshihiro. کلیهٔ حقوق محفوظ است."
     contact: "تماس:"
     top_level_languoids: "Languoids سطح بالا"
@@ -421,8 +420,6 @@ text:
     roots_in_the_list: "{count} ریشه در فهرست"
     same_sampled_ids_compared_incompatible: "همان {count} شناسهٔ نمونه مقایسه شد · {count2} جفت شاخهٔ ناسازگار به این رکورد مربوط است."
     genealogical_family_roots_isolates_non: "{count} ریشهٔ خانوادهٔ تبارشناختی · {count2} زبان منفرد · {count3} ردهٔ غیرتبارشناختی"
-    glottolog_wals_phlorest: "Glottolog {version} + WALS + {count} درخت خلاصهٔ Phlorest · دریافت در {name}"
-    source_snapshots_retrieved: "نسخه‌های منابع دریافت‌شده در {name}"
     expanded_according_to_glottolog: "{name} · بازشده بر پایهٔ Glottolog {version}"
     according_to_under: "به گفتهٔ {name}: زیر {name2}"
     according_to: "به گفتهٔ {name}"

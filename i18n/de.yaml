@@ -112,7 +112,6 @@ text:
   home:
     search: "Suchen"
     one_plain_page_per_glottolog: ": eine schlichte Seite pro Glottolog-Eintrag, mit Klassifikation und Karte."
-    sources_glottolog_wals_published_study: "Quellen: Glottolog, WALS, Stammbäume veröffentlichter Studien und Schriftkataloge, jeweils unter eigener Lizenz"
     copyright: "© 2026 MATSUURA Yoshihiro. Alle Rechte vorbehalten."
     contact: "Kontakt:"
     top_level_languoids: "Languoids der obersten Ebene"
@@ -421,8 +420,6 @@ text:
     roots_in_the_list: "{count} Wurzeln in der Liste"
     same_sampled_ids_compared_incompatible: "Dieselben {count} Proben-IDs verglichen · {count2} unvereinbare Kladenpaare betreffen diesen Eintrag."
     genealogical_family_roots_isolates_non: "{count} Wurzeln genealogischer Familien · {count2} isolierte Sprachen · {count3} nicht genealogische Kategorien"
-    glottolog_wals_phlorest: "Glottolog {version} + WALS + {count} zusammenfassende Phlorest-Bäume · Abgerufen am {name}"
-    source_snapshots_retrieved: "Quellenstände abgerufen am {name}"
     expanded_according_to_glottolog: "{name} · aufgeklappt nach Glottolog {version}"
     according_to_under: "Laut {name}: unter {name2}"
     according_to: "Laut {name}"

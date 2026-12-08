@@ -32,7 +32,7 @@ import re
 from locations import DIST, SOURCE_DATA
 
 # Groups of the feature menu, by what a feature is about (owner, 2026-11-22: no source
-# names such as WALS or Glottolog in the menu; sources are credited in the footer and on
+# names such as WALS or Glottolog in the menu; sources are credited on
 # the Sources page).
 PLACE, CLASSIFICATION, NAMES, FEATURE_DATA = (
     "Place",

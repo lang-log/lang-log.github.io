@@ -112,7 +112,6 @@ text:
   home:
     search: "搜尋"
     one_plain_page_per_glottolog: "：每筆 Glottolog 紀錄一個簡明網頁，附有分類和地圖。"
-    sources_glottolog_wals_published_study: "來源：Glottolog、WALS、已發表研究的譜系樹和文字目錄，各自依其授權條款"
     copyright: "© 2026 松浦 義広。保留所有權利。"
     contact: "聯絡方式："
     top_level_languoids: "頂層 Languoids"
@@ -421,8 +420,6 @@ text:
     roots_in_the_list: "清單中的根 {count} 個"
     same_sampled_ids_compared_incompatible: "比較了相同的 {count} 個樣本 ID · 涉及這筆紀錄的互不相容分支對 {count2} 組。"
     genealogical_family_roots_isolates_non: "譜系語系的根 {count} · 孤立語言 {count2} · 非譜系類別 {count3}"
-    glottolog_wals_phlorest: "Glottolog {version} + WALS + {count} 棵 Phlorest 彙總譜系樹 · 取得日期 {name}"
-    source_snapshots_retrieved: "資料取得日期 {name}"
     expanded_according_to_glottolog: "{name} · 依 Glottolog {version} 展開"
     according_to_under: "依據 {name}：位於 {name2} 之下"
     according_to: "依據 {name}"
