@@ -3,14 +3,15 @@
 // replacing the "save the whole site" button):
 //   build/offline/lang-log.<code>/records/<record path>/index.md   one file per record, in the tree's folders
 //   build/offline/lang-log.<code>/pdf/<top-level folder>.pdf        one PDF per top-level family
+//   build/offline/lang-log.<code>/sources.md                        the Sources page
 // Run after tools/build_site.sh, from the repository root, with Playwright's Chromium:
 //   node tools/offline_zip.js <code> [<top-level folder> ...]
 // Naming top-level folders builds only those (for a quick look); the release builds them all.
 //
 // The files are read from the built record pages themselves, in a browser, so they hold exactly
 // what a visitor sees: dist/components/language-menu/language-menu.js translates each page as it does for visitors, and this
-// script only turns the page's main content and its source credit into Markdown (and the same
-// part, as HTML, into the PDF). Parts that need a script or the network to mean anything (the
+// script only turns the page's main content into Markdown (and the same part, as HTML, into the
+// PDF). The Sources page, which credits every source with its license, goes in as sources.md. Parts that need a script or the network to mean anything (the
 // map, the tree, the view switch and conditions, the Hugging Face models) are left out.
 /* global document, window, Node -- readPage() runs in the page, not in Node.js */
 const fs = require('fs'),
@@ -49,6 +50,8 @@ const LANGUAGES = JSON.parse(
   }),
 );
 const SITE_URL = constant('tools/site_brand.py', /^SITE_URL = "([^"]+)"/m);
+// The Sources page (SOURCES_PAGE in tools/site_brand.py).
+const SOURCES_PAGE = constant('tools/site_brand.py', /^SOURCES_PAGE = "([^"]+)"/m);
 
 // The path of every record page, such as "japonic/" or "japonic/japanese/", sorted so that a
 // family comes before its members.
@@ -69,7 +72,7 @@ function recordPaths(only) {
   return found.filter((p) => !only.length || only.includes(p.split('/')[0])).sort();
 }
 
-// In the page: the main content and the source credit, as Markdown and as plain HTML.
+// In the page: the main content, as Markdown and as plain HTML.
 function readPage(link) {
   const SKIP =
     'script,style,svg,figure,[hidden],.hf-models,#tree-section,.record-views,.explorer,' +
@@ -128,15 +131,15 @@ function readPage(link) {
             .map((li, i) => (tag === 'OL' ? i + 1 + '. ' : '- ') + inline(li).trim())
             .join('\n'),
         );
-      else if (tag === 'P' || tag === 'NAV' || tag === 'SUMMARY') out.push(inline(c).trim());
+      // A study tree on the Sources page (tools/build_home.py) is one block of text.
+      else if (tag === 'P' || tag === 'NAV' || tag === 'SUMMARY' || c.matches('.registry-source'))
+        out.push(inline(c).trim());
       else out.push(...blocks(c));
     }
     return out.filter((b) => b);
   }
 
-  const parts = [document.querySelector('main'), document.querySelector('footer.credit')].filter(
-    (e) => e,
-  );
+  const parts = [document.querySelector('main')];
   const html = parts
     .map((e) => {
       const copy = e.cloneNode(true);
@@ -208,20 +211,24 @@ async function main() {
     // The stylesheets the PDF is printed with: the ones the record pages load, so it looks
     // like the pages (tools/components/__init__.py lists the components' ones).
     pageStyles = [];
+  // Opens one page of the site in the interface language and reads it (readPage()).
+  async function open(page, here) {
+    await page.goto(origin + '/' + here, { waitUntil: 'load' });
+    // dist/components/language-menu/language-menu.js keeps the page hidden (class i18n-wait) until the dictionary is in.
+    await page.waitForFunction(
+      (lang) =>
+        document.documentElement.lang === lang &&
+        !document.documentElement.classList.contains('i18n-wait'),
+      code,
+    );
+    return page.evaluate(readPage, LINK);
+  }
   const started = Date.now();
   async function worker() {
     const page = await context.newPage();
     while (next < paths.length) {
       const here = paths[next++];
-      await page.goto(origin + '/' + here, { waitUntil: 'load' });
-      // dist/components/language-menu/language-menu.js keeps the page hidden (class i18n-wait) until the dictionary is in.
-      await page.waitForFunction(
-        (lang) =>
-          document.documentElement.lang === lang &&
-          !document.documentElement.classList.contains('i18n-wait'),
-        code,
-      );
-      const read = await page.evaluate(readPage, LINK);
+      const read = await open(page, here);
       pageLang = read.lang;
       pageDir = read.dir;
       pageStyles = read.styles;
@@ -259,6 +266,14 @@ async function main() {
   }
   console.log(
     `${families.size} PDF files in ${((Date.now() - started) / 1000).toFixed(0)} s (${code})`,
+  );
+
+  // The sources of the records, each with its license, as the Sources page shows them; its
+  // links into the site point at the live site.
+  const sources = await open(printer, SOURCES_PAGE);
+  fs.writeFileSync(
+    path.join(out, 'sources.md'),
+    resolveLinks(sources.markdown, SOURCES_PAGE, new Set(), false),
   );
 
   // The terms the files come under: Lang Log's own notice, and the sources' terms that the

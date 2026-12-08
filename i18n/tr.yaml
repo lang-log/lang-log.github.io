@@ -112,7 +112,6 @@ text:
   home:
     search: "Ara"
     one_plain_page_per_glottolog: ": Glottolog’daki her kayıt için sınıflandırmasını ve bir haritayı içeren sade bir sayfa."
-    sources_glottolog_wals_published_study: "Kaynaklar: Glottolog, WALS, yayımlanmış çalışmaların soy ağaçları ve yazı katalogları; her biri kendi lisansıyla"
     copyright: "© 2026 MATSUURA Yoshihiro. Tüm hakları saklıdır."
     contact: "İletişim:"
     top_level_languoids: "En üst düzey Languoids"
@@ -389,8 +388,6 @@ text:
     roots_in_the_list: "Listede {count} kök"
     same_sampled_ids_compared_incompatible: "Aynı {count} örnek kimliği karşılaştırıldı · bu kaydı ilgilendiren {count2} uyumsuz klad çifti."
     genealogical_family_roots_isolates_non: "{count} soy ailesi kökü · {count2} yalıtık dil · {count3} soy dışı kategori"
-    glottolog_wals_phlorest: "Glottolog {version} + WALS + {count} Phlorest özet ağacı · Alınma tarihi: {name}"
-    source_snapshots_retrieved: "Kaynak sürümlerinin alınma tarihi: {name}"
     expanded_according_to_glottolog: "{name} · Glottolog {version}’e göre açıldı"
     according_to_under: "{name} kaynağına göre: {name2} altında"
     according_to: "{name} kaynağına göre"

@@ -112,7 +112,6 @@ text:
   home:
     search: "Cari"
     one_plain_page_per_glottolog: ": satu halaman sederhana untuk setiap catatan Glottolog, dengan klasifikasi dan peta."
-    sources_glottolog_wals_published_study: "Sumber: Glottolog, WALS, pohon kajian yang telah terbit, dan katalog aksara, masing-masing dengan lisensinya sendiri"
     copyright: "© 2026 MATSUURA Yoshihiro. Hak cipta dilindungi undang-undang."
     contact: "Kontak:"
     top_level_languoids: "Languoids tingkat teratas"
@@ -389,8 +388,6 @@ text:
     roots_in_the_list: "{count} akar dalam daftar"
     same_sampled_ids_compared_incompatible: "{count} ID sampel yang sama dibandingkan · {count2} pasang klad tidak sejalan melibatkan catatan ini."
     genealogical_family_roots_isolates_non: "{count} akar rumpun silsilah · {count2} bahasa isolat · {count3} kategori nonsilsilah"
-    glottolog_wals_phlorest: "Glottolog {version} + WALS + {count} pohon ringkasan Phlorest · Diambil {name}"
-    source_snapshots_retrieved: "Versi sumber diambil {name}"
     expanded_according_to_glottolog: "{name} · dibuka menurut Glottolog {version}"
     according_to_under: "Menurut {name}: di bawah {name2}"
     according_to: "Menurut {name}"

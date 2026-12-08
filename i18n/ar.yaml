@@ -112,7 +112,6 @@ text:
   home:
     search: "بحث"
     one_plain_page_per_glottolog: ": صفحة بسيطة لكل سجل في Glottolog، مع تصنيفه وخريطة."
-    sources_glottolog_wals_published_study: "المصادر: Glottolog وWALS وأشجار الدراسات المنشورة وفهارس الكتابات، ولكلٍّ منها ترخيصه"
     copyright: "© 2026 MATSUURA Yoshihiro. جميع الحقوق محفوظة."
     contact: "للتواصل:"
     top_level_languoids: "Languoids في المستوى الأعلى"
@@ -389,8 +388,6 @@ text:
     roots_in_the_list: "{count} من الجذور في القائمة"
     same_sampled_ids_compared_incompatible: "قورنت المعرّفات نفسها من العينات وعددها {count} · {count2} من أزواج الفروع غير المتوافقة تخص هذا السجل."
     genealogical_family_roots_isolates_non: "{count} جذرًا لأسر نسبية · {count2} لغة معزولة · {count3} فئة غير نسبية"
-    glottolog_wals_phlorest: "Glottolog {version} + WALS + {count} شجرة موجزة من Phlorest · جُلبت في {name}"
-    source_snapshots_retrieved: "جُلبت نسخ المصادر في {name}"
     expanded_according_to_glottolog: "{name} · موسَّع وفق Glottolog {version}"
     according_to_under: "وفقًا لـ {name}: ضمن {name2}"
     according_to: "وفقًا لـ {name}"

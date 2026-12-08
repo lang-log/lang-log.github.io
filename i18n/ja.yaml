@@ -111,7 +111,6 @@ text:
   home:
     search: "検索"
     one_plain_page_per_glottolog: ": Glottolog の記録ごとに 1 ページずつ、分類と地図を載せたシンプルなページです。"
-    sources_glottolog_wals_published_study: "出典: Glottolog、WALS、公開された研究の系統樹、文字のカタログ(それぞれのライセンスに従います)"
     copyright: "© 2026 松浦 義広。無断での転載・利用を禁じます。"
     contact: "お問い合わせ:"
     top_level_languoids: "最上位の Languoids"
@@ -388,8 +387,6 @@ text:
     roots_in_the_list: "一覧の根 {count} 件"
     same_sampled_ids_compared_incompatible: "同じ標本 ID {count} 個で比較 · この記録に関わる両立しない分岐の組 {count2} つ。"
     genealogical_family_roots_isolates_non: "系統上の語族の根 {count} · 孤立言語 {count2} · 系統でない分類 {count3}"
-    glottolog_wals_phlorest: "Glottolog {version} + WALS + Phlorest の要約系統樹 {count} 本 · 取得日 {name}"
-    source_snapshots_retrieved: "資料の取得日 {name}"
     expanded_according_to_glottolog: "{name} · Glottolog {version} に沿って展開"
     according_to_under: "{name} によると: {name2} の下"
     according_to: "{name} による"

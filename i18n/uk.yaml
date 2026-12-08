@@ -112,7 +112,6 @@ text:
   home:
     search: "Пошук"
     one_plain_page_per_glottolog: ": проста сторінка для кожного запису Glottolog із його класифікацією та мапою."
-    sources_glottolog_wals_published_study: "Джерела: Glottolog, WALS, дерева з опублікованих досліджень і каталоги писемностей, кожне за власною ліцензією"
     copyright: "© 2026 MATSUURA Yoshihiro. Усі права захищено."
     contact: "Контакти:"
     top_level_languoids: "Languoids верхнього рівня"
@@ -389,8 +388,6 @@ text:
     roots_in_the_list: "Коренів у списку: {count}"
     same_sampled_ids_compared_incompatible: "Порівняно ті самі ідентифікатори зразків ({count}) · пар несумісних клад, що стосуються цього запису: {count2}."
     genealogical_family_roots_isolates_non: "Коренів генеалогічних родин: {count} · ізольованих мов: {count2} · негенеалогічних категорій: {count3}"
-    glottolog_wals_phlorest: "Glottolog {version} + WALS + зведені дерева Phlorest ({count}) · Отримано {name}"
-    source_snapshots_retrieved: "Версії джерел отримано {name}"
     expanded_according_to_glottolog: "{name} · розгорнуто за Glottolog {version}"
     according_to_under: "Згідно з {name}: у складі {name2}"
     according_to: "Згідно з {name}"

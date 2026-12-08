@@ -112,7 +112,6 @@ text:
   home:
     search: "खोजें"
     one_plain_page_per_glottolog: ": Glottolog के हर रिकॉर्ड के लिए एक सरल पृष्ठ, उसके वर्गीकरण और मानचित्र के साथ।"
-    sources_glottolog_wals_published_study: "स्रोत: Glottolog, WALS, प्रकाशित अध्ययनों के वंशवृक्ष और लिपि-सूचियाँ, हर एक अपने लाइसेंस के अंतर्गत"
     copyright: "© 2026 MATSUURA Yoshihiro. सर्वाधिकार सुरक्षित।"
     contact: "संपर्क:"
     top_level_languoids: "शीर्ष-स्तरीय Languoids"
@@ -389,8 +388,6 @@ text:
     roots_in_the_list: "सूची में {count} मूल"
     same_sampled_ids_compared_incompatible: "वही {count} नमूना-ID तुलना में · इस रिकॉर्ड से जुड़े असंगत शाखाओं के {count2} जोड़े।"
     genealogical_family_roots_isolates_non: "वंशावली भाषा-परिवारों के {count} मूल · {count2} पृथक भाषाएँ · {count3} गैर-वंशावली श्रेणियाँ"
-    glottolog_wals_phlorest: "Glottolog {version} + WALS + {count} Phlorest सारांश-वृक्ष · प्राप्ति-तिथि {name}"
-    source_snapshots_retrieved: "स्रोत-संस्करणों की प्राप्ति-तिथि {name}"
     expanded_according_to_glottolog: "{name} · Glottolog {version} के अनुसार खोला गया"
     according_to_under: "{name} के अनुसार: {name2} के अंतर्गत"
     according_to: "{name} के अनुसार"
