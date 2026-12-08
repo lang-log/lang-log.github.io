@@ -237,6 +237,7 @@ text:
     ipa_lateral_approximant: "설측 접근음"
     ipa_implosive: "내파음"
     ipa_click: "흡착음"
+    ipa_ejective: "방출음"
     ipa_front: "전설"
     ipa_central: "중설"
     ipa_back: "후설"

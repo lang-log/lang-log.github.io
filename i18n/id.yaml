@@ -237,6 +237,7 @@ text:
     ipa_lateral_approximant: "Hampiran lateral"
     ipa_implosive: "Implosif"
     ipa_click: "Klik"
+    ipa_ejective: "Ejektif"
     ipa_front: "Depan"
     ipa_central: "Tengah"
     ipa_back: "Belakang"

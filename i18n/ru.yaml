@@ -237,6 +237,7 @@ text:
     ipa_lateral_approximant: "Латеральные аппроксиманты"
     ipa_implosive: "Имплозивные"
     ipa_click: "Щёлкающие"
+    ipa_ejective: "Абруптивные"
     ipa_front: "Передний ряд"
     ipa_central: "Средний ряд"
     ipa_back: "Задний ряд"

@@ -237,6 +237,7 @@ text:
     ipa_lateral_approximant: "पार्श्विक अर्धस्वर"
     ipa_implosive: "अंतःस्फोटी"
     ipa_click: "क्लिक"
+    ipa_ejective: "बहिःस्फोटी"
     ipa_front: "अग्र"
     ipa_central: "मध्य"
     ipa_back: "पश्च"

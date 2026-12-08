@@ -236,6 +236,7 @@ text:
     ipa_lateral_approximant: "側面接近音"
     ipa_implosive: "入破音"
     ipa_click: "吸着音"
+    ipa_ejective: "放出音"
     ipa_front: "前舌"
     ipa_central: "中舌"
     ipa_back: "後舌"

@@ -237,6 +237,7 @@ text:
     ipa_lateral_approximant: "Yan yaklaşıcı"
     ipa_implosive: "İçe patlamalı"
     ipa_click: "Şaklamalı"
+    ipa_ejective: "Dışa atımlı"
     ipa_front: "Ön"
     ipa_central: "Orta"
     ipa_back: "Art"

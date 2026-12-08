@@ -237,6 +237,7 @@ text:
     ipa_lateral_approximant: "Boczne aproksymanty"
     ipa_implosive: "Implozywne"
     ipa_click: "Mlaski"
+    ipa_ejective: "Ejektywne"
     ipa_front: "Przednie"
     ipa_central: "Centralne"
     ipa_back: "Tylne"

@@ -237,6 +237,7 @@ text:
     ipa_lateral_approximant: "تقريبي جانبي"
     ipa_implosive: "انفجاري داخلي"
     ipa_click: "طقطقي"
+    ipa_ejective: "قذفي"
     ipa_front: "أمامي"
     ipa_central: "مركزي"
     ipa_back: "خلفي"

@@ -237,6 +237,7 @@ text:
     ipa_lateral_approximant: "Tiếp cận bên"
     ipa_implosive: "Hút vào"
     ipa_click: "Mút"
+    ipa_ejective: "Phụt ra"
     ipa_front: "Trước"
     ipa_central: "Giữa"
     ipa_back: "Sau"

@@ -237,6 +237,7 @@ text:
     ipa_lateral_approximant: "Laterale approximant"
     ipa_implosive: "Implosief"
     ipa_click: "Klik"
+    ipa_ejective: "Ejectief"
     ipa_front: "Voor"
     ipa_central: "Centraal"
     ipa_back: "Achter"

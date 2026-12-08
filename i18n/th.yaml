@@ -237,6 +237,7 @@ text:
     ipa_lateral_approximant: "เสียงเปิดข้างลิ้น"
     ipa_implosive: "เสียงกักลมเข้า"
     ipa_click: "เสียงเดาะ"
+    ipa_ejective: "เสียงพ่นลม"
     ipa_front: "หน้า"
     ipa_central: "กลาง"
     ipa_back: "หลัง"

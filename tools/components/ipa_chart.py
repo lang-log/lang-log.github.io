@@ -27,8 +27,8 @@ PLACES = [
     "Pharyngeal",
     "Glottal",
 ]
-# Rows: the IPA chart's pulmonic rows, with affricates after fricatives, then implosives
-# and clicks (the chart's non-pulmonic consonants that inventories hold).
+# Rows: the IPA chart's pulmonic rows, with affricates after fricatives, then the chart's
+# non-pulmonic consonants: implosives, clicks and ejectives (any consonant with ʼ).
 MANNERS = [
     "Plosive",
     "Nasal",
@@ -41,6 +41,7 @@ MANNERS = [
     "Lateral approximant",
     "Implosive",
     "Click",
+    "Ejective",
 ]
 
 
@@ -81,6 +82,7 @@ CONSONANTS = _letters(
 )
 CLICKS = {c for c, (manner, _, _) in CONSONANTS.items() if manner == "Click"}
 DENTAL = "̪"  # combining bridge below
+EJECTIVE = "\u02bc"  # modifier letter apostrophe
 
 # The vowel letters of the IPA chart: (height, backness, rounded). Height runs from 0
 # (close) to 6 (open) in the chart's seven steps; backness from 0 (front) to 2 (back),
@@ -152,6 +154,8 @@ def consonant_place(phoneme):
         manner = "Affricate"
     else:
         return None
+    if EJECTIVE in phoneme:
+        manner = "Ejective"
     if place == "Alveolar" and DENTAL in unicodedata.normalize("NFD", phoneme.split("|")[0]):
         place = "Dental"
     return manner, place, voiced

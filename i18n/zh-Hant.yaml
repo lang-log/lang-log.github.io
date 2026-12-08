@@ -237,6 +237,7 @@ text:
     ipa_lateral_approximant: "邊近音"
     ipa_implosive: "內爆音"
     ipa_click: "搭嘴音"
+    ipa_ejective: "擠喉音"
     ipa_front: "前"
     ipa_central: "央"
     ipa_back: "後"
