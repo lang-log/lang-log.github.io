@@ -135,6 +135,11 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 4px;
+  /* The border and corners of every button in the bar; the map view scales them (below). Set
+     here, not on each button, so the pair rules further down keep their straight inner sides
+     and single line in the map view too. */
+  --lmap-btn-border: 1px;
+  --lmap-btn-radius: 5px;
 }
 /* The bar stays at the right on right-to-left pages too, with its buttons in reverse order;
    wrapped rows still end at the right. */
@@ -153,8 +158,8 @@
   padding: 0 8px;
   font-size: 16px;
   line-height: 1;
-  border: 1px solid var(--line);
-  border-radius: 5px;
+  border: var(--lmap-btn-border) solid var(--line);
+  border-radius: var(--lmap-btn-radius);
   background: var(--c-ffffff);
   color: var(--ink);
 }
@@ -277,6 +282,8 @@
   top: calc(12px * var(--lmap-screen-grow) * var(--lmap-screen-shrink));
   right: calc(12px * var(--lmap-screen-grow) * var(--lmap-screen-shrink));
   gap: calc(6px * var(--lmap-screen-grow));
+  --lmap-btn-border: calc(1px * var(--lmap-screen-grow));
+  --lmap-btn-radius: calc(5px * var(--lmap-screen-grow));
   transform: scale(var(--lmap-screen-shrink));
   transform-origin: top right;
 }
@@ -286,8 +293,6 @@
   min-width: calc(44px * var(--lmap-screen-grow));
   height: calc(44px * var(--lmap-screen-grow));
   padding: 0 calc(8px * var(--lmap-screen-grow));
-  border-width: calc(1px * var(--lmap-screen-grow));
-  border-radius: calc(5px * var(--lmap-screen-grow));
 }
 .lmap-full .lmap-tools .lmap-full-btn {
   padding: 0;
