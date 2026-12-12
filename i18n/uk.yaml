@@ -262,6 +262,8 @@ text:
     materials_data: "Дані"
     materials_models: "Моделі"
     materials_software: "Програми"
+    materials_found: "Матеріали"
+    materials_search: "Шукати в"
     wals_code: "Код WALS"
     countries: "Країни"
     coordinates: "Координати"

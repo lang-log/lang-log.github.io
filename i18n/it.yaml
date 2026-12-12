@@ -262,6 +262,8 @@ text:
     materials_data: "Dati"
     materials_models: "Modelli"
     materials_software: "Software"
+    materials_found: "Materiali"
+    materials_search: "Cerca in"
     wals_code: "Codice WALS"
     countries: "Paesi"
     coordinates: "Coordinate"

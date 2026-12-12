@@ -28,6 +28,14 @@
 .variant-page .facts-table th {
   width: 30%;
 }
+/* A grouped facts table has two header columns, the group and the row's label: each as narrow
+   as its longest word (Chinese, Japanese and Korean labels are not broken inside a word either),
+   so the links keep the rest of the width. */
+.variant-page .facts-table.grouped-facts th {
+  width: 1%;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
 .variant-page .data-table .data-label {
   display: none;
 }
@@ -76,6 +84,11 @@
   }
   .variant-page .facts-table th {
     width: 38%;
+  }
+  /* Its links may break at phone width, so a long site or model name never makes the page
+     scroll sideways. */
+  .variant-page .data-table.grouped-facts a[target='_blank'] {
+    white-space: normal;
   }
 }
 /* "Paper ↗" and the other links to a source's own site stay on one line. */

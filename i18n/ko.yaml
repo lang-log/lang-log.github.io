@@ -262,6 +262,8 @@ text:
     materials_data: "데이터"
     materials_models: "모델"
     materials_software: "소프트웨어"
+    materials_found: "자료"
+    materials_search: "검색"
     wals_code: "WALS 코드"
     countries: "국가"
     coordinates: "좌표"

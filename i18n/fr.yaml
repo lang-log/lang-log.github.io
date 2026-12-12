@@ -262,6 +262,8 @@ text:
     materials_data: "Données"
     materials_models: "Modèles"
     materials_software: "Logiciels"
+    materials_found: "Ressources"
+    materials_search: "Rechercher dans"
     wals_code: "Code WALS"
     countries: "Pays"
     coordinates: "Coordonnées"

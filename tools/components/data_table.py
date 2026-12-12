@@ -40,3 +40,16 @@ def facts_table(rows, header_html=False):
         for k, v in rows
     )
     return f'<table class="data-table facts-table"><tbody>{body}</tbody></table>'
+
+
+def grouped_facts_table(groups):
+    """A facts table whose rows sit in groups: the group's label as a header spanning its
+    rows, then each row's label and value (HTML). An empty value shows EMPTY."""
+    body = ""
+    for group, rows in groups:
+        for i, (k, v) in enumerate(rows):
+            head = (
+                f'<th scope="rowgroup" rowspan="{len(rows)}">{escape(group)}</th>' if i == 0 else ""
+            )
+            body += f'<tr>{head}<th scope="row">{escape(k)}</th><td>{v or EMPTY}</td></tr>'
+    return f'<table class="data-table facts-table grouped-facts"><tbody>{body}</tbody></table>'

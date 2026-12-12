@@ -262,6 +262,8 @@ text:
     materials_data: "डेटा"
     materials_models: "मॉडल"
     materials_software: "सॉफ़्टवेयर"
+    materials_found: "संसाधन"
+    materials_search: "इसमें खोजें"
     wals_code: "WALS कोड"
     countries: "देश"
     coordinates: "निर्देशांक"

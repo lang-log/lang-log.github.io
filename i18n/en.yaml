@@ -278,6 +278,8 @@ text:
     materials_data: "Data"
     materials_models: "Models"
     materials_software: "Software"
+    materials_found: "Materials"
+    materials_search: "Search in"
     wals_code: "WALS code"
     countries: "Countries"
     coordinates: "Coordinates"

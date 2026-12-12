@@ -262,6 +262,8 @@ text:
     materials_data: "Dane"
     materials_models: "Modele"
     materials_software: "Oprogramowanie"
+    materials_found: "Materiały"
+    materials_search: "Szukaj w"
     wals_code: "Kod WALS"
     countries: "Kraje"
     coordinates: "Współrzędne"

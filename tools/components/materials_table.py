@@ -1,36 +1,46 @@
-"""The Languoid materials table of the record pages: one row per kind of material, each
-holding the links to the sites that offer it (the owner's request, thread "Lang Log の詳細
-ページに資料のリンク表を作る"). The rows are what a material is, so every link sits in one
-row only: data (anything that records or collects the language), models (trained models)
-and software (code, tools, apps). The models row holds the Hugging Face model list
-(tools/components/hf_models.py), which needs JavaScript; dist/record-page.js fills it.
+"""The Languoid materials table of the record pages (the owner's request, thread "Lang Log
+の詳細ページに資料のリンク表を作る"). Its groups are what a material is, so every link sits in
+one group only: data (anything that records or collects the language), models (trained
+models) and software (code, tools, apps). Each group has two rows (the owner's choice):
 
-Only links to pages that exist are written: a site keyed by language code is linked only
-when the record has an ISO 639-3 code, and Universal Dependencies only for the languages
-in source-data/universal-dependencies.json (tools/update_ud_languages.py). Records without
-a code get the sites that search by name.
+- Materials: links only to sites that hold something for the language. The codes each site
+  has materials for are in source-data/material-sites.json (tools/update_material_sites.py)
+  and source-data/universal-dependencies.json (tools/update_ud_languages.py); a site is
+  linked when the record's ISO 639-3 or ISO 639-1 code is in its list. The models row holds
+  the Hugging Face model list (tools/components/hf_models.py), which needs JavaScript;
+  dist/record-page.js fills it.
+- Search in: searches of other sites by the record's name, and sites whose holdings cannot
+  be checked (OLAC's page for a code), which may find nothing.
 """
 
 import json
 from urllib.parse import quote, urlencode
 
-from components.data_table import facts_table
+from components.data_table import grouped_facts_table
 from components.hf_models import hf_html
 from components.site_icon import site_link
 from locations import SOURCE_DATA
 
-UD_CODES = set(
-    json.loads((SOURCE_DATA / "universal-dependencies.json").read_text(encoding="utf-8"))["codes"]
-)
+
+def codes(file, key="codes"):
+    return set(json.loads((SOURCE_DATA / file).read_text(encoding="utf-8"))[key])
 
 
-def data_links(name, iso, iso1):
-    """Corpora, recordings, dictionaries, treebanks, parallel texts and datasets."""
+UD_CODES = codes("universal-dependencies.json")
+HF_DATASETS = codes("material-sites.json", "huggingface-datasets")
+HF_MODELS = codes("material-sites.json", "huggingface-models")
+CLARIN = codes("material-sites.json", "clarin")
+
+
+def first_in(site_codes, iso, iso1):
+    """The record's code the site uses, ISO 639-1 first, or None when the site has neither."""
+    return next((c for c in (iso1, iso) if c and c in site_codes), None)
+
+
+def data_materials(iso, iso1):
+    """Corpora, recordings, dictionaries, treebanks, parallel texts and datasets that exist."""
     links = []
-    if iso:
-        links.append(
-            site_link(f"https://www.language-archives.org/language/{quote(iso)}", "OLAC", "olac")
-        )
+    if iso in CLARIN:
         links.append(
             site_link(
                 "https://vlo.clarin.eu/search?" + urlencode({"fq": f"languageCode:code:{iso}"}),
@@ -38,26 +48,58 @@ def data_links(name, iso, iso1):
                 "clarin",
             )
         )
-        ud = next((c for c in (iso1, iso) if c in UD_CODES), None)
-        if ud:
-            links.append(
-                site_link(
-                    f"https://universaldependencies.org/{quote(ud)}/index.html",
-                    "Universal Dependencies",
-                    "universal-dependencies",
-                )
-            )
-        hf = urlencode({"language": f"language:{iso1 or iso}"})
-    else:
+    ud = first_in(UD_CODES, iso, iso1)
+    if ud:
         links.append(
-            site_link("https://vlo.clarin.eu/search?" + urlencode({"q": name}), "CLARIN", "clarin")
+            site_link(
+                f"https://universaldependencies.org/{quote(ud)}/index.html",
+                "Universal Dependencies",
+                "universal-dependencies",
+            )
         )
-        hf = urlencode({"search": name})
-    links.append(site_link(f"https://huggingface.co/datasets?{hf}", "Hugging Face", "huggingface"))
+    hf = first_in(HF_DATASETS, iso, iso1)
+    if hf:
+        links.append(
+            site_link(
+                "https://huggingface.co/datasets?" + urlencode({"language": f"language:{hf}"}),
+                "Hugging Face",
+                "huggingface",
+            )
+        )
     return links
 
 
-def software_links(name):
+def data_searches(name, iso):
+    """Searches for data by the record's name, and OLAC's page for its code."""
+    links = []
+    if iso:
+        links.append(
+            site_link(f"https://www.language-archives.org/language/{quote(iso)}", "OLAC", "olac")
+        )
+    links.append(
+        site_link("https://vlo.clarin.eu/search?" + urlencode({"q": name}), "CLARIN", "clarin")
+    )
+    links.append(
+        site_link(
+            "https://huggingface.co/datasets?" + urlencode({"search": name}),
+            "Hugging Face",
+            "huggingface",
+        )
+    )
+    return links
+
+
+def model_searches(name):
+    return [
+        site_link(
+            "https://huggingface.co/models?" + urlencode({"search": name}),
+            "Hugging Face",
+            "huggingface",
+        )
+    ]
+
+
+def software_searches(name):
     """Code, tools, apps and demos, found by the record's name."""
     return [
         site_link(
@@ -78,12 +120,33 @@ def materials_table(n, iso1):
     iso = n.get("iso", "")
     if n.get("level") not in ("language", "dialect"):
         # The same records the model list looks up by code (codesFor() in
-        # dist/components/hf-models/hf-models.js); the others are searched by name.
+        # dist/components/hf-models/hf-models.js).
         iso = iso1 = ""
-    return facts_table(
+    name = n["name"]
+    found, search = "Materials", "Search in"
+    return grouped_facts_table(
         [
-            ("Data", " · ".join(data_links(n["name"], iso, iso1))),
-            ("Models", hf_html(n)),
-            ("Software", " · ".join(software_links(n["name"]))),
+            (
+                "Data",
+                [
+                    (found, " · ".join(data_materials(iso, iso1))),
+                    (search, " · ".join(data_searches(name, iso))),
+                ],
+            ),
+            (
+                "Models",
+                [
+                    (found, hf_html(n) if first_in(HF_MODELS, iso, iso1) else ""),
+                    (search, " · ".join(model_searches(name))),
+                ],
+            ),
+            (
+                "Software",
+                [
+                    # No site lists software by language, so nothing can be checked.
+                    (found, ""),
+                    (search, " · ".join(software_searches(name))),
+                ],
+            ),
         ]
     )

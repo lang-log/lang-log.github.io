@@ -262,6 +262,8 @@ text:
     materials_data: "داده‌ها"
     materials_models: "مدل‌ها"
     materials_software: "نرم‌افزار"
+    materials_found: "منابع"
+    materials_search: "جستجو در"
     wals_code: "کد WALS"
     countries: "کشورها"
     coordinates: "مختصات"

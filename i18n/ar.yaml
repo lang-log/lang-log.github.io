@@ -262,6 +262,8 @@ text:
     materials_data: "البيانات"
     materials_models: "النماذج"
     materials_software: "البرمجيات"
+    materials_found: "الموارد"
+    materials_search: "البحث في"
     wals_code: "رمز WALS"
     countries: "البلدان"
     coordinates: "الإحداثيات"

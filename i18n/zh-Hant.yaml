@@ -262,6 +262,8 @@ text:
     materials_data: "資料"
     materials_models: "模型"
     materials_software: "軟體"
+    materials_found: "資源"
+    materials_search: "搜尋"
     wals_code: "WALS 代碼"
     countries: "國家"
     coordinates: "代表點座標"

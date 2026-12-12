@@ -262,6 +262,8 @@ text:
     materials_data: "Dữ liệu"
     materials_models: "Mô hình"
     materials_software: "Phần mềm"
+    materials_found: "Tài liệu"
+    materials_search: "Tìm trong"
     wals_code: "Mã WALS"
     countries: "Quốc gia"
     coordinates: "Tọa độ"

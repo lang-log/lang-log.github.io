@@ -262,6 +262,8 @@ text:
     materials_data: "Data"
     materials_models: "Model"
     materials_software: "Perangkat lunak"
+    materials_found: "Materi"
+    materials_search: "Cari di"
     wals_code: "Kode WALS"
     countries: "Negara"
     coordinates: "Koordinat"

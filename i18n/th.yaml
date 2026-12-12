@@ -262,6 +262,8 @@ text:
     materials_data: "ข้อมูล"
     materials_models: "โมเดล"
     materials_software: "ซอฟต์แวร์"
+    materials_found: "ทรัพยากร"
+    materials_search: "ค้นหาใน"
     wals_code: "รหัส WALS"
     countries: "ประเทศ"
     coordinates: "พิกัด"
