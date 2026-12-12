@@ -183,7 +183,6 @@ text:
     classification_according_to_lang_log: "Lang Log’a göre sınıflandırma"
     according_to: "Kaynak:"
     according_to_glottolog_version: "Glottolog {version}’e göre"
-    name_in_this_language: "Bu dildeki adı"
     names: "Adlar"
     no_alternate_names_recorded: "Başka ad kayıtlı değil."
     no_child_records_imported: "Alt kayıt içe aktarılmadı."

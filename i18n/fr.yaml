@@ -183,7 +183,6 @@ text:
     classification_according_to_lang_log: "Classification selon Lang Log"
     according_to: "Selon"
     according_to_glottolog_version: "Selon Glottolog {version}"
-    name_in_this_language: "Nom dans cette langue"
     names: "Noms"
     no_alternate_names_recorded: "Aucun autre nom enregistré."
     no_child_records_imported: "Aucune notice subordonnée importée."
