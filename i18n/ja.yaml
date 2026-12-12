@@ -176,6 +176,7 @@ text:
     classification_alternatives_evidence: "別の分類と根拠"
     classification_alternatives_evidence_2: "別の分類と根拠 ⚑"
     classification_and_placements: "分類と位置づけ"
+    other_names: "別名"
     conditional_placements: "出典ごとの位置づけ"
     classification_according_to_glottolog_version: "Glottolog {version} による分類"
     classification_according_to_glottolog: "Glottolog による分類"

@@ -177,6 +177,7 @@ text:
     classification_alternatives_evidence: "Phân loại khác và bằng chứng"
     classification_alternatives_evidence_2: "Phân loại khác và bằng chứng ⚑"
     classification_and_placements: "Phân loại và vị trí"
+    other_names: "Tên khác"
     conditional_placements: "Vị trí theo nguồn"
     classification_according_to_glottolog_version: "Phân loại theo Glottolog {version}"
     classification_according_to_glottolog: "Phân loại theo Glottolog"

@@ -13,12 +13,18 @@
   overflow-wrap: anywhere;
   letter-spacing: -1px;
 }
-/* The other names under a record's name (aliases_html() in tools/build_paths.py). */
+/* The toggle of other names under a record's name (aliases_html() in tools/build_paths.py). */
 .variant-page .aliases {
   margin: 4px 0 0;
+  color: var(--muted);
+}
+.variant-page .aliases > summary,
+.variant-page .aliases > p {
   font-size: 14px;
   line-height: 1.5;
-  color: var(--muted);
+}
+.variant-page .aliases > p {
+  margin: 0;
 }
 .variant-page h2 {
   font: 26px var(--font);

@@ -177,6 +177,7 @@ text:
     classification_alternatives_evidence: "Diğer sınıflandırmalar ve kanıtlar"
     classification_alternatives_evidence_2: "Diğer sınıflandırmalar ve kanıtlar ⚑"
     classification_and_placements: "Sınıflandırma ve konumlar"
+    other_names: "Diğer adlar"
     conditional_placements: "Kaynağa göre konumlar"
     classification_according_to_glottolog_version: "Glottolog {version}’e göre sınıflandırma"
     classification_according_to_glottolog: "Glottolog’a göre sınıflandırma"

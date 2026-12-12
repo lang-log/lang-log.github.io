@@ -177,6 +177,7 @@ text:
     classification_alternatives_evidence: "其他分类与证据"
     classification_alternatives_evidence_2: "其他分类与证据 ⚑"
     classification_and_placements: "分类与归属"
+    other_names: "其他名称"
     conditional_placements: "按来源的归属"
     classification_according_to_glottolog_version: "根据 Glottolog {version} 的分类"
     classification_according_to_glottolog: "根据 Glottolog 的分类"

@@ -177,6 +177,7 @@ text:
     classification_alternatives_evidence: "Альтернативні класифікації та дані"
     classification_alternatives_evidence_2: "Альтернативні класифікації та дані ⚑"
     classification_and_placements: "Класифікація й розміщення"
+    other_names: "Інші назви"
     conditional_placements: "Розміщення за джерелами"
     classification_according_to_glottolog_version: "Класифікація за Glottolog {version}"
     classification_according_to_glottolog: "Класифікація за Glottolog"

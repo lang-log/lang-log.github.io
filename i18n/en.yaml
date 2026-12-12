@@ -193,6 +193,7 @@ text:
     classification_alternatives_evidence: "Classification alternatives & evidence"
     classification_alternatives_evidence_2: "Classification alternatives & evidence ⚑"
     classification_and_placements: "Classification and placements"
+    other_names: "Other names"
     conditional_placements: "Conditional placements"
     classification_according_to_glottolog_version: "Classification according to Glottolog {version}"
     classification_according_to_glottolog: "Classification according to Glottolog"

@@ -177,6 +177,7 @@ text:
     classification_alternatives_evidence: "Clasificaciones alternativas y evidencia"
     classification_alternatives_evidence_2: "Clasificaciones alternativas y evidencia ⚑"
     classification_and_placements: "Clasificación y ubicaciones"
+    other_names: "Otros nombres"
     conditional_placements: "Ubicaciones según la fuente"
     classification_according_to_glottolog_version: "Clasificación según Glottolog {version}"
     classification_according_to_glottolog: "Clasificación según Glottolog"

@@ -177,6 +177,7 @@ text:
     classification_alternatives_evidence: "다른 분류와 근거"
     classification_alternatives_evidence_2: "다른 분류와 근거 ⚑"
     classification_and_placements: "분류와 위치"
+    other_names: "다른 이름"
     conditional_placements: "출처별 위치"
     classification_according_to_glottolog_version: "Glottolog {version}에 따른 분류"
     classification_according_to_glottolog: "Glottolog에 따른 분류"

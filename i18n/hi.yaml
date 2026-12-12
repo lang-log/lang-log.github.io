@@ -177,6 +177,7 @@ text:
     classification_alternatives_evidence: "वैकल्पिक वर्गीकरण और साक्ष्य"
     classification_alternatives_evidence_2: "वैकल्पिक वर्गीकरण और साक्ष्य ⚑"
     classification_and_placements: "वर्गीकरण और स्थान"
+    other_names: "अन्य नाम"
     conditional_placements: "स्रोत के अनुसार स्थान"
     classification_according_to_glottolog_version: "Glottolog {version} के अनुसार वर्गीकरण"
     classification_according_to_glottolog: "Glottolog के अनुसार वर्गीकरण"

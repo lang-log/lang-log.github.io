@@ -177,6 +177,7 @@ text:
     classification_alternatives_evidence: "Alternatieve classificaties en bewijs"
     classification_alternatives_evidence_2: "Alternatieve classificaties en bewijs ⚑"
     classification_and_placements: "Classificatie en indelingen"
+    other_names: "Andere namen"
     conditional_placements: "Indelingen per bron"
     classification_according_to_glottolog_version: "Classificatie volgens Glottolog {version}"
     classification_according_to_glottolog: "Classificatie volgens Glottolog"

@@ -177,6 +177,7 @@ text:
     classification_alternatives_evidence: "การจัดจำแนกอื่นและหลักฐาน"
     classification_alternatives_evidence_2: "การจัดจำแนกอื่นและหลักฐาน ⚑"
     classification_and_placements: "การจัดจำแนกและตำแหน่ง"
+    other_names: "ชื่ออื่น"
     conditional_placements: "ตำแหน่งตามแหล่งข้อมูล"
     classification_according_to_glottolog_version: "การจัดจำแนกตาม Glottolog {version}"
     classification_according_to_glottolog: "การจัดจำแนกตาม Glottolog"

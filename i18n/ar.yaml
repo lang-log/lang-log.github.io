@@ -177,6 +177,7 @@ text:
     classification_alternatives_evidence: "تصنيفات بديلة وأدلة"
     classification_alternatives_evidence_2: "تصنيفات بديلة وأدلة ⚑"
     classification_and_placements: "التصنيف والمواضع"
+    other_names: "أسماء أخرى"
     conditional_placements: "المواضع بحسب المصدر"
     classification_according_to_glottolog_version: "التصنيف وفق Glottolog {version}"
     classification_according_to_glottolog: "التصنيف وفق Glottolog"

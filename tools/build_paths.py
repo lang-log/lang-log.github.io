@@ -293,14 +293,17 @@ def names_rows(n):
 
 def aliases_html(n):
     """The other names the sources record, small and faint under the record's name, joined
-    by commas (owner)."""
+    by commas, behind a toggle that starts closed (owner)."""
     names = sorted(
         {r["text"] for r in n.get("names", []) if not r.get("placeholder")} - {n["name"]},
         key=str.lower,
     )
     if not names:
         return ""
-    return f'<p class="aliases notranslate" dir="auto">{escape(", ".join(names))}</p>'
+    return (
+        '<details class="aliases"><summary>Other names</summary>'
+        f'<p class="notranslate" dir="auto">{escape(", ".join(names))}</p></details>'
+    )
 
 
 def ext_link(sid):

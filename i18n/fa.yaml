@@ -177,6 +177,7 @@ text:
     classification_alternatives_evidence: "رده‌بندی‌های دیگر و شواهد"
     classification_alternatives_evidence_2: "رده‌بندی‌های دیگر و شواهد ⚑"
     classification_and_placements: "رده‌بندی و جایگاه‌ها"
+    other_names: "نام‌های دیگر"
     conditional_placements: "جایگاه‌ها بر پایهٔ منبع"
     classification_according_to_glottolog_version: "رده‌بندی بر پایهٔ Glottolog {version}"
     classification_according_to_glottolog: "رده‌بندی بر پایهٔ Glottolog"

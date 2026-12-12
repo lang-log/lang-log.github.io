@@ -177,6 +177,7 @@ text:
     classification_alternatives_evidence: "Klasifikasi alternatif dan bukti"
     classification_alternatives_evidence_2: "Klasifikasi alternatif dan bukti ⚑"
     classification_and_placements: "Klasifikasi dan penempatan"
+    other_names: "Nama lain"
     conditional_placements: "Penempatan menurut sumber"
     classification_according_to_glottolog_version: "Klasifikasi menurut Glottolog {version}"
     classification_according_to_glottolog: "Klasifikasi menurut Glottolog"

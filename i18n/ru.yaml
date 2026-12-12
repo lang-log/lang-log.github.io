@@ -177,6 +177,7 @@ text:
     classification_alternatives_evidence: "Альтернативные классификации и данные"
     classification_alternatives_evidence_2: "Альтернативные классификации и данные ⚑"
     classification_and_placements: "Классификация и положения"
+    other_names: "Другие названия"
     conditional_placements: "Положения по источникам"
     classification_according_to_glottolog_version: "Классификация по Glottolog {version}"
     classification_according_to_glottolog: "Классификация по Glottolog"
