@@ -446,7 +446,7 @@
   background: none;
   color: var(--ink);
 }
-/* The map's frame, points and key are the record maps' (record.css); this box only holds
+/* The map's frame, points and key are the record maps' (dist/components/record-page/record-page.css); this box only holds
    the map for the map view. */
 .wm-map {
   position: relative;
@@ -554,7 +554,7 @@
 .wm-legend li[hidden] {
   display: none;
 }
-/* Map view: the map and its record box fill the window (record.css .lmap-full; relative above would win). */
+/* Map view: the map and its record box fill the window (record-page.css .lmap-full; relative above would win). */
 .wm-map.lmap-full {
   position: fixed;
   top: 0;

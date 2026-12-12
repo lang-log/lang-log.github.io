@@ -106,7 +106,7 @@
   }
 }
 /* The Download menu's button: the map's download symbol (download_icon() in
-   tools/build_paths.py, the look of .lmap-tools buttons in record.css), never the word
+   tools/build_paths.py, the look of .lmap-tools buttons in record-page.css), never the word
    (the owner's rule, 2026-11-23); 44 px on phones, for a finger. */
 .toolbar .downloads summary {
   display: inline-flex;

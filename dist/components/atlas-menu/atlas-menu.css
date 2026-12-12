@@ -30,7 +30,7 @@ body .domain-nav a:last-child {
     white-space: nowrap;
   }
 }
-/* The menu of the three atlases, on the top page and on every record page (same as signs-and-scripts.css). */
+/* The menu of the three atlases, on the top page and on every record page (same as signs-and-scripts/signs-and-scripts.css). */
 .domain-nav {
   display: flex;
   flex-wrap: wrap;

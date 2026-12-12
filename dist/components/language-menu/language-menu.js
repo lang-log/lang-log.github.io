@@ -416,6 +416,6 @@
     return lang;
   };
   // The locale for Intl in the chosen language, with its own digits (DIGITS), for scripts
-  // that write numbers or names themselves (dist/record-page.js).
+  // that write numbers or names themselves (dist/components/record-page/record-page.js).
   window.LANGLOG_LOCALE = intlLocale;
 })();

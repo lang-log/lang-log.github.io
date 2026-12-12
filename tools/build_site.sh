@@ -73,7 +73,7 @@ for f in index.html signs-and-scripts.html record.html 404.html \
          favicon.svg favicon-192.png apple-touch-icon.png logo.svg i18n.js i18n/es.js i18n/ar.js i18n/fa.js \
          data.json integrated.json language-families.xml language-families.opml \
          provenance.json signs-and-scripts.json signs-and-scripts.xml signs-and-scripts.opml \
-         lineage-paths.js record-page.js source-paths.json \
+         lineage-paths.js components/record-page/record-page.js source-paths.json \
          afro-asiatic/berber/index.html wals/index.html gray-et-al-2009/index.html \
          map/land.svg map/tiles.json data/atlas.json \
          data/search.json data/names/0.json atlas-data.js \

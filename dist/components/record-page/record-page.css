@@ -1,3 +1,6 @@
+/* Record page frame: the layout of record pages (body.variant-page; tools/build_paths.py,
+   dist/record.html, dist/404.html, dist/q.html) and their parts (.aliases, .record-group,
+   .record-views, .record-links); record-page.js here fills in what needs the browser. */
 .variant-page main {
   display: block;
   height: auto;
