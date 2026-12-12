@@ -968,10 +968,10 @@
           }
           pop.textContent = '';
           var list = document.createElement('ul');
-          list.className = 'notranslate';
           rs.forEach(function (r) {
             var li = document.createElement('li');
             var a = document.createElement(r.url ? 'a' : 'span');
+            a.className = 'lname';
             a.textContent = r.name;
             if (r.url) a.href = r.url;
             li.appendChild(a);
