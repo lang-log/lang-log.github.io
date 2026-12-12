@@ -214,11 +214,13 @@ async function main() {
   // Opens one page of the site in the interface language and reads it (readPage()).
   async function open(page, here) {
     await page.goto(origin + '/' + here, { waitUntil: 'load' });
-    // dist/components/language-menu/language-menu.js keeps the page hidden (class i18n-wait) until the dictionary is in.
+    // dist/components/language-menu/language-menu.js keeps the page hidden (class i18n-wait) until the dictionary is in,
+    // and sets data-names once the languoid names of the language are shown (none in English).
     await page.waitForFunction(
       (lang) =>
         document.documentElement.lang === lang &&
-        !document.documentElement.classList.contains('i18n-wait'),
+        !document.documentElement.classList.contains('i18n-wait') &&
+        (lang === 'en' || document.documentElement.getAttribute('data-names') === lang),
       code,
     );
     return page.evaluate(readPage, LINK);

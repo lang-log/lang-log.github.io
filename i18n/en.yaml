@@ -420,6 +420,7 @@ text:
     title_search_for: "{name} · Search results · Lang Log by yoshi"
     title_search_results: "Search results · Lang Log by yoshi"
     title_all_families: "All families · Lang Log by yoshi"
+    title_record: "{name} · Lang Log by yoshi"
     members: "Members · {count}"
     members_according_to_lang_log: "Members according to Lang Log · {count}"
     recorded_names_spellings: "Recorded names & spellings · {count}"

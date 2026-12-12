@@ -859,7 +859,7 @@ def map_html(depth, i):
     key = []
     if main_ids == [i]:
         key.append(
-            f'<li class="lmap-key-main notranslate" data-points="{main_points}">{escape(n["name"])}</li>'
+            f'<li class="lmap-key-main lname" data-points="{main_points}">{escape(n["name"])}</li>'
         )
     elif main:
         key.append(

@@ -101,9 +101,11 @@
     function hitPath(n) {
       if (data.nodes[n.id]) {
         const a = ancestors(n.id).slice(0, -1);
-        return a.length ? a.map((id) => esc(nodes[id].name)).join(' › ') : '';
+        return a.length
+          ? a.map((id) => `<span class="lname">${esc(nodes[id].name)}</span>`).join(' › ')
+          : '';
       }
-      return esc(unified.sources[n.source]?.title || n.source || '');
+      return `<span class="notranslate">${esc(unified.sources[n.source]?.title || n.source || '')}</span>`;
     }
 
     function render() {
@@ -141,7 +143,7 @@
           ? `<ol class="hits">${shown
               .map((n) => {
                 const path = hitPath(n);
-                return `<li><a class="hit" href="${esc(pageURL(n.id))}"><span class="dot"></span><span class="hit-main"><span class="hit-name notranslate" dir="auto">${esc(n.name)}</span><span class="hit-meta"><code class="notranslate">${esc(n.iso || n.id)}</code>${unified.conflictIndex[n.id] ? ' · competing branches' : ''}</span>${path ? `<span class="hit-path notranslate" dir="auto">${path}</span>` : ''}</span></a></li>`;
+                return `<li><a class="hit" href="${esc(pageURL(n.id))}"><span class="dot"></span><span class="hit-main"><span class="hit-name lname" dir="auto">${esc(n.name)}</span><span class="hit-meta"><code class="notranslate">${esc(n.iso || n.id)}</code>${unified.conflictIndex[n.id] ? ' · competing branches' : ''}</span>${path ? `<span class="hit-path" dir="auto">${path}</span>` : ''}</span></a></li>`;
               })
               .join('')}</ol>` +
             (all.length > SEARCH_LIMIT

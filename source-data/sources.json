@@ -41,9 +41,9 @@
       "retrieved": "2026-11-23",
       "license": "Unicode License v3 (cldr/LICENSE)",
       "url": "https://cldr.unicode.org/",
-      "download": "https://www.npmjs.com/package/cldr-core (version 49.0.0, supplemental/)",
+      "download": "https://www.npmjs.com/package/cldr-core (version 49.0.0, supplemental/); https://www.npmjs.com/package/cldr-localenames-full (version 49.0.0, main/<locale>/languages.json, the interface languages only)",
       "citation": "Unicode Common Locale Data Repository (CLDR), version 49. Unicode, Inc.",
-      "files": ["cldr/languageData.json", "cldr/territoryInfo.json", "cldr/plurals.json", "cldr/aliases.json", "cldr/LICENSE"]
+      "files": ["cldr/languageData.json", "cldr/territoryInfo.json", "cldr/plurals.json", "cldr/aliases.json", "cldr/main/ar/languages.json", "cldr/main/de/languages.json", "cldr/main/en/languages.json", "cldr/main/es/languages.json", "cldr/main/fa/languages.json", "cldr/main/fr/languages.json", "cldr/main/hi/languages.json", "cldr/main/id/languages.json", "cldr/main/it/languages.json", "cldr/main/ja/languages.json", "cldr/main/ko/languages.json", "cldr/main/nl/languages.json", "cldr/main/pl/languages.json", "cldr/main/pt/languages.json", "cldr/main/ru/languages.json", "cldr/main/th/languages.json", "cldr/main/tr/languages.json", "cldr/main/uk/languages.json", "cldr/main/vi/languages.json", "cldr/main/zh/languages.json", "cldr/main/zh-Hant/languages.json", "cldr/LICENSE"]
     },
     {
       "id": "linguameta",
@@ -56,6 +56,17 @@
       "citation": "Ritchie, Sandy, Daan van Esch, Uche Okonkwo, Shikhar Vashishth & Emily Drummond. 2024. LinguaMeta: Unified metadata for thousands of languages. In Proceedings of LREC-COLING 2024, 10530–10538. Torino: ELRA.",
       "note": "Share-alike: values from it carry source linguameta and stay under CC BY-SA 4.0 (.claude/rules/license.md).",
       "files": ["linguameta/linguameta.tsv", "linguameta/LICENSE"]
+    },
+    {
+      "id": "wikidata",
+      "title": "Wikidata",
+      "version": "2026-12-12",
+      "retrieved": "2026-12-12",
+      "license": "CC0 1.0",
+      "url": "https://www.wikidata.org/",
+      "download": "https://query.wikidata.org/sparql (tools/update_wikidata_names.py: the label in each interface language of every item with a Glottocode, P1394)",
+      "note": "Languoid names in the interface languages, shown where CLDR has none (tools/build_name_translations.py).",
+      "files": ["wikidata/names.tsv"]
     },
     {
       "id": "phoible",

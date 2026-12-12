@@ -8,6 +8,10 @@ set -euo pipefail
 # (not committed; .claude/rules/interface-text.md). Needs PyYAML
 # (requirements.txt).
 python3 tools/build_i18n.py
+# Writes the languoid names in each interface language, dist/i18n/names-<code>.js (not
+# committed): CLDR's names (source-data/cldr/main/), then Wikidata's
+# (source-data/wikidata/names.tsv); dist/components/language-menu/language-menu.js loads them.
+python3 tools/build_name_translations.py
 
 # Converts the source data in source-data/ into the atlas data and its
 # downloads (not committed; built here): dist/data.json (Glottolog records
@@ -70,7 +74,7 @@ node tools/check_atlas_data.js
 
 echo "Check that every page and data file is present"
 for f in index.html signs-and-scripts.html record.html 404.html \
-         favicon.svg favicon-192.png apple-touch-icon.png logo.svg i18n.js i18n/es.js i18n/ar.js i18n/fa.js \
+         favicon.svg favicon-192.png apple-touch-icon.png logo.svg i18n.js i18n/es.js i18n/ar.js i18n/fa.js i18n/names-ja.js \
          data.json integrated.json language-families.xml language-families.opml \
          provenance.json signs-and-scripts.json signs-and-scripts.xml signs-and-scripts.opml \
          lineage-paths.js record-page.js source-paths.json \
