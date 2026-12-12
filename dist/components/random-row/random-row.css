@@ -22,14 +22,14 @@
   -webkit-touch-callout: none;
 }
 .home-random .random-any {
-  background: var(--teal);
-  border-color: var(--teal);
-  color: var(--c-ffffff);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
   font-weight: 700;
 }
 @media (hover: hover) {
   .home-random .random-any:hover {
-    background: var(--teal);
+    background: var(--primary);
     opacity: 0.9;
   }
 }

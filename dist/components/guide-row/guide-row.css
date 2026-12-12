@@ -26,6 +26,6 @@
 }
 @media (hover: hover) {
   .home-guide a:hover {
-    background: var(--c-e3e9df);
+    background: var(--hover);
   }
 }

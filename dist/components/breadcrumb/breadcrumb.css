@@ -32,7 +32,7 @@
 .lineage-path button {
   border: 0;
   padding: 2px 0;
-  color: var(--teal);
+  color: var(--primary);
   text-decoration: underline;
   text-underline-offset: 2px;
   text-align: start;

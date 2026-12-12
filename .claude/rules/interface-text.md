@@ -4,7 +4,7 @@ paths:
   - "tools/**"
 ---
 
-# Interface text and colours
+# Interface text
 
 - Every page loads the theme toggle's and the language menu's scripts (`components/theme-toggle/theme-toggle.js`, `components/language-menu/language-menu.js`, through `script()` in `tools/components/__init__.py`) with `i18n.js` between them in `<head>`, after the stylesheets (`stylesheets()` there), and links the manifest and `pwa.js` (`pwa.md`). A new page or page generator does the same.
 - Link local CSS, JS and SVG files by plain relative paths (`style.css`, `../logo.svg#logo`). `tools/version_assets.py` adds `?v=<content hash>` to them in CI so browsers never mix a new page with an old cached file; do not add a query by hand.
@@ -17,7 +17,6 @@ paths:
 - No source names in interface text (the owner's rule): labels, menu groups, headings, buttons and other wording never name a data source such as WALS, Glottolog, PHOIBLE or Power et al.; say what the data is about instead ("Feature data", "Sign language group"). Sources are named only where they are credited or cited: the Sources page, a record's source and citation lines, and links to a source's own page. Data values that are themselves names (study titles, references) stay as they are.
 - A classification path (breadcrumb, `.lineage`) shows no visible source label in front of it (the owner's decision); only its `aria-label` says whose classification it follows.
 - The top page's other conditions (`tools/condition_features.py`; the owner: every condition the current data can give) are grouped by topic (`GROUP_OF`) and name their features and their own values in English, translated under `condition_features` in every `i18n/<code>.yaml`. Values that are data (record, study, reference and provider names) carry `names: "data"` and are shown `notranslate`; country codes (`names: "region"`) are named by the browser in the page's language (`Intl.DisplayNames`), never by a dictionary.
-- Use only the colour variables at the top of `dist/style.css`. A new colour gets a `--c-<light hex>` variable with a light value and a dark value in both dark blocks.
 - The header holds only the brand (`.brand`, on the left) in the markup; `dist/components/theme-toggle/theme-toggle.js` and `dist/components/language-menu/language-menu.js` add the theme toggle and the language menu in a `.tools` group after it, on the right. Do not add other elements to the header.
 - Every record is a languoid in one tree (the owner's rule). Never show a record's kind (`level` or `kind`: family, subgroup, language, dialect, isolate, sample) as a label, badge, colour or legend in lists, trees, search results or record pages. Never offer a filter or toggle by kind either (the owner's rule). The data keeps `level` for sorting. `tools/build_site.sh` fails on kind labels, legends and the kind toggle.
 - This covers what a page draws too, not only its words. Every record's map is built by the same steps (`map_html` in `tools/build_paths.py`: the deepest points on its branches, or its own point when none is below, all in one colour and size; the parent's other points as sisters). `tools/build_site.sh` fails if that code reads `level` or `kind`, or if `.lmap-main` and `.lmap-self` in `dist/components/map/map.css` get separate fills (the owner's rule).

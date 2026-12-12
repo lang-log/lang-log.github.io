@@ -79,7 +79,7 @@ header details.langmenu > summary::after {
 }
 .langmenu li span {
   font-weight: 700;
-  color: var(--teal);
+  color: var(--primary);
 }
 .langmenu .short {
   display: none;

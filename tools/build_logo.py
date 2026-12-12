@@ -13,7 +13,7 @@ and pass its path: python3 tools/build_logo.py <path to Montserrat[wght].ttf>
 The file holds one <symbol id="logo">. Pages draw it with
 <svg class="logo" viewBox="..."><use href="logo.svg#logo"/></svg>. Colours
 come from the page: the letters use currentColor and the asterisk uses the
---teal custom property, so a light or dark theme on the page applies here too.
+--primary custom property, so a light or dark theme on the page applies here too.
 """
 
 import math
@@ -65,7 +65,7 @@ def main():
     )
     svg = (
         f'<svg xmlns="http://www.w3.org/2000/svg"><symbol id="logo" viewBox="0 0 {width} {height}">'
-        f'<path d="{mark}" fill="none" style="stroke:var(--teal,#386e6d)" stroke-width="{STROKE:.1f}"/>'
+        f'<path d="{mark}" fill="none" style="stroke:var(--primary,#386e6d)" stroke-width="{STROKE:.1f}"/>'
         f'<path d="{pen.getCommands()}" fill="currentColor"/></symbol></svg>\n'
     )
     OUT.write_text(svg, encoding="utf-8")

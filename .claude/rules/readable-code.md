@@ -21,6 +21,5 @@ The shared rule is `readable-code.md` in the `research-aide` repository (each va
 
 ## Known gaps (fix when the file is next worked on)
 
-- The colour tokens are named after their light-theme value (`--c-386e6d`), so the name says nothing and the dark theme gives `--c-ffffff` a dark colour. Rename them by role (`--surface`, `--accent`), after PR #49.
 - The phone width `700px` is repeated in every `@media` rule (CSS cannot use a variable there) and again in `dist/components/tree/tree.js`; the script should read a custom property instead.
 - `dist/*.js`, `dist/*.css` and many `tools/*.py` are written as long single lines; the formatter breaks them up (the files #53 left out are formatted in its follow-up).

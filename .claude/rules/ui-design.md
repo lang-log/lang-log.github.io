@@ -7,7 +7,7 @@ paths:
 
 # UI design
 
-How a new or changed piece of interface (a page, view, control, menu, popup, map or list) is designed, so every page looks and behaves like one site (owner's request, issue #90). Colours, interface text and the header are in `interface-text.md`, fonts in `fonts.md`, the logo in `logo.md`, browsers and touch in `web-browsers.md` (`research-aide`); this file does not repeat them.
+How a new or changed piece of interface (a page, view, control, menu, popup, map or list) is designed, so every page looks and behaves like one site (owner's request, issue #90). Interface text and the header are in `interface-text.md`, fonts in `fonts.md`, the logo in `logo.md`, browsers and touch in `web-browsers.md` (`research-aide`); this file does not repeat them.
 
 ## Reuse before adding
 
@@ -26,6 +26,9 @@ How a new or changed piece of interface (a page, view, control, menu, popup, map
 
 ## Look
 
+- Two colours only (the owner's rule): `--primary` (teal) and `--secondary` (orange). Everything else is a neutral without hue (white, grey, black: `--bg`, `--surface`, `--panel`, `--hover`, `--ink`, `--muted`, `--line`, `--line-soft`, `--backdrop`, `--on-primary`). No tints or shades of either colour (no light green or light orange), and no other hue. The only exceptions are data: the map's greys (`--map-*`) and the colours that tell apart the values a map is coloured by (`--value-*`, `dist/components/explorer/explorer.js`).
+- Hover never turns anything green (the owner's rule): a hovered control gets `--hover` (grey) behind it, and a hovered link keeps its colour.
+- Each colour token is named by its role and has a light value and a dark value in both dark blocks of `dist/style.css` (where tokens live: `readable-code.md`). `tools/check_single_source.py` fails on a token that is not in `colours.tokens` in `tools/single-source.json`, so a new colour needs the owner's yes first.
 - No shadows (the owner's rule): no `box-shadow`, `text-shadow` or `filter: drop-shadow()` on any page, component, popup or map, in either theme.
 - No line under the header (the owner's rule). The footer puts each part (the Sources link, copyright, contact) on its own line, still centred. The footer names no source: its only word about them is the link "Sources" to the Sources page (`sources_line()` in `tools/site_brand.py`, the owner's rule), and the Sources page's credit lists one source per line (`SOURCE_CREDIT` in `tools/build_paths.py`), never one paragraph.
 - No Download button with the word on it (the owner's rule): every Download button and menu shows the map's download symbol (`ICON_DOWNLOAD` in `dist/components/map/map.js`, written into pages by `download_icon()` in `tools/components/download_menu.py`), with `Download` only as its `aria-label` and `title`.

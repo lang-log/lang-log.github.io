@@ -55,7 +55,7 @@
   border: 1px solid var(--line);
   border-radius: 6px;
   padding: 8px 10px;
-  background: var(--c-ffffff);
+  background: var(--surface);
 }
 .wm-cond.wm-or {
   border-start-start-radius: 0;
@@ -109,7 +109,7 @@
 }
 .wm-join button[aria-pressed='true'] {
   background: var(--ink);
-  color: var(--c-ffffff);
+  color: var(--on-primary);
 }
 .wm-add {
   width: 100%;
@@ -130,7 +130,7 @@
 }
 .wm-not[aria-pressed='true'] {
   background: var(--ink);
-  color: var(--c-ffffff);
+  color: var(--on-primary);
 }
 /* Minimum and Maximum of a number condition, the chosen language of a relative one, the
    text of the Name condition and the minimum number of conditions (dist/components/explorer/explorer.js). */
