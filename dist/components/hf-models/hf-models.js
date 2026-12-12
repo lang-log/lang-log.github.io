@@ -101,7 +101,7 @@ window.LanguageModels = (() => {
   }
   function mount(host, node, options = {}) {
     const codes = codesFor(node);
-    // In the Languoid materials table the row's label is the heading (dist/record-page.js).
+    // In the Languoid materials table the row's label is the heading (dist/components/record-page/record-page.js).
     host.innerHTML = options.heading === false ? '' : `<h3>🤗 Hugging Face models</h3>`;
     if (!codes.length) {
       host.insertAdjacentHTML(

@@ -3,7 +3,7 @@ holding the links to the sites that offer it (the owner's request, thread "Lang 
 ページに資料のリンク表を作る"). The rows are what a material is, so every link sits in one
 row only: data (anything that records or collects the language), models (trained models)
 and software (code, tools, apps). The models row holds the Hugging Face model list
-(tools/components/hf_models.py), which needs JavaScript; dist/record-page.js fills it.
+(tools/components/hf_models.py), which needs JavaScript; dist/components/record-page/record-page.js fills it.
 
 Only links to pages that exist are written: a site keyed by language code is linked only
 when the record has an ISO 639-3 code, and Universal Dependencies only for the languages

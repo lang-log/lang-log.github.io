@@ -21,6 +21,11 @@ COMPONENTS = DIST / "components"
 
 # Every component with a stylesheet, in cascade order.
 STYLES = [
+    "atlas-panels",
+    "visually-hidden",
+    "home-page",
+    "info-page",
+    "search-page",
     "header",
     "tree",
     "footer",
@@ -47,6 +52,8 @@ STYLES = [
     "site-icon",
     "conditions-panel",
     "list-view",
+    "signs-and-scripts",
+    "record-page",
 ]
 
 

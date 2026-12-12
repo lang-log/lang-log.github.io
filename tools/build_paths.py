@@ -577,7 +577,7 @@ def sentence_case(value):
 
 
 def scripts_html(scripts):
-    # Script codes, named by dist/record-page.js in the page's language (Intl.DisplayNames).
+    # Script codes, named by dist/components/record-page/record-page.js in the page's language (Intl.DisplayNames).
     return ", ".join(
         f'<span class="script" data-script="{escape(s["script"])}">{escape(s["script"])}</span>'
         for s in scripts
@@ -585,12 +585,12 @@ def scripts_html(scripts):
 
 
 def percent_html(value):
-    # A plain number here; dist/record-page.js writes it in the page's language.
+    # A plain number here; dist/components/record-page/record-page.js writes it in the page's language.
     return f'<span class="percent" data-percent="{value:g}" dir="ltr">{value:g}%</span>'
 
 
 def number_html(value):
-    # A plain number here; dist/record-page.js writes it in the page's language.
+    # A plain number here; dist/components/record-page/record-page.js writes it in the page's language.
     return f'<span class="number" data-number="{value}" dir="ltr">{value}</span>'
 
 
@@ -711,12 +711,12 @@ def medium_rows(n, f):
 
 
 def region_html(code):
-    # A country code, named by dist/record-page.js in the page's language (Intl.DisplayNames).
+    # A country code, named by dist/components/record-page/record-page.js in the page's language (Intl.DisplayNames).
     return f'<span class="region" data-region="{escape(code)}">{escape(code)}</span>'
 
 
 def place_rows(n):
-    """Area, countries (named by dist/record-page.js in the page's language) and the point."""
+    """Area, countries (named by dist/components/record-page/record-page.js in the page's language) and the point."""
     point = ""
     if n["id"] in coords:
         lon, lat = coords[n["id"]]
@@ -934,7 +934,7 @@ def page_scripts(up):
             asset("tree", "js"),
             asset("explorer", "js"),
             asset("list-view", "js"),
-            "record-page.js",
+            asset("record-page", "js"),
         ]
     )
 
@@ -950,7 +950,6 @@ def page(depth, title, body):
         + SITE_NAME_META
         + pwa_head(up)
         + stylesheets(up)
-        + f'<link rel="stylesheet" href="{up}signs-and-scripts.css"><link rel="stylesheet" href="{up}record.css">'
         + script("theme-toggle", up)
         + f'<script src="{up}i18n.js"></script>'
         + script("language-menu", up)
