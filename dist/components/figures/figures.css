@@ -30,11 +30,11 @@
   line-height: 1;
   letter-spacing: -1px;
   font-variant-numeric: tabular-nums;
-  color: var(--teal);
+  color: var(--primary);
 }
 .stat-hero dt {
   font-size: 15px;
-  color: var(--c-52625c);
+  color: var(--muted);
   overflow-wrap: anywhere;
 }
 .bars {
@@ -61,7 +61,7 @@
   height: 14px;
 }
 .bar rect {
-  fill: var(--teal);
+  fill: var(--primary);
 }
 @media (prefers-reduced-motion: no-preference) {
   .stats-motion .bar rect {
@@ -89,7 +89,7 @@
   display: flex;
   align-items: center;
   font-size: 15px;
-  color: var(--teal);
+  color: var(--primary);
 }
 .all-figures h3 {
   font-size: 13px;
@@ -114,7 +114,7 @@
 .stat-list dt {
   min-width: 0;
   overflow-wrap: anywhere;
-  color: var(--c-52625c);
+  color: var(--muted);
 }
 .stat-list dd {
   margin: 0;

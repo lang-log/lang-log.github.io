@@ -3,9 +3,9 @@
 .hf-models {
   margin: 20px 0;
   padding: 14px;
-  border: 1px solid var(--c-d9d7bf);
+  border: 1px solid var(--line);
   border-radius: 7px;
-  background: var(--c-fffcf0);
+  background: var(--panel);
   scroll-margin-top: 16px;
 }
 .hf-models h3 {
@@ -24,7 +24,7 @@
   margin-top: 6px;
   font-size: 12px;
   min-height: 42px;
-  background: var(--c-fffef9);
+  background: var(--panel);
 }
 .hf-links {
   display: flex;
@@ -39,12 +39,12 @@
 .hf-status {
   font-size: 11px;
   line-height: 1.6;
-  color: var(--c-6b705e);
+  color: var(--muted);
   margin: 12px 0;
 }
 .hf-model {
   padding: 12px 0;
-  border-top: 1px solid var(--c-e4dfcc);
+  border-top: 1px solid var(--line);
 }
 .hf-model > a {
   font-size: 12px;
@@ -62,12 +62,12 @@
 .hf-tags span {
   font-size: 9px;
   padding: 3px 5px;
-  background: var(--c-eeeddb);
+  background: var(--hover);
   border-radius: 3px;
 }
 .hf-model small {
   font-size: 10px;
-  color: var(--c-707461);
+  color: var(--muted);
   line-height: 1.6;
 }
 .hf-retry {
@@ -77,7 +77,7 @@
 .model-shortcut {
   font-size: 11px;
   min-height: 40px;
-  background: var(--c-fff8dd);
+  background: var(--panel);
   margin: 8px 0;
 }
 @media (max-width: 700px) {

@@ -23,11 +23,11 @@
 }
 .toolbar label {
   font-size: 10px;
-  color: var(--c-6c7772);
+  color: var(--muted);
   margin-inline-end: 8px;
 }
 .toolbar input {
-  accent-color: var(--teal);
+  accent-color: var(--primary);
   vertical-align: middle;
 }
 @media (max-width: 1100px) {
@@ -59,7 +59,7 @@
   min-height: 250px;
   padding: 14px 15px 40px;
   scroll-behavior: smooth;
-  background: var(--c-fcfcf7);
+  background: var(--panel);
 }
 .tree-node {
   min-width: 250px;
@@ -75,7 +75,7 @@
   gap: 9px;
   min-height: 41px;
   line-height: 1.4;
-  border-bottom: 1px solid var(--c-eef0e9);
+  border-bottom: 1px solid var(--line-soft);
 }
 .tree-node > summary::-webkit-details-marker {
   display: none;
@@ -83,7 +83,7 @@
 .tree-node > summary::before {
   content: '▸';
   font-size: 12px;
-  color: var(--c-7b9086);
+  color: var(--muted);
   flex-shrink: 0;
   width: 10px;
 }
@@ -95,11 +95,11 @@
 }
 @media (hover: hover) {
   .tree-node > summary:hover {
-    background: var(--c-edf2e7);
+    background: var(--hover);
   }
 }
 .tree-node.selected-node > summary {
-  background: var(--c-e0ebd9);
+  background: var(--hover);
 }
 .rowname {
   font-weight: 600;
@@ -108,7 +108,7 @@
 .native-inline {
   font-weight: 400;
   font-size: 12px;
-  color: var(--c-41756b);
+  color: var(--primary);
   unicode-bidi: plaintext;
 }
 .rowmeta {
@@ -118,14 +118,14 @@
   white-space: nowrap;
 }
 .node-children {
-  border-inline-start: 1px solid var(--c-dbe4d4);
+  border-inline-start: 1px solid var(--line);
   margin-inline-start: 14px;
   padding-inline-start: 16px;
 }
 .node-information {
   font-size: 11px;
   padding: 3px 10px 12px 29px;
-  color: var(--c-637a6c);
+  color: var(--muted);
   line-height: 1.6;
 }
 .node-information p {
@@ -137,13 +137,13 @@
   margin: 6px 0;
 }
 .name-group {
-  border-bottom: 1px solid var(--c-e1e7da);
+  border-bottom: 1px solid var(--line-soft);
   padding: 7px 0;
   line-height: 1.5;
 }
 .name-group b {
   font-weight: 500;
-  color: var(--c-2d4940);
+  color: var(--ink);
   unicode-bidi: plaintext;
 }
 .name-group small {
@@ -164,20 +164,20 @@
 .recorded-names summary {
   cursor: pointer;
   padding: 7px 0;
-  color: var(--teal);
+  color: var(--primary);
 }
 .own-name {
   font-size: 18px;
   line-height: 1.5;
-  color: var(--c-275f51);
+  color: var(--primary);
   unicode-bidi: plaintext;
 }
 .missing-name {
   font-size: 10px !important;
-  color: var(--c-89958d) !important;
+  color: var(--muted) !important;
 }
 .tree-node summary:focus-visible {
-  outline: 2px solid var(--orange);
+  outline: 2px solid var(--secondary);
   outline-offset: 1px;
 }
 .detail .recorded-names {
@@ -217,23 +217,23 @@
 .unified-badge {
   font-size: 10px;
   font-weight: 600;
-  color: var(--c-2a6656);
+  color: var(--primary);
   padding: 8px;
-  background: var(--c-e5eedf);
+  background: var(--hover);
   border-radius: 4px;
 }
 .source-branch {
-  border: 1px dashed var(--c-b6c9a7);
+  border: 1px dashed var(--line);
   border-radius: 5px;
   padding: 4px;
   margin: 9px 0;
-  background: var(--c-f2f6e9);
+  background: var(--panel);
 }
 .source-branch > summary {
   cursor: pointer;
   padding: 10px;
   font-size: 11px;
-  color: var(--c-446d35);
+  color: var(--primary);
   line-height: 1.5;
 }
 .source-branch > div {
@@ -251,7 +251,7 @@
 .all-source-label {
   display: block;
   font-size: 9px;
-  color: var(--c-87957e);
+  color: var(--muted);
   line-height: 1.4;
 }
 .rowname {
@@ -260,7 +260,7 @@
 .root-context {
   padding: 16px 0 4px;
   font-size: 11px;
-  color: var(--c-76846e);
+  color: var(--muted);
 }
 .node-information h3 {
   font-size: 10px;
@@ -372,7 +372,7 @@
   }
   .missing-name {
     font-size: 14px !important;
-    color: var(--c-637166) !important;
+    color: var(--muted) !important;
   }
   .node-information .inspect {
     font-size: 14px;
@@ -391,7 +391,7 @@
   .root-context {
     font-size: 14px;
     line-height: 1.7;
-    color: var(--c-5c6c57);
+    color: var(--muted);
   }
   .source-branch > summary {
     font-size: 16px;
@@ -446,7 +446,7 @@
   min-height: 0;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: var(--c-fcfcf7);
+  background: var(--panel);
   overflow: hidden;
 }
 /* The top page's Download menu, alone (atlas_html() in tools/build_paths.py): no box, so the
@@ -519,6 +519,6 @@
 .v-name a {
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: var(--c-a6b9ac);
+  text-decoration-color: var(--muted);
   text-underline-offset: 3px;
 }

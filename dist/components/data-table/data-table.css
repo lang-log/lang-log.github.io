@@ -23,7 +23,7 @@
 .variant-page .data-table th {
   font-size: 14px;
   font-weight: 600;
-  color: var(--c-526762);
+  color: var(--muted);
 }
 .variant-page .facts-table th {
   width: 30%;
@@ -32,10 +32,10 @@
   display: none;
 }
 .variant-page .data-table .conflict-row td {
-  background: var(--c-fff9ef);
+  background: var(--panel);
 }
 .variant-page .data-table .conflict-row td:first-child {
-  border-inline-start: 3px solid var(--c-cb8557);
+  border-inline-start: 3px solid var(--secondary);
 }
 .variant-page .data-table details > summary {
   padding: 0;
@@ -72,7 +72,7 @@
   .variant-page .data-table .data-label {
     display: block;
     font-size: 13px;
-    color: var(--c-526762);
+    color: var(--muted);
   }
   .variant-page .facts-table th {
     width: 38%;

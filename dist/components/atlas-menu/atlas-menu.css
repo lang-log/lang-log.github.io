@@ -41,5 +41,5 @@ body .domain-nav a:last-child {
 }
 .domain-nav a[aria-current='page'] {
   background: var(--ink);
-  color: var(--c-ffffff);
+  color: var(--on-primary);
 }

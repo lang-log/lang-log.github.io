@@ -1,315 +1,93 @@
-/* Colour tokens. Every colour on the site is one of these variables, named after its
-   light-theme value (--c-f5f4ee is var(--c-f5f4ee) in the light theme). The dark values keep each
-   colour's hue and flip its lightness, so the tints keep their meaning. Without a saved
-   choice the page follows the system setting (prefers-color-scheme); theme-toggle.js sets
+/* Colour tokens. The site has two colours, --primary and --secondary; everything else is a
+   neutral (white, grey or black: --bg to --backdrop). The --map-* greys draw the map, and the
+   --value-* colours tell apart the values a map is coloured by (data, not decoration). Without a
+   saved choice the page follows the system setting (prefers-color-scheme); theme-toggle.js sets
    <html data-theme="light|dark"> when the visitor picks one. The two dark blocks must stay
-   identical. The canvas tree in dist/components/tree/tree.js reads the same variables. */
+   identical. dist/components/tree/tree.js reads the same variables. */
 :root {
-  --c-ffffff: #ffffff;
-  --c-f5f4ee: #f5f4ee;
-  --c-243c3b: #243c3b;
-  --c-788580: #788580;
-  --c-dce0d8: #dce0d8;
-  --c-386e6d: #386e6d;
-  --c-ce8654: #ce8654;
-  --c-e3e9df: #e3e9df;
-  --c-6c7772: #6c7772;
-  --c-fafbf6: #fafbf6;
-  --c-cdd6ce: #cdd6ce;
-  --c-f3f5ef: #f3f5ef;
-  --c-e8ebe3: #e8ebe3;
-  --c-e3ece2: #e3ece2;
-  --c-fdfef9: #fdfef9;
-  --c-f3f5ed: #f3f5ed;
-  --c-f7f9f0db: #f7f9f0db;
-  --c-fffefa: #fffefa;
-  --c-6b7872: #6b7872;
-  --c-f5f7ef: #f5f7ef;
-  --c-e8ede1: #e8ede1;
-  --c-52625c: #52625c;
-  --c-ccd5c8: #ccd5c8;
-  --c-d7dfd0: #d7dfd0;
-  --c-182f2cdc: #182f2cdc;
-  --c-243c3bee: #243c3bee;
-  --c-e0e9db: #e0e9db;
-  --c-fcfcf7: #fcfcf7;
-  --c-eef0e9: #eef0e9;
-  --c-7b9086: #7b9086;
-  --c-edf2e7: #edf2e7;
-  --c-e0ebd9: #e0ebd9;
-  --c-41756b: #41756b;
-  --c-dbe4d4: #dbe4d4;
-  --c-637a6c: #637a6c;
-  --c-e1e7da: #e1e7da;
-  --c-2d4940: #2d4940;
-  --c-275f51: #275f51;
-  --c-89958d: #89958d;
-  --c-2a6656: #2a6656;
-  --c-e5eedf: #e5eedf;
-  --c-42694d: #42694d;
-  --c-e9f0e2: #e9f0e2;
-  --c-d1ddca: #d1ddca;
-  --c-f9fbf4: #f9fbf4;
-  --c-cb8557: #cb8557;
-  --c-fff9ef: #fff9ef;
-  --c-f5e6d4: #f5e6d4;
-  --c-83542f: #83542f;
-  --c-b6c9a7: #b6c9a7;
-  --c-f2f6e9: #f2f6e9;
-  --c-446d35: #446d35;
-  --c-87957e: #87957e;
-  --c-76846e: #76846e;
-  --c-efe6d7: #efe6d7;
-  --c-664a32: #664a32;
-  --c-7c8875: #7c8875;
-  --c-e9eee3: #e9eee3;
-  --c-994e32: #994e32;
-  --c-d9d7bf: #d9d7bf;
-  --c-fffcf0: #fffcf0;
-  --c-fffef9: #fffef9;
-  --c-6b705e: #6b705e;
-  --c-e4dfcc: #e4dfcc;
-  --c-eeeddb: #eeeddb;
-  --c-707461: #707461;
-  --c-fff8dd: #fff8dd;
-  --c-637166: #637166;
-  --c-5c6c57: #5c6c57;
-  --c-42594f: #42594f;
-  --c-526762: #526762;
-  --c-cbd6ca: #cbd6ca;
-  --c-e8ede3: #e8ede3;
-  --c-61726d: #61726d;
-  --c-905a31: #905a31;
-  --c-677670: #677670;
-  --c-a6b9ac: #a6b9ac;
-  --c-f9faf7: #f9faf7;
-  --c-e6eeec: #e6eeec;
-  --c-cdd6cf: #cdd6cf;
-  --c-8fa29c: #8fa29c;
-  --c-f2f5f3: #f2f5f3;
-  --c-9fb0aa: #9fb0aa;
-  --c-976bb0: #976bb0;
-  --c-bc9156: #bc9156;
-  --c-9ba8a4: #9ba8a4;
-  --c-c28051: #c28051;
-  --c-397b7b: #397b7b;
-  --c-2d463c: #2d463c;
-  --c-417f80: #417f80;
-  --c-a5aeb0: #a5aeb0;
-  --c-2a78d6: #2a78d6;
-  --c-eb6834: #eb6834;
-  --c-1baf7a: #1baf7a;
-  --c-eda100: #eda100;
-  --c-e87ba4: #e87ba4;
-  --c-008300: #008300;
-  --c-6250d6: #6250d6;
-  --c-e34948: #e34948;
+  --bg: #f5f5f5;
+  --surface: #ffffff;
+  --panel: #fafafa;
+  --hover: #e8e8e8;
+  --ink: #222222;
+  --muted: #5e5e5e;
+  --line: #d4d4d4;
+  --line-soft: #ebebeb;
+  --backdrop: #000000b3;
+  --primary: #386e6d;
+  --on-primary: #ffffff;
+  --secondary: #ce8654;
+  --map-sea: #ececec;
+  --map-land: #d0d0d0;
+  --map-context: #9e9e9e;
+  --value-1: #2a78d6;
+  --value-2: #eb6834;
+  --value-3: #1baf7a;
+  --value-4: #eda100;
+  --value-5: #e87ba4;
+  --value-6: #008300;
+  --value-7: #6250d6;
+  --value-8: #e34948;
+  --value-other: #9ba8a4;
+  --value-none: #a5aeb0;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --c-ffffff: #1a1a1a;
-    --c-f5f4ee: #292720;
-    --c-243c3b: #b3cbca;
-    --c-788580: #7b8581;
-    --c-dce0d8: #363833;
-    --c-386e6d: #8dbab9;
-    --c-ce8654: #ce9b78;
-    --c-e3e9df: #2e332b;
-    --c-6c7772: #868f8b;
-    --c-fafbf6: #222419;
-    --c-cdd6ce: #3b413c;
-    --c-f3f5ef: #252820;
-    --c-e8ebe3: #2e3029;
-    --c-e3ece2: #293129;
-    --c-fdfef9: #222513;
-    --c-f3f5ed: #272920;
-    --c-f7f9f0db: #26281bdb;
-    --c-fffefa: #28230f;
-    --c-6b7872: #86908b;
-    --c-f5f7ef: #26281e;
-    --c-e8ede1: #2e3228;
-    --c-52625c: #97a49f;
-    --c-ccd5c8: #3f443c;
-    --c-d7dfd0: #393e34;
-    --c-182f2cdc: #000000b8;
-    --c-243c3bee: #b3cbcaee;
-    --c-e0e9db: #2f362b;
-    --c-fcfcf7: #242418;
-    --c-eef0e9: #2a2c25;
-    --c-7b9086: #73837b;
-    --c-edf2e7: #292e23;
-    --c-e0ebd9: #2f382a;
-    --c-41756b: #88b2aa;
-    --c-dbe4d4: #353b30;
-    --c-637a6c: #84968b;
-    --c-e1e7da: #32372d;
-    --c-2d4940: #a9c3bb;
-    --c-275f51: #97c9bc;
-    --c-89958d: #6e7872;
-    --c-2a6656: #92c6b8;
-    --c-e5eedf: #2c3327;
-    --c-42694d: #91b19a;
-    --c-e9f0e2: #2b3125;
-    --c-d1ddca: #3b4236;
-    --c-f9fbf4: #222619;
-    --c-cb8557: #cc9b7a;
-    --c-fff9ef: #2e2312;
-    --c-f5e6d4: #3c3022;
-    --c-83542f: #c89f7e;
-    --c-b6c9a7: #516144;
-    --c-f2f6e9: #292d1f;
-    --c-446d35: #9abc8d;
-    --c-87957e: #76806f;
-    --c-76846e: #828d7c;
-    --c-efe6d7: #393227;
-    --c-664a32: #bfa793;
-    --c-7c8875: #7e8779;
-    --c-e9eee3: #2c3027;
-    --c-994e32: #cb917c;
-    --c-d9d7bf: #4a493b;
-    --c-fffcf0: #2e2811;
-    --c-fffef9: #28240f;
-    --c-6b705e: #969a8c;
-    --c-e4dfcc: #413d31;
-    --c-eeeddb: #363527;
-    --c-707461: #959889;
-    --c-fff8dd: #393116;
-    --c-637166: #8b968e;
-    --c-5c6c57: #93a08f;
-    --c-42594f: #9eb1a9;
-    --c-526762: #93a4a0;
-    --c-cbd6ca: #3c433b;
-    --c-e8ede3: #2c3028;
-    --c-61726d: #8a9894;
-    --c-905a31: #ca9e7d;
-    --c-677670: #87938e;
-    --c-a6b9ac: #516156;
-    --c-f9faf7: #20221c;
-    --c-e6eeec: #272e2c;
-    --c-cdd6cf: #3b413c;
-    --c-8fa29c: #64736e;
-    --c-f2f5f3: #212522;
-    --c-9fb0aa: #596662;
-    --c-976bb0: #7c5a8f;
-    --c-bc9156: #c5a881;
-    --c-9ba8a4: #5f6a66;
-    --c-c28051: #c99d7e;
-    --c-397b7b: #83b8b8;
-    --c-2d463c: #acc3ba;
-    --c-417f80: #7fb1b1;
-    --c-a5aeb0: #596062;
-    --c-2a78d6: #3987e5;
-    --c-eb6834: #d95926;
-    --c-1baf7a: #199e70;
-    --c-eda100: #c98500;
-    --c-e87ba4: #d55181;
-    --c-008300: #008300;
-    --c-6250d6: #9085e9;
-    --c-e34948: #e66767;
+    --bg: #262626;
+    --surface: #1a1a1a;
+    --panel: #222222;
+    --hover: #333333;
+    --ink: #d9d9d9;
+    --muted: #9e9e9e;
+    --line: #3d3d3d;
+    --line-soft: #2e2e2e;
+    --backdrop: #000000b8;
+    --primary: #8dbab9;
+    --on-primary: #1a1a1a;
+    --secondary: #ce9b78;
+    --map-sea: #2b2b2b;
+    --map-land: #3e3e3e;
+    --map-context: #6b6b6b;
+    --value-1: #3987e5;
+    --value-2: #d95926;
+    --value-3: #199e70;
+    --value-4: #c98500;
+    --value-5: #d55181;
+    --value-6: #008300;
+    --value-7: #9085e9;
+    --value-8: #e66767;
+    --value-other: #5f6a66;
+    --value-none: #596062;
     color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
-  --c-ffffff: #1a1a1a;
-  --c-f5f4ee: #292720;
-  --c-243c3b: #b3cbca;
-  --c-788580: #7b8581;
-  --c-dce0d8: #363833;
-  --c-386e6d: #8dbab9;
-  --c-ce8654: #ce9b78;
-  --c-e3e9df: #2e332b;
-  --c-6c7772: #868f8b;
-  --c-fafbf6: #222419;
-  --c-cdd6ce: #3b413c;
-  --c-f3f5ef: #252820;
-  --c-e8ebe3: #2e3029;
-  --c-e3ece2: #293129;
-  --c-fdfef9: #222513;
-  --c-f3f5ed: #272920;
-  --c-f7f9f0db: #26281bdb;
-  --c-fffefa: #28230f;
-  --c-6b7872: #86908b;
-  --c-f5f7ef: #26281e;
-  --c-e8ede1: #2e3228;
-  --c-52625c: #97a49f;
-  --c-ccd5c8: #3f443c;
-  --c-d7dfd0: #393e34;
-  --c-182f2cdc: #000000b8;
-  --c-243c3bee: #b3cbcaee;
-  --c-e0e9db: #2f362b;
-  --c-fcfcf7: #242418;
-  --c-eef0e9: #2a2c25;
-  --c-7b9086: #73837b;
-  --c-edf2e7: #292e23;
-  --c-e0ebd9: #2f382a;
-  --c-41756b: #88b2aa;
-  --c-dbe4d4: #353b30;
-  --c-637a6c: #84968b;
-  --c-e1e7da: #32372d;
-  --c-2d4940: #a9c3bb;
-  --c-275f51: #97c9bc;
-  --c-89958d: #6e7872;
-  --c-2a6656: #92c6b8;
-  --c-e5eedf: #2c3327;
-  --c-42694d: #91b19a;
-  --c-e9f0e2: #2b3125;
-  --c-d1ddca: #3b4236;
-  --c-f9fbf4: #222619;
-  --c-cb8557: #cc9b7a;
-  --c-fff9ef: #2e2312;
-  --c-f5e6d4: #3c3022;
-  --c-83542f: #c89f7e;
-  --c-b6c9a7: #516144;
-  --c-f2f6e9: #292d1f;
-  --c-446d35: #9abc8d;
-  --c-87957e: #76806f;
-  --c-76846e: #828d7c;
-  --c-efe6d7: #393227;
-  --c-664a32: #bfa793;
-  --c-7c8875: #7e8779;
-  --c-e9eee3: #2c3027;
-  --c-994e32: #cb917c;
-  --c-d9d7bf: #4a493b;
-  --c-fffcf0: #2e2811;
-  --c-fffef9: #28240f;
-  --c-6b705e: #969a8c;
-  --c-e4dfcc: #413d31;
-  --c-eeeddb: #363527;
-  --c-707461: #959889;
-  --c-fff8dd: #393116;
-  --c-637166: #8b968e;
-  --c-5c6c57: #93a08f;
-  --c-42594f: #9eb1a9;
-  --c-526762: #93a4a0;
-  --c-cbd6ca: #3c433b;
-  --c-e8ede3: #2c3028;
-  --c-61726d: #8a9894;
-  --c-905a31: #ca9e7d;
-  --c-677670: #87938e;
-  --c-a6b9ac: #516156;
-  --c-f9faf7: #20221c;
-  --c-e6eeec: #272e2c;
-  --c-cdd6cf: #3b413c;
-  --c-8fa29c: #64736e;
-  --c-f2f5f3: #212522;
-  --c-9fb0aa: #596662;
-  --c-976bb0: #7c5a8f;
-  --c-bc9156: #c5a881;
-  --c-9ba8a4: #5f6a66;
-  --c-c28051: #c99d7e;
-  --c-397b7b: #83b8b8;
-  --c-2d463c: #acc3ba;
-  --c-417f80: #7fb1b1;
-  --c-a5aeb0: #596062;
-  --c-2a78d6: #3987e5;
-  --c-eb6834: #d95926;
-  --c-1baf7a: #199e70;
-  --c-eda100: #c98500;
-  --c-e87ba4: #d55181;
-  --c-008300: #008300;
-  --c-6250d6: #9085e9;
-  --c-e34948: #e66767;
+  --bg: #262626;
+  --surface: #1a1a1a;
+  --panel: #222222;
+  --hover: #333333;
+  --ink: #d9d9d9;
+  --muted: #9e9e9e;
+  --line: #3d3d3d;
+  --line-soft: #2e2e2e;
+  --backdrop: #000000b8;
+  --primary: #8dbab9;
+  --on-primary: #1a1a1a;
+  --secondary: #ce9b78;
+  --map-sea: #2b2b2b;
+  --map-land: #3e3e3e;
+  --map-context: #6b6b6b;
+  --value-1: #3987e5;
+  --value-2: #d95926;
+  --value-3: #199e70;
+  --value-4: #c98500;
+  --value-5: #d55181;
+  --value-6: #008300;
+  --value-7: #9085e9;
+  --value-8: #e66767;
+  --value-other: #5f6a66;
+  --value-none: #596062;
   color-scheme: dark;
 }
 /* Fonts. --font is the one font stack: Arial for Latin text, then the CJK fonts of the page's
@@ -346,14 +124,6 @@ body [lang] {
 :root:is(:lang(ja), :lang(zh), :lang(ko)) body *:not(.brand, .brand *) {
   letter-spacing: normal;
 }
-:root {
-  --bg: var(--c-f5f4ee);
-  --ink: var(--c-243c3b);
-  --muted: var(--c-788580);
-  --line: var(--c-dce0d8);
-  --teal: var(--c-386e6d);
-  --orange: var(--c-ce8654);
-}
 * {
   box-sizing: border-box;
 }
@@ -384,18 +154,18 @@ button {
 }
 @media (hover: hover) {
   button:hover {
-    background: var(--c-e3e9df);
+    background: var(--hover);
   }
 }
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 a:focus-visible {
-  outline: 3px solid var(--c-ce8654);
+  outline: 3px solid var(--secondary);
   outline-offset: 2px;
 }
 a {
-  color: var(--teal);
+  color: var(--primary);
 }
 .intro {
   display: flex;
@@ -408,7 +178,7 @@ a {
   font-size: 10px;
   letter-spacing: 1.8px;
   font-weight: 700;
-  color: var(--teal);
+  color: var(--primary);
   margin: 0 0 12px;
 }
 h1 {
@@ -420,7 +190,7 @@ h1 {
   margin: 0 0 16px;
 }
 .sub {
-  color: var(--c-6c7772);
+  color: var(--muted);
   line-height: 1.7;
   font-size: 13px;
   margin: 0;
@@ -470,8 +240,8 @@ main {
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid var(--c-cdd6ce);
-  background: var(--c-ffffff);
+  border: 1px solid var(--line);
+  background: var(--surface);
   border-radius: 5px;
   padding: 8px;
 }
@@ -503,7 +273,7 @@ select {
   width: 100%;
   padding: 8px 6px;
   border: 1px solid var(--line);
-  background: var(--c-f3f5ef);
+  background: var(--panel);
   border-radius: 4px;
   color: var(--ink);
   font-size: 11px;
@@ -516,7 +286,7 @@ select {
 .result {
   width: 100%;
   border: 0;
-  border-bottom: 1px solid var(--c-e8ebe3);
+  border-bottom: 1px solid var(--line-soft);
   border-radius: 0;
   display: flex;
   text-align: start;
@@ -526,7 +296,7 @@ select {
 }
 .result .dot {
   border-radius: 100%;
-  background: var(--teal);
+  background: var(--primary);
   width: 6px;
   height: 6px;
   flex-shrink: 0;
@@ -548,13 +318,13 @@ select {
   color: var(--muted);
 }
 .result.selected {
-  background: var(--c-e3ece2);
+  background: var(--hover);
 }
 .detail {
   padding: 25px 20px;
   overflow: auto;
   border-inline-start: 1px solid var(--line);
-  background: var(--c-f5f7ef);
+  background: var(--panel);
 }
 .detail h2 {
   font: 29px/1.15 var(--font);
@@ -564,7 +334,7 @@ select {
 .detail p {
   font-size: 12px;
   line-height: 1.7;
-  color: var(--c-6b7872);
+  color: var(--muted);
 }
 .detail h3 {
   font-size: 10px;
@@ -576,40 +346,40 @@ select {
   font-size: 11px;
   line-height: 1.7;
   padding: 13px;
-  background: var(--c-e8ede1);
-  border-inline-start: 2px solid var(--teal);
+  background: var(--panel);
+  border-inline-start: 2px solid var(--primary);
   margin: 20px 0;
-  color: var(--c-52625c);
+  color: var(--muted);
 }
 .pill {
   display: inline-block;
   font-size: 9px;
-  border: 1px solid var(--c-ccd5c8);
+  border: 1px solid var(--line);
   border-radius: 3px;
   padding: 4px 6px;
   margin: 0 5px 6px 0;
 }
 .path {
   font-size: 11px;
-  color: var(--c-788580);
+  color: var(--muted);
   line-height: 1.9;
 }
 .path button {
   border: 0;
   padding: 1px 0;
-  color: var(--teal);
+  color: var(--primary);
   font-size: 11px;
   text-align: start;
 }
 .detail .action {
-  background: var(--teal);
-  color: var(--c-ffffff);
+  background: var(--primary);
+  color: var(--on-primary);
   width: 100%;
   margin: 15px 0 0;
 }
 .compare {
   padding: 12px 10px;
-  border: 1px solid var(--c-d7dfd0);
+  border: 1px solid var(--line);
   border-radius: 4px;
   margin-top: 8px;
   font-size: 11px;
@@ -644,7 +414,7 @@ dialog {
   color: var(--ink);
 }
 dialog::backdrop {
-  background: var(--c-182f2cdc);
+  background: var(--backdrop);
   backdrop-filter: blur(5px);
 }
 dialog h2 {
@@ -659,7 +429,7 @@ dialog p,
 dialog li {
   font-size: 13px;
   line-height: 1.8;
-  color: var(--c-52625c);
+  color: var(--muted);
 }
 dialog .close {
   float: inline-end;
@@ -674,7 +444,7 @@ dialog .close {
 }
 #coverage {
   padding: 15px;
-  background: var(--c-e8ede1);
+  background: var(--panel);
   font-size: 12px;
   line-height: 1.8;
 }
@@ -783,16 +553,16 @@ dialog .close {
   padding: 10px 14px;
   font-size: 10px;
   line-height: 1.5;
-  color: var(--c-42694d);
-  background: var(--c-e9f0e2);
+  color: var(--primary);
+  background: var(--panel);
   border-bottom: 1px solid var(--line);
 }
 .evidence-card {
-  border: 1px solid var(--c-d1ddca);
+  border: 1px solid var(--line);
   border-radius: 5px;
   padding: 11px;
   margin: 9px 0;
-  background: var(--c-f9fbf4);
+  background: var(--panel);
   font-size: 11px;
   line-height: 1.65;
 }
@@ -809,28 +579,28 @@ dialog .close {
   margin: 4px 0;
 }
 .conflict-card {
-  border-inline-start: 3px solid var(--c-cb8557);
-  background: var(--c-fff9ef);
+  border-inline-start: 3px solid var(--secondary);
+  background: var(--panel);
 }
 .evidence-tag {
   font-size: 9px;
   display: inline-block;
   padding: 2px 5px;
-  background: var(--c-f5e6d4);
-  color: var(--c-83542f);
+  background: var(--hover);
+  color: var(--ink);
   border-radius: 3px;
 }
 .conflict-witness {
   padding: 5px 7px;
-  background: var(--c-efe6d7);
+  background: var(--hover);
   border-radius: 3px;
   line-height: 1.7;
-  color: var(--c-664a32);
+  color: var(--ink);
 }
 .small-disclaimer {
   font-size: 10px;
   line-height: 1.6;
-  color: var(--c-7c8875);
+  color: var(--muted);
 }
 .detail .path {
   overflow-wrap: anywhere;
@@ -838,7 +608,7 @@ dialog .close {
 .registry-source {
   margin: 13px 0;
   padding: 12px;
-  background: var(--c-e9eee3);
+  background: var(--hover);
   border-radius: 5px;
   font-size: 12px;
   line-height: 1.7;
@@ -849,7 +619,7 @@ dialog .close {
 }
 .load-error {
   padding: 20px;
-  color: var(--c-994e32);
+  color: var(--ink);
 }
 .examples {
   display: flex;
@@ -898,13 +668,13 @@ dialog .close {
     border-bottom: 1px solid var(--line);
     border-radius: 0;
     text-align: start;
-    background: var(--c-edf2e7);
+    background: var(--hover);
     color: var(--ink);
     font-size: 12px;
     font-weight: 600;
   }
   .branch-menu[aria-expanded='true'] {
-    background: var(--c-e0e9db);
+    background: var(--hover);
   }
   #branch-search:not(.mobile-open) {
     display: none;
@@ -1258,7 +1028,7 @@ h1.visually-hidden + main {
   margin: 0 0 14px;
 }
 .info-main .muted {
-  color: var(--c-61726d);
+  color: var(--muted);
   font-size: 15px;
   line-height: 1.7;
   max-width: 46em;

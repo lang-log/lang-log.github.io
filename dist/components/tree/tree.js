@@ -48,14 +48,13 @@
     // Every record is shown: there is no filter by kind (all records are languoids).
     const eligible = (n) => !!n;
     const tc = {},
-      tok = (h) =>
-        tc[h] ||
-        (tc[h] =
-          getComputedStyle(document.documentElement)
-            .getPropertyValue('--c-' + h)
-            .trim() || '#' + h);
+      tok = (name) =>
+        tc[name] ||
+        (tc[name] = getComputedStyle(document.documentElement)
+          .getPropertyValue('--' + name)
+          .trim());
     // One colour for every node: all records are languoids, so the tree does not mark them by kind.
-    const col = () => tok('397b7b');
+    const col = () => tok('primary');
     // Glottolog records to draw on the top page while conditions are set (the matching
     // languages, their ancestors and their dialects), or null for every record.
     let keep = null,
@@ -252,15 +251,15 @@
         w = b.w + 2 * pad,
         h = b.h + 2 * pad;
       const out = [
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x - pad} ${b.y - pad} ${w} ${h}"><title>Lang Log — source-conditioned branches</title><desc>Solid edges belong to the labeled source. Dashed edges attach alternative trees for navigation only; they do not assert ancestry. Repeated IDs are references to shared records. Full paper links and assertions are in the XML export.</desc><rect x="${b.x - pad}" y="${b.y - pad}" width="${w}" height="${h}" fill="#fafbf6"/>`,
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x - pad} ${b.y - pad} ${w} ${h}"><title>Lang Log — source-conditioned branches</title><desc>Solid edges belong to the labeled source. Dashed edges attach alternative trees for navigation only; they do not assert ancestry. Repeated IDs are references to shared records. Full paper links and assertions are in the XML export.</desc><rect x="${b.x - pad}" y="${b.y - pad}" width="${w}" height="${h}" fill="${tok('panel')}"/>`,
       ];
       for (const p of positions) {
         if (p.parent)
           out.push(
-            `<path d="M${p.parent.x},${p.parent.y} L${p.x},${p.y}" fill="none" stroke="${p.attachment ? '#976bb0' : '#78917e'}" stroke-width="0.6" ${p.attachment ? 'stroke-dasharray="5 5"' : ''}/>`,
+            `<path d="M${p.parent.x},${p.parent.y} L${p.x},${p.y}" fill="none" stroke="${p.attachment ? tok('secondary') : tok('muted')}" stroke-width="0.6" ${p.attachment ? 'stroke-dasharray="5 5"' : ''}/>`,
           );
         out.push(
-          `<g><title>${esc(p.id)} · according to ${esc(title(p.sid))}</title><circle cx="${p.x}" cy="${p.y}" r="2" fill="${col(nodes[p.id])}"/><text x="${p.x + 5}" y="${p.y + 3}" font-family="${esc(siteFont())}" font-size="9" fill="#243c3b">${esc(nodes[p.id].name)}${p.attachment ? ' [' + esc(title(p.sid)) + ']' : ''}</text></g>`,
+          `<g><title>${esc(p.id)} · according to ${esc(title(p.sid))}</title><circle cx="${p.x}" cy="${p.y}" r="2" fill="${col(nodes[p.id])}"/><text x="${p.x + 5}" y="${p.y + 3}" font-family="${esc(siteFont())}" font-size="9" fill="${tok('ink')}">${esc(nodes[p.id].name)}${p.attachment ? ' [' + esc(title(p.sid)) + ']' : ''}</text></g>`,
         );
       }
       out.push('</svg>');

@@ -42,21 +42,21 @@
     return document.getElementById(id);
   };
   var NS = 'http://www.w3.org/2000/svg';
-  // Categorical colours in fixed order (style.css --c-* variables). A feature with more
+  // Categorical colours in fixed order (the --value-* tokens in style.css). A feature with more
   // values than slots gives the slots to its most common values and the rest are grey.
   var SLOTS = [
-    '--c-2a78d6',
-    '--c-eb6834',
-    '--c-1baf7a',
-    '--c-eda100',
-    '--c-e87ba4',
-    '--c-008300',
-    '--c-6250d6',
-    '--c-e34948',
+    '--value-1',
+    '--value-2',
+    '--value-3',
+    '--value-4',
+    '--value-5',
+    '--value-6',
+    '--value-7',
+    '--value-8',
   ];
-  var OTHER = '--c-9ba8a4';
-  var PLAIN = '--c-386e6d';
-  var NODATA = '--c-a5aeb0'; // colour of a dot without a value
+  var OTHER = '--value-other';
+  var PLAIN = '--primary';
+  var NODATA = '--value-none'; // colour of a dot without a value
   // A list of values longer than this gets a "Find a value" box above it.
   var FIND_MIN = 20;
   // Kilometres in the Earth's mean radius, for the distance between two points.

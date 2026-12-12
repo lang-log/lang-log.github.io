@@ -65,10 +65,37 @@
   "colours": {
     "_comment": "Colours are tokens in dist/style.css; other files use var(--...) or read the token. The files below draw files that are opened on their own, where the stylesheet does not apply.",
     "source": "dist/style.css",
+    "tokens_comment": "The only colour tokens dist/style.css may define (.claude/rules/ui-design.md): the two colours, the neutrals, the map's greys and the colours of map values.",
+    "tokens": [
+      "primary",
+      "secondary",
+      "on-primary",
+      "bg",
+      "surface",
+      "panel",
+      "hover",
+      "ink",
+      "muted",
+      "line",
+      "line-soft",
+      "backdrop",
+      "map-sea",
+      "map-land",
+      "map-context",
+      "value-1",
+      "value-2",
+      "value-3",
+      "value-4",
+      "value-5",
+      "value-6",
+      "value-7",
+      "value-8",
+      "value-other",
+      "value-none"
+    ],
     "also": {
       "tools/build_land.py": "dist/map/*.svg opened on their own",
-      "tools/build_logo.py": "dist/logo.svg opened on its own",
-      "dist/components/tree/tree.js": "the downloadable SVG of the tree"
+      "tools/build_logo.py": "dist/logo.svg opened on its own"
     }
   }
 }
