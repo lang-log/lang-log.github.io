@@ -1,0 +1,17 @@
+/* The source switch of the record pages: one button per source above the table of the
+   chosen source (tools/components/source_switch.py, dist/components/source-switch/source-switch.js).
+   The buttons wrap onto more rows when a record has many sources. */
+.source-switch-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 12px;
+}
+.source-switch-buttons button {
+  min-height: 44px;
+}
+.source-switch-buttons button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--c-ffffff);
+  border-color: var(--ink);
+}
