@@ -28,6 +28,31 @@
 .home-section .record-links > li.openable:has(> .tree-node[open]) {
   grid-column: 1 / -1;
 }
+/* Hover and keyboard focus are drawn on the card's own frame. A closed row's summary is only
+   as tall as its text, while the card stretches to the tallest card of its grid row, so the
+   closed card itself carries the mark. An opened row spans the grid and its summary is the
+   top of the card: the summary carries it, drawn inside the card's border. */
+@media (hover: hover) {
+  .home-section .record-links > li.openable:has(> .tree-node:not([open]) > summary:hover) {
+    background: var(--c-edf2e7);
+  }
+  .home-section .record-links > li.openable > .tree-node:not([open]) > summary:hover {
+    background: none;
+  }
+}
+.home-section .record-links > li.openable:has(> .tree-node:not([open]) > summary:focus-visible) {
+  outline: 2px solid var(--orange);
+  outline-offset: -2px;
+}
+.home-section .record-links > li.openable > .tree-node:not([open]) > summary:focus-visible {
+  outline: none;
+}
+.home-section .record-links > li.openable > .tree-node[open] > summary {
+  border-radius: 3px 3px 0 0;
+}
+.home-section .record-links > li.openable > .tree-node[open] > summary:focus-visible {
+  outline-offset: -2px;
+}
 @media (max-width: 700px) {
   .home-section .record-links {
     grid-template-columns: 1fr;
