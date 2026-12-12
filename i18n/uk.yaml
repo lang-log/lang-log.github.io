@@ -183,7 +183,6 @@ text:
     classification_according_to_lang_log: "Класифікація за Lang Log"
     according_to: "Згідно з"
     according_to_glottolog_version: "Згідно з Glottolog {version}"
-    name_in_this_language: "Назва цією мовою"
     names: "Назви"
     no_alternate_names_recorded: "Інших назв не записано."
     no_child_records_imported: "Підпорядковані записи не імпортовано."

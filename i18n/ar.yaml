@@ -183,7 +183,6 @@ text:
     classification_according_to_lang_log: "التصنيف وفق Lang Log"
     according_to: "وفقًا لـ"
     according_to_glottolog_version: "وفقًا لـ Glottolog {version}"
-    name_in_this_language: "الاسم بهذه اللغة"
     names: "الأسماء"
     no_alternate_names_recorded: "لم تُسجَّل أسماء بديلة."
     no_child_records_imported: "لم تُستورد سجلات فرعية."

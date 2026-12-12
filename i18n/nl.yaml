@@ -183,7 +183,6 @@ text:
     classification_according_to_lang_log: "Classificatie volgens Lang Log"
     according_to: "Volgens"
     according_to_glottolog_version: "Volgens Glottolog {version}"
-    name_in_this_language: "Naam in deze taal"
     names: "Namen"
     no_alternate_names_recorded: "Geen andere namen vastgelegd."
     no_child_records_imported: "Geen onderliggende records geïmporteerd."
