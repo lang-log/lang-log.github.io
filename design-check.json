@@ -1,12 +1,13 @@
 {
   "_comment": "Lang Log's settings for the owner's design check (research-aide tools/design_check.py, rules in research-aide tools/design-rules.json and .claude/rules/design-check.md), run by .github/workflows/design.yml.",
   "hosts": ["lang-log.com", "www.lang-log.com"],
-  "palette_why": "The owner's choices for Lang Log: the page background is a very light beige in the light theme and a dark brown in the dark theme (--bg), and the map keeps its own sea, land, border and point colours (--map-*, --value-other, --value-none) in dist/style.css (.claude/rules/ui-design.md).",
+  "palette_why": "The owner's choices for Lang Log: the page background is a very light beige in the light theme and a dark brown in the dark theme (--bg), the text and lines are the light grey #f3f3f3 in the dark theme (--ink, --muted), and the map keeps its own sea, land, border and point colours (--map-*, --value-other, --value-none) in dist/style.css (.claude/rules/ui-design.md).",
   "palette": {
     "primary": "#386e6d",
     "secondary": "#ce8654",
     "background-light": "#f5f4ee",
     "background-dark": "#292720",
+    "text-dark": "#f3f3f3",
     "map-sea-light": "#e6eeec",
     "map-inset-sea-light": "#f2f5f3",
     "map-land-light": "#cdd6cf",
