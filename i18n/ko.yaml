@@ -70,7 +70,6 @@ text:
     study_tree: "연구 계통수"
     this_record_is_not_in: "이 기록은 수형도 데이터에 없습니다."
     wals_families_in_lang_log: "Lang Log의 WALS 어족"
-    no_members_recorded_here: "여기에 기록된 하위가 없습니다."
     sign_language: "수어"
     unclassifiable: "분류할 수 없는 언어"
     pidgin: "피진"
