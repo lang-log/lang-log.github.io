@@ -25,8 +25,8 @@ const OUT = path.join(ROOT, 'build', 'offline');
 // Pages open at the same time; each takes about 0.1 s, so 8 keep a GitHub runner busy without
 // running out of memory.
 const PARALLEL = 8;
-// Every record page (tools/build_paths.py) loads record-page.js; no other page does.
-const RECORD_MARK = '/record-page.js';
+// Every record page (tools/build_paths.py) loads components/record-page/record-page.js; no other page does.
+const RECORD_MARK = '/record-page/record-page.js';
 // Links inside the site come back from the page as LINK + path, and are pointed at the right
 // file (or the live site) here, where the list of records is.
 const LINK = 'lang-log-path:';

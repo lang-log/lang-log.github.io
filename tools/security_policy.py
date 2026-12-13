@@ -76,7 +76,7 @@ LIVE_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": REFERRER,
     # Every feature the site does not use is turned off. The clipboard is left out:
-    # record pages copy their address (dist/record.js).
+    # record pages copy their address (dist/components/record-view/record-view.js).
     "Permissions-Policy": ", ".join(
         f"{feature}=()"
         for feature in [
