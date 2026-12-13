@@ -64,25 +64,13 @@
   const hf = document.getElementById('hf-models');
   if (hf && window.LanguageModels) {
     const node = { name: hf.dataset.name, level: hf.dataset.level, iso: hf.dataset.iso };
-    const task = new URLSearchParams(location.search).get('task') || '';
     // In the Languoid materials table the row's label is the heading.
     const row = hf.closest('tr');
     const mount = () => {
       hf.hidden = false;
       window.LanguageModels.mount(hf, node, {
-        task,
         // The table row's label is the heading; a study tree's page keeps the section's own.
         heading: !row,
-        onTask: (t) => {
-          const u = new URL(location.href);
-          if (t) u.searchParams.set('task', t);
-          else u.searchParams.delete('task');
-          try {
-            history.replaceState(null, '', u);
-          } catch {
-            /* the browser refused (rate limit): keep the old URL */
-          }
-        },
       });
     };
     // A hidden element never intersects, so watch the section's place in the page (its previous sibling).
