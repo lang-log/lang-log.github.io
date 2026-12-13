@@ -90,6 +90,7 @@ def build(data, unified):
             rank[index[c]] = i
     cols["rank"] = rank
     native = {str(index[k]): nodes[k]["nativeNames"] for k in ids if nodes[k]["nativeNames"]}
+    url_names = {str(index[k]): nodes[k]["urlName"] for k in ids if nodes[k]["urlName"]}
 
     assertions = unified["assertions"]
     glottolog = len(ids)
@@ -102,6 +103,7 @@ def build(data, unified):
         "columns": cols,
         "codes": codes,
         "nativeNames": native,
+        "urlNames": url_names,
         "roots": data["roots"],
         "stats": data["stats"],
         "retrieved": data["retrieved"],
@@ -159,8 +161,11 @@ def rebuild(atlas):
         nodes[k]["root"] = root(k)
         nodes[k]["size"] = count(k)
         nodes[k]["nativeNames"] = []
+        nodes[k]["urlName"] = None
     for i, v in atlas["nativeNames"].items():
         nodes[ids[int(i)]]["nativeNames"] = v
+    for i, v in atlas["urlNames"].items():
+        nodes[ids[int(i)]]["urlName"] = v
     u = dict(atlas["unified"])
     other = u.pop("otherAssertions")
     assertions = [

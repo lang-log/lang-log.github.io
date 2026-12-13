@@ -36,6 +36,7 @@ window.AtlasData = (() => {
       list[i] = {
         id: ids[i],
         name: c.name[i],
+        urlName: null,
         level: codes.level[c.level[i]],
         area: codes.area[c.area[i]],
         iso: c.iso[i],
@@ -77,6 +78,7 @@ window.AtlasData = (() => {
       if (p >= 0) list[p].size += list[i].size;
     }
     for (const [i, v] of Object.entries(a.nativeNames)) list[i].nativeNames = v;
+    for (const [i, v] of Object.entries(a.urlNames)) list[i].urlName = v;
     for (const n of list) out[n.id] = n;
     const u = { ...a.unified },
       assertions = list

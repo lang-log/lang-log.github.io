@@ -41,7 +41,7 @@ const PHONE = { width: 390, height: 844 }; // CSS pixels
 const FINGER_PX = 44; // buttons on a touch screen (map.css)
 const PAGES = [
   // A record's map and the top page's map, which share dist/components/map/map.js and dist/components/map/map.css.
-  { path: '/afro-asiatic/berber/#map-view', key: true },
+  { path: '/afroasiatic/berber/#map-view', key: true },
   { path: '/#map-view', key: false },
 ];
 const VARIANTS = [

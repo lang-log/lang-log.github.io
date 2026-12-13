@@ -18,7 +18,7 @@ Every address of Lang Log, and every query parameter a page reads (issue #92). T
 
 ## Record paths
 
-- Each segment is an ASCII slug of the record's name. Siblings with the same slug both get `-<glottocode>`.
+- Each segment is an ASCII slug of the record's English name: Wikidata's label for its Glottocode where Wikidata has one, otherwise Glottolog's name (the owner's decision). Punctuation and spaces become `-`; accents are dropped. Siblings with the same slug both get `-<glottocode>`.
 - Family and source slugs share the top level; the build stops if two are equal.
 - A study tree's root is the source's own page (`/gray-et-al-2009/`); `/wals/` lists the WALS families.
 - Lang Log's own classification (historical stages) does not change a path: a record stays at its Glottolog place.
