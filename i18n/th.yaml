@@ -70,7 +70,6 @@ text:
     study_tree: "แผนภูมิต้นไม้จากงานวิจัย"
     this_record_is_not_in: "ระเบียนนี้ไม่อยู่ในข้อมูลแผนภูมิต้นไม้"
     wals_families_in_lang_log: "ตระกูลของ WALS ใน Lang Log"
-    no_members_recorded_here: "ไม่มีสมาชิกที่บันทึกไว้ที่นี่"
     sign_language: "ภาษามือ"
     unclassifiable: "ภาษาที่จัดจำแนกไม่ได้"
     pidgin: "ภาษาพิดจิน"
@@ -112,7 +111,8 @@ text:
   home:
     search: "ค้นหา"
     one_plain_page_per_glottolog: ": หน้าเรียบง่ายหนึ่งหน้าต่อหนึ่งระเบียนของ Glottolog พร้อมการจัดจำแนกและแผนที่"
-    copyright: "© 2026 MATSUURA Yoshihiro สงวนลิขสิทธิ์"
+    copyright: "© 2026 MATSUURA Yoshihiro"
+    all_rights_reserved: "สงวนลิขสิทธิ์"
     contact: "ติดต่อ:"
     top_level_languoids: "Languoids ระดับบนสุด"
   search:
@@ -322,9 +322,6 @@ text:
   hugging_face:
     hugging_face_models: "โมเดลของ Hugging Face"
     models_on_hugging_face: "โมเดลบน Hugging Face ↗"
-    hugging_face_model_task: "งานของโมเดล Hugging Face"
-    model_task: "งานของโมเดล"
-    all_tasks: "งานทั้งหมด"
     translation: "การแปล"
     text_generation_llm: "การสร้างข้อความ / LLM"
     speech_recognition: "การรู้จำเสียงพูด"

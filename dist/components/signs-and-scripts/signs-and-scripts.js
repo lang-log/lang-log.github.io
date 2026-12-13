@@ -26,14 +26,13 @@
     limit = PAGE,
     focusId = null,
     horizontal = false,
-    hfTask = '',
     restoring = false,
     pendingPush = null,
     searchTimer = 0;
   const baseTitle = document.title,
     detailIntro = $('detail').innerHTML;
   // URL state: domain, id (selected record), branch (expanded branch), q (search),
-  // view=tree, task (Hugging Face model task) and about=1 (Sources & scope dialog).
+  // view=tree and about=1 (Sources & scope dialog).
   function stateURL() {
     const p = new URLSearchParams({ domain }),
       q = $('search').value.trim();
@@ -41,7 +40,6 @@
     if (focusId) p.set('branch', focusId);
     if (q) p.set('q', q);
     if (horizontal) p.set('view', 'tree');
-    if (hfTask) p.set('task', hfTask);
     if ($('sources').open) p.set('about', '1');
     const u = new URL(location.href);
     u.search = p.toString();
@@ -271,17 +269,7 @@
           }),
       );
     if ($('hf-visual') && window.LanguageModels)
-      window.LanguageModels.mount(
-        $('hf-visual'),
-        { ...n, level: n.kind },
-        {
-          task: hfTask,
-          onTask: (t) => {
-            hfTask = t;
-            saveURL(false);
-          },
-        },
-      );
+      window.LanguageModels.mount($('hf-visual'), { ...n, level: n.kind });
     document.title = n.name + ' · ' + baseTitle;
     saveURL(true);
     if (scroll) {
@@ -343,7 +331,6 @@
       $('search').value = p.get('q') || '';
       limit = PAGE;
       search();
-      hfTask = p.get('task') || '';
       let id = valid(p.get('id')),
         branch = valid(p.get('branch'));
       if (!id && !p.has('id') && valid(legacy)) {

@@ -70,7 +70,6 @@ text:
     study_tree: "cây nghiên cứu"
     this_record_is_not_in: "Bản ghi này không có trong dữ liệu cây."
     wals_families_in_lang_log: "Các ngữ hệ WALS trong Lang Log"
-    no_members_recorded_here: "Không có thành viên nào được ghi nhận ở đây."
     sign_language: "Ngôn ngữ ký hiệu"
     unclassifiable: "Ngôn ngữ không phân loại được"
     pidgin: "Ngôn ngữ pidgin"
@@ -112,7 +111,8 @@ text:
   home:
     search: "Tìm kiếm"
     one_plain_page_per_glottolog: ": mỗi bản ghi Glottolog có một trang đơn giản, kèm cách phân loại và bản đồ."
-    copyright: "© 2026 MATSUURA Yoshihiro. Bảo lưu mọi quyền."
+    copyright: "© 2026 MATSUURA Yoshihiro"
+    all_rights_reserved: "Bảo lưu mọi quyền"
     contact: "Liên hệ:"
     top_level_languoids: "Languoids cấp cao nhất"
   search:
@@ -322,9 +322,6 @@ text:
   hugging_face:
     hugging_face_models: "Mô hình Hugging Face"
     models_on_hugging_face: "Mô hình trên Hugging Face ↗"
-    hugging_face_model_task: "Tác vụ mô hình Hugging Face"
-    model_task: "Tác vụ mô hình"
-    all_tasks: "Mọi tác vụ"
     translation: "Dịch máy"
     text_generation_llm: "Sinh văn bản / LLM"
     speech_recognition: "Nhận dạng tiếng nói"

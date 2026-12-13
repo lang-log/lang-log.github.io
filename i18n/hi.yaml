@@ -70,7 +70,6 @@ text:
     study_tree: "अध्ययन-वृक्ष"
     this_record_is_not_in: "यह रिकॉर्ड वृक्ष के डेटा में नहीं है।"
     wals_families_in_lang_log: "Lang Log में WALS भाषा-परिवार"
-    no_members_recorded_here: "यहाँ कोई सदस्य दर्ज नहीं है।"
     sign_language: "सांकेतिक भाषा"
     unclassifiable: "अवर्गीकृत भाषा"
     pidgin: "पिजिन"
@@ -112,7 +111,8 @@ text:
   home:
     search: "खोजें"
     one_plain_page_per_glottolog: ": Glottolog के हर रिकॉर्ड के लिए एक सरल पृष्ठ, उसके वर्गीकरण और मानचित्र के साथ।"
-    copyright: "© 2026 MATSUURA Yoshihiro. सर्वाधिकार सुरक्षित।"
+    copyright: "© 2026 MATSUURA Yoshihiro"
+    all_rights_reserved: "सर्वाधिकार सुरक्षित"
     contact: "संपर्क:"
     top_level_languoids: "शीर्ष-स्तरीय Languoids"
   search:
@@ -322,9 +322,6 @@ text:
   hugging_face:
     hugging_face_models: "Hugging Face मॉडल"
     models_on_hugging_face: "Hugging Face पर मॉडल ↗"
-    hugging_face_model_task: "Hugging Face मॉडल का कार्य"
-    model_task: "मॉडल का कार्य"
-    all_tasks: "सभी कार्य"
     translation: "अनुवाद"
     text_generation_llm: "पाठ-जनन / LLM"
     speech_recognition: "वाक्-पहचान"

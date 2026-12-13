@@ -70,7 +70,6 @@ text:
     study_tree: "pohon kajian"
     this_record_is_not_in: "Catatan ini tidak ada dalam data pohon."
     wals_families_in_lang_log: "Rumpun WALS di Lang Log"
-    no_members_recorded_here: "Tidak ada anggota yang tercatat di sini."
     sign_language: "Bahasa isyarat"
     unclassifiable: "Bahasa yang tak terklasifikasi"
     pidgin: "Pijin"
@@ -112,7 +111,8 @@ text:
   home:
     search: "Cari"
     one_plain_page_per_glottolog: ": satu halaman sederhana untuk setiap catatan Glottolog, dengan klasifikasi dan peta."
-    copyright: "© 2026 MATSUURA Yoshihiro. Hak cipta dilindungi undang-undang."
+    copyright: "© 2026 MATSUURA Yoshihiro"
+    all_rights_reserved: "Hak cipta dilindungi undang-undang"
     contact: "Kontak:"
     top_level_languoids: "Languoids tingkat teratas"
   search:
@@ -322,9 +322,6 @@ text:
   hugging_face:
     hugging_face_models: "Model Hugging Face"
     models_on_hugging_face: "Model di Hugging Face ↗"
-    hugging_face_model_task: "Tugas model Hugging Face"
-    model_task: "Tugas model"
-    all_tasks: "Semua tugas"
     translation: "Terjemahan"
     text_generation_llm: "Pembangkitan teks / LLM"
     speech_recognition: "Pengenalan ucapan"

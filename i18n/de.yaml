@@ -70,7 +70,6 @@ text:
     study_tree: "Studienbaum"
     this_record_is_not_in: "Dieser Eintrag ist nicht in den Baumdaten enthalten."
     wals_families_in_lang_log: "WALS-Familien in Lang Log"
-    no_members_recorded_here: "Hier sind keine Mitglieder verzeichnet."
     sign_language: "Gebärdensprache"
     unclassifiable: "Nicht klassifizierbare Sprache"
     pidgin: "Pidgin"
@@ -112,7 +111,8 @@ text:
   home:
     search: "Suchen"
     one_plain_page_per_glottolog: ": eine schlichte Seite pro Glottolog-Eintrag, mit Klassifikation und Karte."
-    copyright: "© 2026 MATSUURA Yoshihiro. Alle Rechte vorbehalten."
+    copyright: "© 2026 MATSUURA Yoshihiro"
+    all_rights_reserved: "Alle Rechte vorbehalten"
     contact: "Kontakt:"
     top_level_languoids: "Languoids der obersten Ebene"
   search:
@@ -322,9 +322,6 @@ text:
   hugging_face:
     hugging_face_models: "Hugging-Face-Modelle"
     models_on_hugging_face: "Modelle auf Hugging Face ↗"
-    hugging_face_model_task: "Hugging-Face-Modellaufgabe"
-    model_task: "Modellaufgabe"
-    all_tasks: "Alle Aufgaben"
     translation: "Übersetzung"
     text_generation_llm: "Textgenerierung / LLM"
     speech_recognition: "Spracherkennung"

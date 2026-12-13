@@ -70,7 +70,6 @@ text:
     study_tree: "studieboom"
     this_record_is_not_in: "Dit record staat niet in de boomgegevens."
     wals_families_in_lang_log: "WALS-families in Lang Log"
-    no_members_recorded_here: "Hier zijn geen leden vastgelegd."
     sign_language: "Gebarentaal"
     unclassifiable: "Niet te classificeren taal"
     pidgin: "Pidgin"
@@ -112,7 +111,8 @@ text:
   home:
     search: "Zoeken"
     one_plain_page_per_glottolog: ": één eenvoudige pagina per Glottolog-record, met de classificatie en een kaart."
-    copyright: "© 2026 MATSUURA Yoshihiro. Alle rechten voorbehouden."
+    copyright: "© 2026 MATSUURA Yoshihiro"
+    all_rights_reserved: "Alle rechten voorbehouden"
     contact: "Contact:"
     top_level_languoids: "Languoids op het hoogste niveau"
   search:
@@ -322,9 +322,6 @@ text:
   hugging_face:
     hugging_face_models: "Hugging Face-modellen"
     models_on_hugging_face: "Modellen op Hugging Face ↗"
-    hugging_face_model_task: "Taak van het Hugging Face-model"
-    model_task: "Modeltaak"
-    all_tasks: "Alle taken"
     translation: "Vertaling"
     text_generation_llm: "Tekstgeneratie / LLM"
     speech_recognition: "Spraakherkenning"

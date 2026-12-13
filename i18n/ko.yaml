@@ -70,7 +70,6 @@ text:
     study_tree: "연구 계통수"
     this_record_is_not_in: "이 기록은 수형도 데이터에 없습니다."
     wals_families_in_lang_log: "Lang Log의 WALS 어족"
-    no_members_recorded_here: "여기에 기록된 하위가 없습니다."
     sign_language: "수어"
     unclassifiable: "분류할 수 없는 언어"
     pidgin: "피진"
@@ -112,7 +111,8 @@ text:
   home:
     search: "검색"
     one_plain_page_per_glottolog: ": Glottolog 기록마다 분류와 지도를 담은 간단한 페이지가 하나씩 있습니다."
-    copyright: "© 2026 MATSUURA Yoshihiro. 모든 권리 보유."
+    copyright: "© 2026 MATSUURA Yoshihiro"
+    all_rights_reserved: "모든 권리 보유"
     contact: "문의:"
     top_level_languoids: "최상위 Languoids"
   search:
@@ -322,9 +322,6 @@ text:
   hugging_face:
     hugging_face_models: "Hugging Face 모델"
     models_on_hugging_face: "Hugging Face의 모델 ↗"
-    hugging_face_model_task: "Hugging Face 모델 작업"
-    model_task: "모델 작업"
-    all_tasks: "모든 작업"
     translation: "번역"
     text_generation_llm: "텍스트 생성 / LLM"
     speech_recognition: "음성 인식"
