@@ -17,7 +17,7 @@
 }
 .domain-nav a[aria-current='page'] {
   background: var(--ink);
-  color: var(--on-primary);
+  color: var(--on-ink);
 }
 .visual-atlas .intro {
   padding-top: 32px;

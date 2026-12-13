@@ -19,5 +19,5 @@
 }
 .seg button[aria-pressed='true'] {
   background: var(--ink);
-  color: var(--on-primary);
+  color: var(--on-ink);
 }

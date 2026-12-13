@@ -65,7 +65,7 @@
   "colours": {
     "_comment": "Colours are tokens in dist/style.css; other files use var(--...) or read the token. The files below draw files that are opened on their own, where the stylesheet does not apply.",
     "source": "dist/style.css",
-    "tokens_comment": "The only colour tokens dist/style.css may define (.claude/rules/ui-design.md): white, black, one grey, the two accents, the dialog backdrop and the colours of map values.",
+    "tokens_comment": "The only colour tokens dist/style.css may define (.claude/rules/ui-design.md): white, black, one grey (a light grey in the dark theme), the two accents, the dialog backdrop and the colours of map values.",
     "tokens": [
       "bg",
       "ink",
@@ -73,6 +73,7 @@
       "primary",
       "secondary",
       "on-primary",
+      "on-ink",
       "backdrop",
       "value-1",
       "value-2",

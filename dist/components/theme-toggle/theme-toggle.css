@@ -21,7 +21,8 @@ header .theme-toggle {
 }
 @media (hover: hover) {
   header .theme-toggle:hover {
-    background: var(--muted);
+    outline: 1px solid var(--ink);
+    outline-offset: -2px;
   }
 }
 .theme-toggle svg {
