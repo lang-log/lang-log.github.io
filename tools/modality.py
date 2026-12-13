@@ -28,5 +28,5 @@ MODALITY_OF_DOMAIN = {"sign": "signed", "scripts": "written"}
 
 def medium_words(n):
     """The words of a page's "Medium" row, such as ["spoken", "constructed"].
-    dist/record.js writes the same words for records it shows."""
+    dist/components/record-view/record-view.js writes the same words for records it shows."""
     return [n["modality"]] + (["constructed"] if n["constructed"] else [])
