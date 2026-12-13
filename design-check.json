@@ -1,9 +1,26 @@
 {
   "_comment": "Lang Log's settings for the owner's design check (research-aide tools/design_check.py, rules in research-aide tools/design-rules.json and .claude/rules/design-check.md), run by .github/workflows/design.yml.",
   "hosts": ["lang-log.com", "www.lang-log.com"],
+  "palette_why": "The owner's choices for Lang Log: the page background is a very light beige in the light theme and a dark brown in the dark theme (--bg), and the map keeps its own sea, land, border and point colours (--map-*, --value-other, --value-none) in dist/style.css (.claude/rules/ui-design.md).",
   "palette": {
     "primary": "#386e6d",
-    "secondary": "#ce8654"
+    "secondary": "#ce8654",
+    "background-light": "#f5f4ee",
+    "background-dark": "#292720",
+    "map-sea-light": "#e6eeec",
+    "map-inset-sea-light": "#f2f5f3",
+    "map-land-light": "#cdd6cf",
+    "map-context-light": "#8fa29c",
+    "map-line-light": "#9fb0aa",
+    "value-other-light": "#9ba8a4",
+    "value-none-light": "#a5aeb0",
+    "map-sea-dark": "#272e2c",
+    "map-inset-sea-dark": "#212522",
+    "map-land-dark": "#3b413c",
+    "map-context-dark": "#64736e",
+    "map-line-dark": "#596662",
+    "value-other-dark": "#5f6a66",
+    "value-none-dark": "#596062"
   },
   "data_colours": {
     "why": "The --value-* tokens of dist/style.css tell apart the values a map is coloured by (data, not decoration; .claude/rules/ui-design.md).",

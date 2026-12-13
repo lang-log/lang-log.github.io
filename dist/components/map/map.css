@@ -14,10 +14,10 @@
   border-radius: 6px;
 }
 .lmap-sphere {
-  fill: var(--muted);
+  fill: var(--map-sea);
 }
 .lmap-land {
-  fill: var(--bg);
+  fill: var(--map-land);
 }
 /* Every point of every map (record pages and the top page's map view, dist/components/explorer/explorer.js):
    a white outline that keeps its width at every zoom, and a darker one under the pointer. */
@@ -35,7 +35,7 @@
   }
 }
 .lmap-ctx rect {
-  fill: var(--muted);
+  fill: var(--map-context);
   stroke-width: 1.5px;
 }
 /* The point whose box is open (dist/components/map/map.js, PICK_SHARE also draws it larger): a thick ring
@@ -65,8 +65,8 @@
   display: none;
 }
 .lmap-inset .lmap-sphere {
-  fill: var(--muted);
-  stroke: var(--muted);
+  fill: var(--map-inset-sea);
+  stroke: var(--map-line);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }
@@ -112,7 +112,7 @@
 }
 .lmap-border,
 .lmap-disputed {
-  stroke: var(--muted);
+  stroke: var(--map-line);
   stroke-width: 0.6px;
 }
 .lmap-disputed {
@@ -346,7 +346,7 @@
   border-radius: 50%;
 }
 .lmap-key-ctx::before {
-  background: var(--muted);
+  background: var(--map-context);
 }
 /* An entry of the top page's colour key (dist/components/explorer/explorer.js): the value's colour and its count. */
 .lmap-key-value::before {

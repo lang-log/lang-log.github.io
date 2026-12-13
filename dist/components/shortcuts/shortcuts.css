@@ -4,7 +4,7 @@
 dialog.shortcuts {
   color: var(--ink);
   background: var(--bg);
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 10px;
   padding: 16px 20px;
   max-width: min(420px, calc(100vw - 32px));
@@ -50,7 +50,7 @@ dialog.shortcuts kbd {
   display: inline-block;
   min-width: 1.6em;
   padding: 1px 6px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 4px;
   font: inherit;
   font-size: 13px;
@@ -65,5 +65,5 @@ dialog.shortcuts kbd {
   gap: 8px 16px;
   margin-top: 16px;
   padding-top: 12px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--muted);
 }
