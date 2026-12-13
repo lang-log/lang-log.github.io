@@ -112,7 +112,8 @@ text:
   home:
     search: "جست‌وجو"
     one_plain_page_per_glottolog: ": برای هر رکورد Glottolog یک صفحهٔ ساده، همراه با رده‌بندی و نقشهٔ آن."
-    copyright: "© ۲۰۲۶ MATSUURA Yoshihiro. کلیهٔ حقوق محفوظ است."
+    copyright: "© ۲۰۲۶ MATSUURA Yoshihiro"
+    all_rights_reserved: "کلیهٔ حقوق محفوظ است"
     contact: "تماس:"
     top_level_languoids: "Languoids سطح بالا"
   search:

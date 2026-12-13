@@ -1,6 +1,6 @@
 /* The footer (tools/components/footer.py). Every page loads this file (STYLES in
    tools/components/__init__.py). */
-/* Footer: each part (the Sources link, copyright, contact) on its own line, centred. */
+/* Footer: each part (the Sources link, copyright, rights notice, contact) on its own line, centred. */
 footer {
   display: flex;
   flex-direction: column;

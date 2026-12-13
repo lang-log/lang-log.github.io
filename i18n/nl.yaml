@@ -112,7 +112,8 @@ text:
   home:
     search: "Zoeken"
     one_plain_page_per_glottolog: ": één eenvoudige pagina per Glottolog-record, met de classificatie en een kaart."
-    copyright: "© 2026 MATSUURA Yoshihiro. Alle rechten voorbehouden."
+    copyright: "© 2026 MATSUURA Yoshihiro"
+    all_rights_reserved: "Alle rechten voorbehouden"
     contact: "Contact:"
     top_level_languoids: "Languoids op het hoogste niveau"
   search:

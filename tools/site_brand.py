@@ -41,7 +41,10 @@ TITLE_SUFFIX = f" · {HOME_TITLE}"
 # visit came from (research-aide .claude/rules/profile-links.md).
 PROFILE_REF = "langlog"
 PROFILE_URL = f"https://nguekwang.github.io/en/?ref={PROFILE_REF}"
-COPYRIGHT = f"© 2026 {OWNER}. All rights reserved."
+# The copyright line and the rights notice, each on its own footer line: text that is
+# not a sentence carries no punctuation (research-aide .claude/rules/punctuation.md).
+COPYRIGHT = f"© 2026 {OWNER}"
+RIGHTS = "All rights reserved"
 # The contact address shown in the footer of every page (owner, 2026-11-23). Mail to it
 # is forwarded to the owner by Cloudflare Email Routing.
 CONTACT_EMAIL = "contact@lang-log.com"

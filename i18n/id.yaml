@@ -112,7 +112,8 @@ text:
   home:
     search: "Cari"
     one_plain_page_per_glottolog: ": satu halaman sederhana untuk setiap catatan Glottolog, dengan klasifikasi dan peta."
-    copyright: "© 2026 MATSUURA Yoshihiro. Hak cipta dilindungi undang-undang."
+    copyright: "© 2026 MATSUURA Yoshihiro"
+    all_rights_reserved: "Hak cipta dilindungi undang-undang"
     contact: "Kontak:"
     top_level_languoids: "Languoids tingkat teratas"
   search:

@@ -111,7 +111,8 @@ text:
   home:
     search: "検索"
     one_plain_page_per_glottolog: ": Glottolog の記録ごとに 1 ページずつ、分類と地図を載せたシンプルなページです。"
-    copyright: "© 2026 松浦 義広。無断での転載・利用を禁じます。"
+    copyright: "© 2026 松浦 義広"
+    all_rights_reserved: "無断での転載・利用を禁じます"
     contact: "お問い合わせ:"
     top_level_languoids: "最上位の Languoids"
   search:
