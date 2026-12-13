@@ -38,8 +38,8 @@
 //   while the point is outside the map. Every map that mounts this script shows the same box.
 //   While the box is open, its point is drawn larger, over the others and with a ring
 //   (.lmap-picked), so it stands out among crowded points; the PNG leaves the mark out.
-//   With a mouse or pen, the point under the pointer (the same reach) shows the same names,
-//   without links, in a label next to it (.lmap-tip) until the pointer moves away.
+//   With a mouse or pen, the point under the pointer (the same reach) shows the same box
+//   until the pointer moves away from the point and the box; a click keeps it open.
 // - Stepping through points (issue #94): the < and > buttons glide to the previous or next
 //   point, west to east, and show its box. A key entry under the map (data-points, a
 //   selector written by build_paths.py) or a legend entry of the top page's map
@@ -65,7 +65,6 @@
   var HASH = '#map-view'; // address of the map view
   var TAP_PX = 14; // how far from a point (screen pixels) a tap still hits it
   var DRAG_PX = 4; // how far (screen pixels) a press may move and still be a tap
-  var TIP_GAP_PX = 10; // gap (screen pixels) between a hovered point and its label, and the map's edge
   // Radius on screen (CSS pixels) of a member point, at every zoom, on every map.
   var POINT_PX = 4;
   // On a map narrower than NARROW_MAP_PX (CSS pixels), points are NARROW_SHARE of that size,
@@ -924,22 +923,27 @@
     });
 
     // Taps on points: a tap (or click) that did not end a drag picks the nearest circle with
-    // data-g within TAP_PX on screen (points are only a few pixels wide) and shows the box
-    // of its records next to the tap; a tap elsewhere, Escape, closing the map view or new
-    // points (refresh()) hide it. The same on the record maps and the top page's map view.
-    // While it is open, the box moves with its point whenever the view changes (follow()),
-    // and is out of sight while the point is outside the map.
+    // data-g within TAP_PX on screen (points are only a few pixels wide) and keeps the box
+    // of its records open next to the point (pinned); a tap elsewhere, the close button,
+    // Escape, closing the map view or new points (refresh()) hide it. The same on the record
+    // maps and the top page's map view. While it is open, the box moves with its point
+    // whenever the view changes (follow()), and is out of sight while the point is outside
+    // the map.
     var root = base.replace(/map\/$/, '');
     var pop = null,
+      popFor = null,
       popAt = null,
+      pinned = false,
       downAt = null,
       tapAt = null;
-    // Each tap gets a number; a box whose names arrive after a newer tap or after hidePop()
+    // Each box gets a number; a box whose names arrive after a newer one or after hidePop()
     // is dropped.
     var popTap = 0;
     function hidePop() {
       popTap++;
+      popFor = null;
       popAt = null;
+      pinned = false;
       pick(null);
       if (pop) pop.hidden = true;
     }
@@ -969,9 +973,17 @@
     }
     // The box opens only once the records' names have loaded (records() fetches the atlas
     // data on the first tap), so it never shows the bare ids of data-g in the meantime.
-    function showPop(c, clientX, clientY) {
+    // pin: the box stays open when the pointer leaves (a tap or click); otherwise it is the
+    // box of the point under the mouse, and a click on that point pins it.
+    function showPop(c, pin) {
+      if (c === popFor) {
+        if (pin) pinned = true;
+        return;
+      }
       var ids = c.getAttribute('data-g').split(' ').filter(Boolean);
       hidePop();
+      popFor = c;
+      pinned = pin;
       var tap = popTap;
       records(ids, root).then(
         function (rs) {
@@ -981,6 +993,9 @@
             pop.className = 'lmap-pop';
             pop.setAttribute('role', 'dialog');
             pop.setAttribute('aria-label', 'Records at this point');
+            pop.addEventListener('pointerleave', function (e) {
+              if (!pinned && !svg.contains(e.relatedTarget)) hidePop();
+            });
             host.appendChild(pop);
           }
           pop.textContent = '';
@@ -1007,9 +1022,7 @@
           pop.appendChild(x);
           pop.hidden = false;
           pick(c);
-          // The box keeps the distance from its point that the tap had.
-          var xy = onScreen(c);
-          popAt = { point: c, dx: clientX - xy[0], dy: clientY - xy[1] };
+          popAt = { point: c };
           follow();
         },
         function () {},
@@ -1026,13 +1039,12 @@
     // Runs after every change of the view (draw()): the open box goes next to its point
     // again, which draw() may have moved to another copy of the world.
     function follow() {
-      if (tipPoint && tip && !tip.hidden) placeTip();
       if (!popAt) return;
       var xy = onScreen(popAt.point),
         r = svg.getBoundingClientRect(),
         inside = xy[0] >= r.left && xy[0] <= r.right && xy[1] >= r.top && xy[1] <= r.bottom;
       pop.style.visibility = inside ? '' : 'hidden';
-      if (inside) place(xy[0] + popAt.dx, xy[1] + popAt.dy);
+      if (inside) place(xy[0], xy[1]);
     }
     // Where the finger or pointer went down and came up decides, not the click: phone
     // browsers move a tap's click towards the nearest element they think it meant.
@@ -1051,7 +1063,7 @@
       tapAt = null;
       if (!at) return;
       var c = nearest(at[0], at[1]);
-      if (c) showPop(c, at[0], at[1]);
+      if (c) showPop(c, true);
       else hidePop();
     });
     svg.addEventListener('keydown', function (e) {
@@ -1059,84 +1071,45 @@
     });
 
     // Hover on points: with a mouse or pen, the point nearest the pointer (the same reach as a
-    // tap, nearest()) shows the names of its records in a small label next to it, without
-    // links and without catching the pointer; a click still opens the box above. The label
-    // follows its point when the view moves, and goes when the pointer leaves the point or
-    // the map, presses, or when the point's box is open. Touch has no hover, so taps work as
-    // before.
-    var tip = null,
-      tipPoint = null,
-      tipFrame = 0,
+    // tap, nearest()) shows the same box as a tap, until the pointer leaves both the point and
+    // the box (so its links can be reached); a click pins it. While a box is pinned, hovering
+    // other points does not replace it. Touch has no hover, so taps work as before.
+    var hoverFrame = 0,
       hoverAt = null;
-    // Each label gets a number, as each box does (popTap), so names that arrive late are dropped.
-    var tipTurn = 0;
-    function hideTip() {
-      tipTurn++;
-      tipPoint = null;
-      if (tip) tip.hidden = true;
-    }
-    function placeTip() {
-      var xy = onScreen(tipPoint),
-        r = svg.getBoundingClientRect(),
-        b = host.getBoundingClientRect(),
-        inside = xy[0] >= r.left && xy[0] <= r.right && xy[1] >= r.top && xy[1] <= r.bottom;
-      tip.style.visibility = inside ? '' : 'hidden';
-      if (!inside) return;
-      var x = Math.min(xy[0] - b.left + TIP_GAP_PX, b.width - tip.offsetWidth - TIP_GAP_PX);
-      var y = Math.min(xy[1] - b.top + TIP_GAP_PX, b.height - tip.offsetHeight - TIP_GAP_PX);
-      tip.style.left = Math.max(TIP_GAP_PX, x) + 'px';
-      tip.style.top = Math.max(TIP_GAP_PX, y) + 'px';
-    }
-    function showTip(c) {
-      if (c === tipPoint) return;
-      hideTip();
-      tipPoint = c;
-      var turn = tipTurn;
-      records(c.getAttribute('data-g').split(' ').filter(Boolean), root).then(
-        function (rs) {
-          if (turn !== tipTurn) return;
-          if (!tip) {
-            tip = document.createElement('div');
-            tip.className = 'lmap-tip notranslate';
-            // The click box carries the same names as links for every visitor; the label only
-            // repeats them under the mouse.
-            tip.setAttribute('aria-hidden', 'true');
-            host.appendChild(tip);
-          }
-          tip.textContent = '';
-          rs.forEach(function (r) {
-            var line = document.createElement('div');
-            line.textContent = r.name;
-            tip.appendChild(line);
-          });
-          tip.hidden = false;
-          placeTip();
-        },
-        function () {},
-      );
-    }
     function hover() {
-      tipFrame = 0;
+      hoverFrame = 0;
+      if (pinned) return;
       var c = hoverAt && nearest(hoverAt[0], hoverAt[1]);
-      if (c && !(popAt && popAt.point === c)) showTip(c);
-      else hideTip();
+      if (c) showPop(c, false);
+      else if (!(hoverAt && towardPop(hoverAt[0], hoverAt[1]))) hidePop();
+    }
+    // Whether the pointer is on its way from the open box's point to the box: inside the
+    // rectangle that holds both, widened by the reach of a tap, so the box stays while the
+    // pointer crosses the gap between them.
+    function towardPop(clientX, clientY) {
+      if (!popAt || pop.hidden) return false;
+      var r = pop.getBoundingClientRect(),
+        xy = onScreen(popAt.point);
+      return (
+        clientX >= Math.min(r.left, xy[0]) - TAP_PX &&
+        clientX <= Math.max(r.right, xy[0]) + TAP_PX &&
+        clientY >= Math.min(r.top, xy[1]) - TAP_PX &&
+        clientY <= Math.max(r.bottom, xy[1]) + TAP_PX
+      );
     }
     svg.addEventListener('pointermove', function (e) {
       if (e.pointerType === 'touch' || e.buttons) {
         hoverAt = null;
-        hideTip();
         return;
       }
       hoverAt = [e.clientX, e.clientY];
       // One look for the nearest point per frame, however often the pointer moves.
-      if (!tipFrame) tipFrame = requestAnimationFrame(hover);
+      if (!hoverFrame) hoverFrame = requestAnimationFrame(hover);
     });
-    function leave() {
+    svg.addEventListener('pointerleave', function (e) {
       hoverAt = null;
-      hideTip();
-    }
-    svg.addEventListener('pointerleave', leave);
-    svg.addEventListener('pointerdown', leave);
+      if (!pinned && !(pop && pop.contains(e.relatedTarget))) hidePop();
+    });
 
     // Stepping through points: group is the points the < and > buttons go through, west to
     // east (all points until a key or legend entry chooses some), at the index of the last one.
@@ -1163,8 +1136,7 @@
         x = x0 + W * Math.round((cx - x0) / W),
         y = pointXY(c)[1];
       glideTo({ x: x - w / 2, y: y - w / aspect / 2, w: w }, GLIDE_MS, function () {
-        var xy = onScreen(c);
-        showPop(c, xy[0], xy[1]);
+        showPop(c, true);
       });
     }
     function step(d) {
