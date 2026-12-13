@@ -111,7 +111,8 @@ text:
   home:
     search: "Buscar"
     one_plain_page_per_glottolog: ": una página sencilla por cada registro de Glottolog, con su clasificación y un mapa."
-    copyright: "© 2026 MATSUURA Yoshihiro. Todos los derechos reservados."
+    copyright: "© 2026 MATSUURA Yoshihiro"
+    all_rights_reserved: "Todos los derechos reservados"
     contact: "Contacto:"
     top_level_languoids: "Languoids de nivel superior"
   search:

@@ -111,7 +111,8 @@ text:
   home:
     search: "Tìm kiếm"
     one_plain_page_per_glottolog: ": mỗi bản ghi Glottolog có một trang đơn giản, kèm cách phân loại và bản đồ."
-    copyright: "© 2026 MATSUURA Yoshihiro. Bảo lưu mọi quyền."
+    copyright: "© 2026 MATSUURA Yoshihiro"
+    all_rights_reserved: "Bảo lưu mọi quyền"
     contact: "Liên hệ:"
     top_level_languoids: "Languoids cấp cao nhất"
   search:

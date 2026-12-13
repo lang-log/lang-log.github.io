@@ -111,7 +111,8 @@ text:
   home:
     search: "Szukaj"
     one_plain_page_per_glottolog: ": prosta strona dla każdego rekordu Glottologu, z klasyfikacją i mapą."
-    copyright: "© 2026 MATSUURA Yoshihiro. Wszelkie prawa zastrzeżone."
+    copyright: "© 2026 MATSUURA Yoshihiro"
+    all_rights_reserved: "Wszelkie prawa zastrzeżone"
     contact: "Kontakt:"
     top_level_languoids: "Languoids najwyższego poziomu"
   search:

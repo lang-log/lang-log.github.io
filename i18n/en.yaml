@@ -127,7 +127,8 @@ text:
   home:
     search: "Search"
     one_plain_page_per_glottolog: ": one plain page per Glottolog record, with its classification and a map."
-    copyright: "© 2026 MATSUURA Yoshihiro. All rights reserved."
+    copyright: "© 2026 MATSUURA Yoshihiro"
+    all_rights_reserved: "All rights reserved"
     contact: "Contact:"
     top_level_languoids: "Top-level languoids"
   search:
