@@ -152,7 +152,7 @@
   min-width: 32px;
   height: 32px;
   padding: 0 8px;
-  font-size: 16px;
+  font-size: var(--font-size-paragraph);
   line-height: 1;
   border: var(--lmap-btn-border) solid var(--muted);
   border-radius: var(--lmap-btn-radius);
@@ -324,7 +324,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.5;
   color: var(--muted);
 }
@@ -354,7 +354,7 @@
   border-radius: 50%;
 }
 .lmap-key small {
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
 }
 /* A key entry with points is a button (dist/components/map/map.js): it goes to its points. */
 .lmap-key-btn {
@@ -417,7 +417,7 @@
   background: var(--bg);
   border: 1px solid var(--muted);
   border-radius: 6px;
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.5;
 }
 /* The label never takes the pointer, so moving on to another point or clicking still
@@ -466,7 +466,7 @@
   inset-inline-start: 10px;
   bottom: 6px;
   margin: 0;
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
   pointer-events: none;
   max-width: 60%;
@@ -483,7 +483,7 @@
   padding-top: 10px;
 }
 .wm-legend h2 {
-  font-size: 13px;
+  font-size: var(--font-size-subheading);
   line-height: 1.4;
   margin: 0 0 6px;
 }
@@ -505,7 +505,7 @@
   flex: 1;
   min-width: 0;
   padding: 7px 0;
-  font-size: 13px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.35;
   cursor: pointer;
 }
@@ -516,7 +516,7 @@
 }
 .wm-legend label small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
 }
 .wm-legend input {
   accent-color: var(--primary);
@@ -538,7 +538,7 @@
   }
 }
 .wm-legend select {
-  font-size: 13px;
+  font-size: var(--font-size-paragraph);
   padding: 8px 6px;
   min-height: 40px;
   background: var(--bg);
@@ -557,7 +557,7 @@
   color: inherit;
   /* 16px keeps iOS Safari from zooming into the box. */
   font: inherit;
-  font-size: 16px;
+  font-size: var(--font-size-paragraph);
   font-weight: 400;
   accent-color: auto;
 }

@@ -10,7 +10,7 @@
   gap: 28px;
 }
 .eyebrow {
-  font-size: 10px;
+  font-size: var(--font-size-paragraph);
   letter-spacing: 1.8px;
   font-weight: 700;
   color: var(--primary);
@@ -19,7 +19,7 @@
 .sub {
   color: var(--muted);
   line-height: 1.7;
-  font-size: 13px;
+  font-size: var(--font-size-paragraph);
   margin: 0;
 }
 .stats {
@@ -34,11 +34,11 @@
 .stats b {
   font-family: var(--font);
   font-weight: 400;
-  font-size: 36px;
+  font-size: var(--font-size-heading);
 }
 .stats span {
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
 }
 .explore {
   border-inline-end: 1px solid var(--muted);
@@ -52,7 +52,7 @@
   justify-content: space-between;
 }
 .sidehead span:last-child {
-  font-size: 10px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
 }
 .search {
@@ -65,7 +65,7 @@
   padding: 8px;
 }
 .search span {
-  font-size: 23px;
+  font-size: var(--font-size-paragraph);
   line-height: 20px;
 }
 .search input {
@@ -73,11 +73,11 @@
   min-width: 0;
   border: 0;
   outline: none;
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   background: transparent;
 }
 .small {
-  font-size: 9px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
   margin-top: 8px;
   line-height: 1.7;
@@ -113,18 +113,18 @@
 }
 .result span.name {
   flex: 1;
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.35;
 }
 .result small {
   display: block;
-  font-size: 9px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
   margin-top: 4px;
 }
 .result em {
   font-style: normal;
-  font-size: 10px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
 }
 .result.selected {
@@ -138,23 +138,23 @@
   background: var(--bg);
 }
 .detail h2 {
-  font: 29px/1.15 var(--font);
+  font: var(--font-size-heading)/1.15 var(--font);
   margin: 0 0 16px;
   overflow-wrap: anywhere;
 }
 .detail p {
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.7;
   color: var(--muted);
 }
 .detail h3 {
-  font-size: 10px;
+  font-size: var(--font-size-subheading);
   text-transform: uppercase;
   letter-spacing: 1.5px;
   margin: 25px 0 10px;
 }
 .note {
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.7;
   padding: 13px;
   background: var(--bg);
@@ -164,14 +164,14 @@
 }
 .pill {
   display: inline-block;
-  font-size: 9px;
+  font-size: var(--font-size-paragraph);
   border: 1px solid var(--muted);
   border-radius: 3px;
   padding: 4px 6px;
   margin: 0 5px 6px 0;
 }
 .path {
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
   line-height: 1.9;
 }
@@ -179,7 +179,7 @@
   border: 0;
   padding: 1px 0;
   color: var(--primary);
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
   text-align: start;
 }
 .detail .action {
@@ -193,7 +193,7 @@
   border: 1px solid var(--muted);
   border-radius: 4px;
   margin-top: 8px;
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.6;
 }
 .compare a {
@@ -208,11 +208,11 @@
   border-bottom: 1px solid var(--muted);
   padding: 9px 0;
   border-radius: 0;
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
 }
 .empty {
   padding: 15px 0;
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
 }
 dialog .close {
@@ -224,12 +224,12 @@ dialog .close {
   margin-top: 25px;
 }
 .downloadrow a {
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
 }
 #coverage {
   padding: 15px;
   background: var(--bg);
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.8;
 }
 #starts button {
@@ -238,7 +238,7 @@ dialog .close {
   text-align: start;
   border: 0;
   border-bottom: 1px solid var(--muted);
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   border-radius: 0;
 }
 @media (min-width: 1650px) {
@@ -260,7 +260,7 @@ dialog .close {
     gap: 22px;
   }
   .stats b {
-    font-size: 29px;
+    font-size: var(--font-size-heading);
   }
 }
 @media (max-width: 700px) {
@@ -269,20 +269,20 @@ dialog .close {
     display: block;
   }
   .intro h1 {
-    font-size: 41px;
+    font-size: var(--font-size-heading);
   }
   .intro .sub {
-    font-size: 12px;
+    font-size: var(--font-size-paragraph);
   }
   .stats {
     margin-top: 24px;
     justify-content: space-between;
   }
   .stats b {
-    font-size: 26px;
+    font-size: var(--font-size-heading);
   }
   .stats span {
-    font-size: 9px;
+    font-size: var(--font-size-paragraph);
   }
   .explore {
     height: auto;
@@ -313,7 +313,7 @@ dialog .close {
 }
 .integration-note {
   padding: 10px 14px;
-  font-size: 10px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.5;
   color: var(--primary);
   background: var(--bg);
@@ -325,7 +325,7 @@ dialog .close {
   padding: 11px;
   margin: 9px 0;
   background: var(--bg);
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.65;
 }
 .evidence-card strong {
@@ -336,7 +336,7 @@ dialog .close {
   margin: 5px 7px 3px 0;
 }
 .evidence-card button {
-  font-size: 10px;
+  font-size: var(--font-size-paragraph);
   padding: 5px 7px;
   margin: 4px 0;
 }
@@ -345,7 +345,7 @@ dialog .close {
   background: var(--bg);
 }
 .evidence-tag {
-  font-size: 9px;
+  font-size: var(--font-size-paragraph);
   display: inline-block;
   padding: 2px 5px;
   border: 1px solid var(--muted);
@@ -360,7 +360,7 @@ dialog .close {
   color: var(--ink);
 }
 .small-disclaimer {
-  font-size: 10px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.6;
   color: var(--muted);
 }
@@ -372,7 +372,7 @@ dialog .close {
   padding: 12px;
   border: 1px solid var(--muted);
   border-radius: 5px;
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.7;
 }
 .registry-source small {
@@ -390,7 +390,7 @@ dialog .close {
   margin: 14px 0;
 }
 .examples button {
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
 }
 @media (max-width: 700px) {
   .filters {
@@ -400,16 +400,16 @@ dialog .close {
     width: calc(50% - 4px);
   }
   .integration-note {
-    font-size: 9px;
+    font-size: var(--font-size-paragraph);
   }
   .intro h1 {
-    font-size: 37px;
+    font-size: var(--font-size-heading);
   }
   .stats {
     gap: 12px;
   }
   .stats b {
-    font-size: 25px;
+    font-size: var(--font-size-heading);
   }
 }
 /* Mobile branch search is an initially collapsed hamburger menu. */
@@ -431,7 +431,7 @@ dialog .close {
     text-align: start;
     border: 1px solid var(--muted);
     color: var(--ink);
-    font-size: 12px;
+    font-size: var(--font-size-paragraph);
     font-weight: 600;
   }
   .branch-menu[aria-expanded='true'] {
@@ -453,10 +453,10 @@ dialog .close {
     min-height: 44px;
   }
   #branch-search .search input {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
   }
   #branch-search select {
-    font-size: 12px;
+    font-size: var(--font-size-paragraph);
     min-height: 40px;
   }
 }
@@ -465,17 +465,17 @@ dialog .close {
     padding: 26px 20px;
   }
   .intro h1 {
-    font-size: clamp(36px, 9vw, 46px);
+    font-size: var(--font-size-heading);
     line-height: 1.12;
     letter-spacing: -1px;
   }
   .eyebrow {
-    font-size: 13px;
+    font-size: var(--font-size-paragraph);
     line-height: 1.5;
     letter-spacing: 1.3px;
   }
   .intro .sub {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
     line-height: 1.7;
   }
   .stats {
@@ -486,19 +486,19 @@ dialog .close {
     min-width: 0;
   }
   .stats b {
-    font-size: 32px;
+    font-size: var(--font-size-heading);
     line-height: 1.2;
   }
   .stats span {
-    font-size: 13px;
+    font-size: var(--font-size-paragraph);
     line-height: 1.5;
   }
   .branch-menu {
-    font-size: 17px;
+    font-size: var(--font-size-paragraph);
     min-height: 56px;
   }
   .sidehead span:last-child {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
   }
   #branch-search .search {
     padding: 10px;
@@ -506,7 +506,7 @@ dialog .close {
   }
   #branch-search .search input,
   #branch-search select {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
     min-height: 44px;
   }
   .filters select {
@@ -517,59 +517,59 @@ dialog .close {
     min-height: 48px;
   }
   .result span.name {
-    font-size: 17px;
+    font-size: var(--font-size-paragraph);
     line-height: 1.5;
   }
   .result small,
   .result em {
-    font-size: 13px;
+    font-size: var(--font-size-paragraph);
   }
   .integration-note {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
     line-height: 1.65;
     padding: 12px 14px;
   }
   .evidence-card,
   .compare {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
     line-height: 1.7;
     padding: 13px;
   }
   .evidence-card button,
   .examples button {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
     min-height: 44px;
     padding: 9px 10px;
     white-space: normal;
   }
   .evidence-tag {
-    font-size: 13px;
+    font-size: var(--font-size-paragraph);
   }
   .detail {
     padding: 22px 16px;
     overflow-wrap: anywhere;
   }
   .detail h2 {
-    font-size: 32px;
+    font-size: var(--font-size-heading);
     line-height: 1.25;
   }
   .detail p {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
     line-height: 1.75;
   }
   .detail .small-disclaimer {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
   }
   .note {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
   }
   .pill {
-    font-size: 13px;
+    font-size: var(--font-size-paragraph);
     overflow-wrap: anywhere;
   }
   .path,
   .path button {
-    font-size: 15px;
+    font-size: var(--font-size-paragraph);
   }
   .path button {
     min-height: 44px;
@@ -577,32 +577,32 @@ dialog .close {
   }
   .child,
   #starts button {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
     min-height: 48px;
     padding: 12px 0;
   }
   dialog p,
   dialog li,
   #coverage {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
     line-height: 1.75;
   }
   dialog .close {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
     min-height: 44px;
   }
   .registry-source {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
   }
   .registry-source small {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
   }
   .downloadrow {
     flex-wrap: wrap;
     gap: 8px 16px;
   }
   .downloadrow a {
-    font-size: 15px;
+    font-size: var(--font-size-paragraph);
     min-height: 44px;
     padding: 8px 0;
   }
@@ -613,7 +613,7 @@ dialog .close {
   align-items: baseline;
 }
 .intro h1 {
-  font-size: 40px;
+  font-size: var(--font-size-heading);
   margin: 0;
 }
 .stats {
@@ -628,10 +628,10 @@ dialog .close {
 body.visual-atlas .stats b {
   font-family: inherit;
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
 }
 .stats span {
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
 }
 .language-atlas .explore:has(#search:placeholder-shown) #results {
   display: none;
@@ -653,7 +653,7 @@ body.visual-atlas .stats b {
     gap: 6px 16px;
   }
   .intro h1 {
-    font-size: 30px;
+    font-size: var(--font-size-heading);
   }
   .stats {
     margin-top: 0;
@@ -666,10 +666,10 @@ body.visual-atlas .stats b {
   }
   .stats b,
   body.visual-atlas .stats b {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
     line-height: 1.4;
   }
   .stats span {
-    font-size: 13px;
+    font-size: var(--font-size-paragraph);
   }
 }

@@ -17,12 +17,12 @@
   border-bottom: 1px solid var(--muted);
 }
 .toolbar button {
-  font-size: 10px;
+  font-size: var(--font-size-paragraph);
   padding: 7px;
   border: 0;
 }
 .toolbar label {
-  font-size: 10px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
   margin-inline-end: 8px;
 }
@@ -45,11 +45,11 @@
     padding: 9px 5px;
   }
   .toolbar button {
-    font-size: 9px;
+    font-size: var(--font-size-paragraph);
     padding: 7px 5px;
   }
   .toolbar label {
-    font-size: 9px;
+    font-size: var(--font-size-paragraph);
     margin: 0;
   }
 }
@@ -88,7 +88,7 @@
 .tree-node > summary::before,
 .tree-leaf > .tree-row::before {
   content: '▸';
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
   flex-shrink: 0;
   width: 10px;
@@ -116,16 +116,16 @@
 }
 .rowname {
   font-weight: 600;
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
 }
 .native-inline {
   font-weight: 400;
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   color: var(--primary);
   unicode-bidi: plaintext;
 }
 .rowmeta {
-  font-size: 9px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
   margin-inline-start: auto;
   white-space: nowrap;
@@ -136,7 +136,7 @@
   padding-inline-start: 16px;
 }
 .node-information {
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
   padding: 3px 10px 12px 29px;
   color: var(--muted);
   line-height: 1.6;
@@ -146,7 +146,7 @@
 }
 .node-information .inspect {
   padding: 4px 7px;
-  font-size: 10px;
+  font-size: var(--font-size-paragraph);
   margin: 6px 0;
 }
 .name-group {
@@ -161,7 +161,7 @@
 }
 .name-group small {
   display: block;
-  font-size: 9px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
 }
 .name-list {
@@ -172,7 +172,7 @@
 }
 .recorded-names {
   margin: 9px 0;
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
 }
 .recorded-names summary {
   cursor: pointer;
@@ -180,13 +180,13 @@
   color: var(--primary);
 }
 .own-name {
-  font-size: 18px;
+  font-size: var(--font-size-subheading);
   line-height: 1.5;
   color: var(--primary);
   unicode-bidi: plaintext;
 }
 .missing-name {
-  font-size: 10px !important;
+  font-size: var(--font-size-paragraph) !important;
   color: var(--muted) !important;
 }
 .tree-node summary:focus-visible {
@@ -216,10 +216,10 @@
     gap: 6px;
   }
   .native-inline {
-    font-size: 11px;
+    font-size: var(--font-size-paragraph);
   }
   .rowmeta {
-    font-size: 8px;
+    font-size: var(--font-size-paragraph);
   }
   .workspace {
     height: 610px;
@@ -229,7 +229,7 @@
   }
 }
 .unified-badge {
-  font-size: 10px;
+  font-size: var(--font-size-paragraph);
   font-weight: 600;
   color: var(--primary);
   padding: 8px;
@@ -246,7 +246,7 @@
 .source-branch > summary {
   cursor: pointer;
   padding: 10px;
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
   color: var(--primary);
   line-height: 1.5;
 }
@@ -254,7 +254,7 @@
   padding-inline-start: 10px;
 }
 .source-branch .paper-link {
-  font-size: 10px;
+  font-size: var(--font-size-paragraph);
   display: block;
   margin: 6px 12px;
 }
@@ -264,7 +264,7 @@
 }
 .all-source-label {
   display: block;
-  font-size: 9px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
   line-height: 1.4;
 }
@@ -273,11 +273,11 @@
 }
 .root-context {
   padding: 16px 0 4px;
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
 }
 .node-information h3 {
-  font-size: 10px;
+  font-size: var(--font-size-subheading);
   margin: 15px 0 8px;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -295,7 +295,7 @@
 }
 @media (max-width: 700px) {
   .unified-badge {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
     line-height: 1.5;
   }
   .toolbar {
@@ -310,7 +310,7 @@
     min-width: 0;
   }
   .toolbar button {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
     min-height: 44px;
     padding: 10px 8px;
     line-height: 1.6;
@@ -319,7 +319,7 @@
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
     min-height: 44px;
   }
   .toolbar input {
@@ -343,36 +343,36 @@
   }
   .tree-node > summary::before,
   .tree-leaf > .tree-row::before {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
     width: 12px;
   }
   .rowname {
-    font-size: 17px;
+    font-size: var(--font-size-paragraph);
     min-width: 0;
   }
   .native-inline {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
     overflow-wrap: anywhere;
   }
   .rowmeta {
-    font-size: 13px;
+    font-size: var(--font-size-paragraph);
     white-space: normal;
     overflow-wrap: anywhere;
   }
   .node-information {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
     padding: 8px 8px 16px 20px;
     line-height: 1.7;
     overflow-wrap: anywhere;
   }
   .node-information h3,
   .detail h3 {
-    font-size: 14px;
+    font-size: var(--font-size-subheading);
     letter-spacing: 1px;
     line-height: 1.6;
   }
   .recorded-names {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
   }
   .recorded-names summary {
     min-height: 44px;
@@ -380,43 +380,43 @@
   }
   .name-group small,
   .all-source-label {
-    font-size: 13px;
+    font-size: var(--font-size-paragraph);
     line-height: 1.6;
   }
   .own-name {
-    font-size: 22px;
+    font-size: var(--font-size-heading);
   }
   .missing-name {
-    font-size: 14px !important;
+    font-size: var(--font-size-paragraph) !important;
     color: var(--muted) !important;
   }
   .node-information .inspect {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
     min-height: 44px;
     padding: 9px 10px;
     white-space: normal;
   }
   .evidence-card a,
   .source-branch .paper-link {
-    font-size: 15px;
+    font-size: var(--font-size-paragraph);
     min-height: 44px;
     padding: 8px 0;
     overflow-wrap: anywhere;
   }
   .small-disclaimer,
   .root-context {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
     line-height: 1.7;
     color: var(--muted);
   }
   .source-branch > summary {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
     min-height: 48px;
     line-height: 1.6;
   }
   .empty,
   .outline-empty {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
   }
 }
 .toolbar {
@@ -427,7 +427,7 @@
 .toolbar button,
 .toolbar summary,
 .toolbar label {
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   padding: 6px 7px;
   border: 1px solid transparent;
   border-radius: 5px;
@@ -449,7 +449,7 @@
   .toolbar button,
   .toolbar summary,
   .toolbar label {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
     min-height: 40px;
     padding: 8px 10px;
     display: inline-flex;
@@ -484,7 +484,7 @@
 }
 .atlas-embed .toolbar select {
   width: auto;
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   padding: 5px 6px;
   border: 1px solid var(--muted);
   border-radius: 5px;
@@ -494,7 +494,7 @@
 }
 .atlas-embed .how-to-read {
   padding: 6px 16px 12px;
-  font-size: 13px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.6;
   color: var(--muted);
   border-top: 1px solid var(--muted);
@@ -508,11 +508,11 @@
 }
 @media (max-width: 700px) {
   .atlas-embed .toolbar select {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
     min-height: 44px;
   }
   .atlas-embed .how-to-read {
-    font-size: 15px;
+    font-size: var(--font-size-paragraph);
   }
 }
 /* Inside a card of the top-page list, every level fits the card's width and wraps. */

@@ -16,7 +16,7 @@
   min-height: 44px;
   padding: 9px 18px;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;

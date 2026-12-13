@@ -7,11 +7,11 @@
   border-top: 1px solid var(--muted);
 }
 .home-section h2 {
-  font: 26px/1.25 var(--font);
+  font: var(--font-size-heading)/1.25 var(--font);
   margin: 0 0 12px;
 }
 .home-section h3 {
-  font-size: 17px;
+  font-size: var(--font-size-subheading);
   margin: 24px 0 8px;
 }
 .home-section .muted {

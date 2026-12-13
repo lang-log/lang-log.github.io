@@ -10,16 +10,16 @@
   border-bottom: 1px solid var(--muted);
 }
 .search-head h2 {
-  font: 20px/1.2 var(--font);
+  font: var(--font-size-subheading)/1.2 var(--font);
   margin: 0;
 }
 .search-head .hit-count {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
 }
 .search-head .hit-query {
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   color: var(--ink);
   overflow-wrap: anywhere;
 }
@@ -41,7 +41,7 @@
   gap: 6px;
 }
 .search-actions button {
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
   padding: 6px 10px;
 }
 .hits {
@@ -75,13 +75,13 @@
 }
 .hit-name {
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
   overflow-wrap: anywhere;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .hit-meta {
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
 }
 .hit-meta code {
@@ -89,25 +89,25 @@
 }
 .hit-path {
   flex-basis: 100%;
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 @media (max-width: 700px) {
   .search-head h2 {
-    font-size: 22px;
+    font-size: var(--font-size-heading);
   }
   .search-head .hit-count,
   .search-head .hit-query {
-    font-size: 15px;
+    font-size: var(--font-size-paragraph);
   }
   .search-actions {
     margin-inline-start: 0;
     width: 100%;
   }
   .search-actions button {
-    font-size: 15px;
+    font-size: var(--font-size-paragraph);
     min-height: 44px;
   }
   .hit {
@@ -115,11 +115,11 @@
     min-height: 48px;
   }
   .hit-name {
-    font-size: 17px;
+    font-size: var(--font-size-paragraph);
   }
   .hit-meta,
   .hit-path {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
   }
 }
 /* The results grow with the page instead of scrolling in a box of their own; the id beats the
@@ -160,7 +160,7 @@
   margin-top: 20px;
 }
 .search-results .search-head h1 {
-  font: 24px/1.2 var(--font);
+  font: var(--font-size-heading)/1.2 var(--font);
   letter-spacing: 0;
   margin: 0;
 }
@@ -175,7 +175,7 @@
   }
 }
 .search-results .hit-name {
-  font-size: 17px;
+  font-size: var(--font-size-paragraph);
   color: var(--primary);
 }
 @media (max-width: 700px) {

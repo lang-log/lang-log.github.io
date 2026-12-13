@@ -3,7 +3,7 @@
    as the IPA chart is. */
 .variant-page .ipa-inventory h4 {
   margin: 16px 0 8px;
-  font-size: 15px;
+  font-size: var(--font-size-subheading);
 }
 /* A wide consonant table scrolls inside its box, never the page. */
 .ipa-scroll {
@@ -12,7 +12,7 @@
 }
 .ipa-consonants {
   border-collapse: collapse;
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.4;
 }
 .ipa-consonants th,
@@ -62,11 +62,11 @@
 }
 .ipa-vowels .ipa-vowel {
   fill: currentColor;
-  font-size: 16px;
+  font-size: var(--font-size-paragraph);
 }
 .ipa-vowels .ipa-axis {
   fill: var(--muted);
-  font-size: 13px;
+  font-size: var(--font-size-paragraph);
   font-weight: 600;
 }
 .ipa-other {

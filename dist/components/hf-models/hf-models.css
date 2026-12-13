@@ -22,11 +22,11 @@
   margin: 12px 0;
 }
 .hf-browse {
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.8;
 }
 .hf-status {
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.6;
   color: var(--muted);
   margin: 12px 0;
@@ -42,7 +42,7 @@
   column-gap: 8px;
 }
 .hf-model-name a {
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   font-weight: 600;
   overflow-wrap: anywhere;
   line-height: 1.6;
@@ -50,7 +50,7 @@
 }
 .hf-model-task {
   flex: none;
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.6;
   color: var(--muted);
 }
@@ -61,29 +61,29 @@
   margin: 8px 0;
 }
 .hf-tags span {
-  font-size: 9px;
+  font-size: var(--font-size-paragraph);
   padding: 3px 5px;
   border: 1px solid var(--muted);
   border-radius: 3px;
 }
 .hf-model small {
-  font-size: 10px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
   line-height: 1.6;
 }
 .hf-retry {
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
   min-height: 40px;
 }
 .model-shortcut {
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
   min-height: 40px;
   background: var(--bg);
   margin: 8px 0;
 }
 @media (max-width: 700px) {
   .model-shortcut {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
     min-height: 44px;
     padding: 9px 10px;
     white-space: normal;
@@ -92,31 +92,31 @@
     padding: 14px 12px;
   }
   .hf-browse {
-    font-size: 15px;
+    font-size: var(--font-size-paragraph);
     min-height: 44px;
     padding: 8px 0;
     display: inline-block;
   }
   .hf-status {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
     line-height: 1.7;
   }
   .hf-model-name a {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
     line-height: 1.6;
     min-height: 44px;
     padding: 7px 0;
   }
   .hf-model-task {
-    font-size: 13px;
+    font-size: var(--font-size-paragraph);
   }
   .hf-tags span,
   .hf-model small {
-    font-size: 13px;
+    font-size: var(--font-size-paragraph);
     line-height: 1.6;
   }
   .hf-retry {
-    font-size: 15px;
+    font-size: var(--font-size-paragraph);
     min-height: 44px;
   }
 }
