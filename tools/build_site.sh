@@ -78,7 +78,7 @@ for f in index.html signs-and-scripts.html record.html 404.html \
          data.json integrated.json language-families.xml language-families.opml \
          provenance.json signs-and-scripts.json signs-and-scripts.xml signs-and-scripts.opml \
          lineage-paths.js components/record-page/record-page.js source-paths.json \
-         afro-asiatic/berber/index.html wals/index.html gray-et-al-2009/index.html \
+         afroasiatic/berber/index.html wals/index.html gray-et-al-2009/index.html \
          map/land.svg map/tiles.json data/atlas.json \
          data/search.json data/names/0.json atlas-data.js \
          search-redirect.js random.json q.html manifest.webmanifest pwa.js sw.js \
@@ -86,7 +86,7 @@ for f in index.html signs-and-scripts.html record.html 404.html \
          data/features/features.json data/features/f/81A.json data/features/f/conflicts.json \
          stats/index.html sources/index.html \
          releases.html releases.json sitemap.xml robots.txt \
-         afro-asiatic/berber/languoid.json features/index.json \
+         afroasiatic/berber/languoid.json features/index.json \
          features/order-of-subject-object-and-verb.json schema/languoid.schema.json; do
   test -s "dist/$f" || { echo "missing dist/$f"; exit 1; }
 done
