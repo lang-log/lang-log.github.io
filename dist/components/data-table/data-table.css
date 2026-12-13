@@ -15,7 +15,7 @@
 .variant-page .data-table th,
 .variant-page .data-table td {
   padding: 8px 12px;
-  border: 1px solid var(--muted);
+  border: var(--border-width) solid var(--muted);
   text-align: start;
   vertical-align: top;
   overflow-wrap: anywhere;
@@ -35,7 +35,7 @@
   background: var(--bg);
 }
 .variant-page .data-table .conflict-row td:first-child {
-  border-inline-start: 3px solid var(--secondary);
+  border-inline-start: var(--border-width) solid var(--secondary);
 }
 .variant-page .data-table details > summary {
   padding: 0;
@@ -58,12 +58,12 @@
   }
   .variant-page .data-table:not(.facts-table) tr {
     margin-bottom: 10px;
-    border: 1px solid var(--muted);
+    border: var(--border-width) solid var(--muted);
     border-radius: 4px;
   }
   .variant-page .data-table:not(.facts-table) td {
     border: 0;
-    border-top: 1px solid var(--muted);
+    border-top: var(--border-width) solid var(--muted);
     padding: 6px 12px;
   }
   .variant-page .data-table:not(.facts-table) td:first-child {

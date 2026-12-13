@@ -14,7 +14,7 @@
   flex-wrap: wrap;
   align-items: center;
   padding: 12px;
-  border-bottom: 1px solid var(--muted);
+  border-bottom: var(--border-width) solid var(--muted);
 }
 .toolbar button {
   font-size: var(--font-size-paragraph);
@@ -80,7 +80,7 @@
   gap: 9px;
   min-height: 41px;
   line-height: 1.4;
-  border-bottom: 1px solid var(--muted);
+  border-bottom: var(--border-width) solid var(--muted);
 }
 .tree-node > summary::-webkit-details-marker {
   display: none;
@@ -105,14 +105,14 @@
 }
 @media (hover: hover) {
   .tree-node > summary:hover {
-    outline: 1px solid var(--ink);
-    outline-offset: -1px;
+    outline: var(--border-width) solid var(--ink);
+    outline-offset: calc(-1 * var(--border-width));
   }
 }
 .tree-node.selected-node > summary,
 .tree-node.selected-node > .tree-row {
-  outline: 1px solid var(--ink);
-  outline-offset: -1px;
+  outline: var(--border-width) solid var(--ink);
+  outline-offset: calc(-1 * var(--border-width));
 }
 .rowname {
   font-weight: 600;
@@ -131,7 +131,7 @@
   white-space: nowrap;
 }
 .node-children {
-  border-inline-start: 1px solid var(--muted);
+  border-inline-start: var(--border-width) solid var(--muted);
   margin-inline-start: 14px;
   padding-inline-start: 16px;
 }
@@ -150,7 +150,7 @@
   margin: 6px 0;
 }
 .name-group {
-  border-bottom: 1px solid var(--muted);
+  border-bottom: var(--border-width) solid var(--muted);
   padding: 7px 0;
   line-height: 1.5;
 }
@@ -190,7 +190,7 @@
   color: var(--muted) !important;
 }
 .tree-node summary:focus-visible {
-  outline: 2px solid var(--secondary);
+  outline: var(--focus-width) solid var(--secondary);
   outline-offset: 1px;
 }
 .detail .recorded-names {
@@ -233,11 +233,11 @@
   font-weight: 600;
   color: var(--primary);
   padding: 8px;
-  border: 1px solid var(--muted);
+  border: var(--border-width) solid var(--muted);
   border-radius: 4px;
 }
 .source-branch {
-  border: 1px dashed var(--muted);
+  border: var(--border-width) dashed var(--muted);
   border-radius: 5px;
   padding: 4px;
   margin: 9px 0;
@@ -429,7 +429,7 @@
 .toolbar label {
   font-size: var(--font-size-paragraph);
   padding: 6px 7px;
-  border: 1px solid transparent;
+  border: var(--border-width) solid transparent;
   border-radius: 5px;
   margin: 0;
   min-height: 0;
@@ -460,7 +460,7 @@
 .atlas-embed {
   height: auto;
   min-height: 0;
-  border: 1px solid var(--muted);
+  border: var(--border-width) solid var(--muted);
   border-radius: 6px;
   background: var(--bg);
   overflow: hidden;
@@ -486,7 +486,7 @@
   width: auto;
   font-size: var(--font-size-paragraph);
   padding: 5px 6px;
-  border: 1px solid var(--muted);
+  border: var(--border-width) solid var(--muted);
   border-radius: 5px;
   background: transparent;
   color: inherit;
@@ -497,7 +497,7 @@
   font-size: var(--font-size-paragraph);
   line-height: 1.6;
   color: var(--muted);
-  border-top: 1px solid var(--muted);
+  border-top: var(--border-width) solid var(--muted);
 }
 .atlas-embed .how-to-read p {
   margin: 6px 0;

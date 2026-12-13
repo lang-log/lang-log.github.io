@@ -7,7 +7,7 @@
   align-items: baseline;
   gap: 4px 10px;
   padding: 4px 4px 12px;
-  border-bottom: 1px solid var(--muted);
+  border-bottom: var(--border-width) solid var(--muted);
 }
 .search-head h2 {
   font: var(--font-size-subheading)/1.2 var(--font);
@@ -55,7 +55,7 @@
   align-items: flex-start;
   gap: 10px;
   text-align: start;
-  border-bottom: 1px solid var(--muted);
+  border-bottom: var(--border-width) solid var(--muted);
   padding: 11px 6px;
 }
 .hit .dot {
@@ -130,7 +130,7 @@
   max-width: 760px;
   margin: 16px auto 0;
   text-align: start;
-  border: 1px solid var(--muted);
+  border: var(--border-width) solid var(--muted);
   border-radius: 8px;
   background: var(--bg);
   padding: 8px 12px;
@@ -143,8 +143,8 @@
 }
 @media (hover: hover) {
   .home-results .hit:hover {
-    outline: 1px solid var(--ink);
-    outline-offset: -1px;
+    outline: var(--border-width) solid var(--ink);
+    outline-offset: calc(-1 * var(--border-width));
   }
 }
 @media (max-width: 700px) {
@@ -170,8 +170,8 @@
 }
 @media (hover: hover) {
   .search-results .hit:hover {
-    outline: 1px solid var(--ink);
-    outline-offset: -1px;
+    outline: var(--border-width) solid var(--ink);
+    outline-offset: calc(-1 * var(--border-width));
   }
 }
 .search-results .hit-name {

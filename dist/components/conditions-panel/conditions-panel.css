@@ -24,7 +24,7 @@
 }
 .wm-legend .wm-selectall {
   font-weight: 600;
-  border-bottom: 1px solid var(--muted);
+  border-bottom: var(--border-width) solid var(--muted);
 }
 .wm-legend .wm-colour {
   display: flex;
@@ -41,7 +41,7 @@
   font-size: var(--font-size-paragraph);
   margin: 16px 0 8px;
   padding-top: 12px;
-  border-top: 1px solid var(--muted);
+  border-top: var(--border-width) solid var(--muted);
 }
 .wm-empty {
   font-size: var(--font-size-paragraph);
@@ -49,7 +49,7 @@
   margin: 0 0 8px;
 }
 .wm-cond {
-  border: 1px solid var(--muted);
+  border: var(--border-width) solid var(--muted);
   border-radius: 6px;
   padding: 8px 10px;
   background: var(--bg);

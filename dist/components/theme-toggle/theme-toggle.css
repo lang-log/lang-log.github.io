@@ -16,7 +16,7 @@ header .theme-toggle {
   justify-content: center;
   background: transparent;
   color: var(--ink);
-  border: 1px solid var(--muted);
+  border: var(--border-width) solid var(--muted);
   border-radius: 999px;
 }
 @media (hover: hover) {

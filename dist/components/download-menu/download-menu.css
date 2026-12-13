@@ -47,8 +47,8 @@
   font-size: var(--font-size-paragraph);
 }
 .toolbar .menu[open] summary {
-  outline: 1px solid var(--ink);
-  outline-offset: -1px;
+  outline: var(--border-width) solid var(--ink);
+  outline-offset: calc(-1 * var(--border-width));
 }
 .toolbar .downloads {
   margin-inline-start: auto;
@@ -59,7 +59,7 @@
   top: calc(100% + 4px);
   z-index: 20;
   background: var(--bg);
-  border: 1px solid var(--muted);
+  border: var(--border-width) solid var(--muted);
   border-radius: 6px;
   padding: 6px;
   min-width: 190px;
@@ -125,13 +125,13 @@
 }
 @media (hover: hover) {
   .toolbar .downloads summary:hover {
-    outline: 1px solid var(--ink);
-    outline-offset: -1px;
+    outline: var(--border-width) solid var(--ink);
+    outline-offset: calc(-1 * var(--border-width));
   }
 }
 .toolbar .downloads[open] summary {
-  outline: 1px solid var(--ink);
-  outline-offset: -1px;
+  outline: var(--border-width) solid var(--ink);
+  outline-offset: calc(-1 * var(--border-width));
 }
 /* The menu opens from the button's end, which is the end of the line, so it stays inside the
    page and the toolbar's box on phones too. */

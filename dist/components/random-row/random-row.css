@@ -29,7 +29,7 @@
 }
 @media (hover: hover) {
   .home-random .random-any:hover {
-    outline: 1px solid var(--ink);
+    outline: var(--border-width) solid var(--ink);
     outline-offset: 1px;
   }
 }

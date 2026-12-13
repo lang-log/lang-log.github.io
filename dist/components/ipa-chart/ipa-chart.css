@@ -18,7 +18,7 @@
 .ipa-consonants th,
 .ipa-consonants td {
   padding: 4px 6px;
-  border: 1px solid var(--muted);
+  border: var(--border-width) solid var(--muted);
   text-align: center;
   vertical-align: middle;
 }

@@ -14,8 +14,8 @@
 }
 @media (hover: hover) {
   .toolbar .list-view-btn:hover {
-    outline: 1px solid var(--ink);
-    outline-offset: -1px;
+    outline: var(--border-width) solid var(--ink);
+    outline-offset: calc(-1 * var(--border-width));
   }
 }
 /* One symbol at a time: open while closed, close while open. */
