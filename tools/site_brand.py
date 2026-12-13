@@ -41,10 +41,16 @@ TITLE_SUFFIX = f" · {HOME_TITLE}"
 # visit came from (research-aide .claude/rules/profile-links.md).
 PROFILE_REF = "langlog"
 PROFILE_URL = f"https://nguekwang.github.io/en/?ref={PROFILE_REF}"
-COPYRIGHT = f"© 2026 {OWNER}. All rights reserved."
+# The copyright line and the rights notice, each on its own footer line: text that is
+# not a sentence carries no punctuation (research-aide .claude/rules/punctuation.md).
+COPYRIGHT = f"© 2026 {OWNER}"
+RIGHTS = "All rights reserved"
 # The contact address shown in the footer of every page (owner, 2026-11-23). Mail to it
 # is forwarded to the owner by Cloudflare Email Routing.
 CONTACT_EMAIL = "contact@lang-log.com"
+# Every link to another site opens in a new tab, and the other site gets no window.opener
+# or referrer (owner; research-aide .claude/rules/web-security.md).
+NEW_TAB = 'target="_blank" rel="noopener noreferrer"'
 # The Sources page, which credits every source with its license (written by
 # tools/build_home.py). The footer of every page links to it instead of naming the sources
 # (owner).
@@ -92,7 +98,7 @@ ANY_CONTACT = re.compile(r'<(span|p) class="contact">Contact: <a [^>]*>[^<]*</a>
 
 def by_yoshi(tag="span", cls="by"):
     """The "by yoshi" line; "yoshi" links to the profile (class "profile", for dist/components/language-menu/language-menu.js)."""
-    link = f'<a class="profile" href="{escape(PROFILE_URL)}" title="{escape(OWNER)}">yoshi</a>'
+    link = f'<a class="profile" href="{escape(PROFILE_URL)}" title="{escape(OWNER)}" {NEW_TAB}>yoshi</a>'
     return f'<{tag} class="{cls}">by {link}</{tag}>'
 
 

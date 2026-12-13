@@ -70,7 +70,6 @@ text:
     study_tree: "شجرة دراسة"
     this_record_is_not_in: "هذا السجل غير موجود في بيانات الشجرة."
     wals_families_in_lang_log: "أسر WALS في Lang Log"
-    no_members_recorded_here: "لا أعضاء مسجلين هنا."
     sign_language: "لغة إشارة"
     unclassifiable: "لغة غير قابلة للتصنيف"
     pidgin: "لغة مبسطة (بيدجن)"
@@ -112,7 +111,8 @@ text:
   home:
     search: "بحث"
     one_plain_page_per_glottolog: ": صفحة بسيطة لكل سجل في Glottolog، مع تصنيفه وخريطة."
-    copyright: "© 2026 MATSUURA Yoshihiro. جميع الحقوق محفوظة."
+    copyright: "© 2026 MATSUURA Yoshihiro"
+    all_rights_reserved: "جميع الحقوق محفوظة"
     contact: "للتواصل:"
     top_level_languoids: "Languoids في المستوى الأعلى"
   search:
@@ -323,9 +323,6 @@ text:
     hugging_face_models: "نماذج Hugging Face"
     hugging_face_models_2: "🤗 نماذج Hugging Face"
     models_on_hugging_face: "🤗 النماذج على Hugging Face ↗"
-    hugging_face_model_task: "مهمة نموذج Hugging Face"
-    model_task: "مهمة النموذج"
-    all_tasks: "كل المهام"
     translation: "الترجمة"
     text_generation_llm: "توليد النصوص / LLM"
     speech_recognition: "التعرف على الكلام"
