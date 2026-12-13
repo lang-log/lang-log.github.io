@@ -1655,3 +1655,13 @@ text:
     classification: "การจำแนก"
     names_and_codes: "ชื่อและรหัส"
     feature_data: "ข้อมูลลักษณะ"
+  shortcuts:
+    keyboard_shortcuts: "แป้นพิมพ์ลัด"
+    scroll_down: "เลื่อนลง"
+    scroll_up: "เลื่อนขึ้น"
+    arrows: "ปุ่มลูกศร"
+    move: "ย้าย"
+    single_key_shortcuts: "ปุ่มลัดแบบปุ่มเดียว"
+    on: "เปิด"
+    off: "ปิด"
+    with_key: "{label|tr} ({key})"

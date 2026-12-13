@@ -1655,3 +1655,13 @@ text:
     classification: "Klasifikasi"
     names_and_codes: "Nama dan kode"
     feature_data: "Data fitur"
+  shortcuts:
+    keyboard_shortcuts: "Pintasan keyboard"
+    scroll_down: "Gulir ke bawah"
+    scroll_up: "Gulir ke atas"
+    arrows: "Tombol panah"
+    move: "Geser"
+    single_key_shortcuts: "Pintasan satu tombol"
+    on: "Aktif"
+    off: "Nonaktif"
+    with_key: "{label|tr} ({key})"

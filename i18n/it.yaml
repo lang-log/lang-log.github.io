@@ -1655,3 +1655,13 @@ text:
     classification: "Classificazione"
     names_and_codes: "Nomi e codici"
     feature_data: "Dati sui tratti"
+  shortcuts:
+    keyboard_shortcuts: "Scorciatoie da tastiera"
+    scroll_down: "Scorri in basso"
+    scroll_up: "Scorri in alto"
+    arrows: "Frecce"
+    move: "Sposta"
+    single_key_shortcuts: "Scorciatoie a un tasto"
+    on: "Attivate"
+    off: "Disattivate"
+    with_key: "{label|tr} ({key})"

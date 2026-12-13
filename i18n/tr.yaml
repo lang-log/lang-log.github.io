@@ -1655,3 +1655,13 @@ text:
     classification: "Sınıflandırma"
     names_and_codes: "Adlar ve kodlar"
     feature_data: "Özellik verisi"
+  shortcuts:
+    keyboard_shortcuts: "Klavye kısayolları"
+    scroll_down: "Aşağı kaydır"
+    scroll_up: "Yukarı kaydır"
+    arrows: "Ok tuşları"
+    move: "Taşı"
+    single_key_shortcuts: "Tek tuşlu kısayollar"
+    on: "Açık"
+    off: "Kapalı"
+    with_key: "{label|tr} ({key})"

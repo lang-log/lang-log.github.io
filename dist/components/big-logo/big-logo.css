@@ -28,14 +28,14 @@
 }
 @media (hover: hover) {
   .home-by a:hover {
-    color: var(--teal);
+    text-decoration-thickness: 2px;
   }
 }
 .home-intro .sub {
   font-size: 15px;
   line-height: 1.7;
   max-width: 40em;
-  color: var(--c-52625c);
+  color: var(--muted);
   margin: 26px 0 0;
 }
 @media (max-width: 700px) {

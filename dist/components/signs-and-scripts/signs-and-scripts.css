@@ -10,14 +10,14 @@
 }
 .domain-nav a {
   padding: 11px 16px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 6px;
   text-decoration: none;
   font-size: 15px;
 }
 .domain-nav a[aria-current='page'] {
   background: var(--ink);
-  color: var(--c-ffffff);
+  color: var(--on-primary);
 }
 .visual-atlas .intro {
   padding-top: 32px;
@@ -37,7 +37,7 @@
 }
 .tree-help {
   font-size: 14px;
-  color: var(--c-526762);
+  color: var(--muted);
   padding: 0 20px;
   line-height: 1.6;
 }
@@ -57,11 +57,11 @@
 .v-group > p {
   line-height: 1.6;
   margin: 8px;
-  color: var(--c-526762);
+  color: var(--muted);
 }
 .v-node {
   margin: 4px 0 4px 14px;
-  border-inline-start: 1px solid var(--c-cbd6ca);
+  border-inline-start: 1px solid var(--muted);
 }
 .v-node > summary {
   padding: 12px;
@@ -71,7 +71,8 @@
 }
 @media (hover: hover) {
   .v-node > summary:hover {
-    background: var(--c-e8ede3);
+    outline: 1px solid var(--ink);
+    outline-offset: -1px;
   }
 }
 .v-node > summary .v-name {
@@ -88,14 +89,14 @@
   font-size: 12px;
   display: block;
   margin: 5px 0 0 17px;
-  color: var(--c-526762);
+  color: var(--muted);
   line-height: 1.6;
 }
 .v-evidence a {
   display: inline-block;
 }
 .v-status {
-  color: var(--c-905a31);
+  color: var(--ink);
   font-weight: 700;
 }
 .v-children {
@@ -104,7 +105,7 @@
 .v-empty {
   margin: 0;
   padding: 8px 18px;
-  color: var(--c-677670);
+  color: var(--muted);
   font-size: 14px;
 }
 /* Script samples: a picture of a few letters (tools/glyph_images.py), in the text colour.
@@ -128,7 +129,7 @@
   height: auto;
 }
 .v-card {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--muted);
   padding: 14px 0;
   line-height: 1.65;
 }
@@ -142,13 +143,13 @@
 }
 .v-card small {
   display: block;
-  color: var(--c-61726d);
+  color: var(--muted);
   line-height: 1.6;
 }
 .v-source {
   line-height: 1.6;
   padding: 12px 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--muted);
 }
 .v-source p {
   margin: 8px 0;
@@ -171,14 +172,14 @@
   width: 100%;
   text-align: start;
   border: none;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--muted);
   border-radius: 0;
   line-height: 1.5;
   padding: 15px 3px;
 }
 .visual-atlas #results small {
   display: block;
-  color: var(--c-61726d);
+  color: var(--muted);
 }
 .visual-atlas .detail p,
 .visual-atlas .detail li {
@@ -205,7 +206,7 @@
   list-style: disclosure-open;
 }
 #visual-outline.horizontal .v-children {
-  border-inline-start: 1px solid var(--line);
+  border-inline-start: 1px solid var(--muted);
   padding-inline-start: 28px;
 }
 #visual-outline.horizontal .v-group {

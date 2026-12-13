@@ -7,7 +7,8 @@ check fails when
 - a value listed in tools/single-source.json appears outside its source file
   (and the files listed as checked copies),
 - a colour (#rgb, #rrggbb, #rrggbbaa) is written outside dist/style.css and the
-  files listed under "colours",
+  files listed under "colours", or dist/style.css defines a colour token that is not
+  listed under "colours" "tokens" (or lacks one that is),
 - two files define a constant with the same name and the same value (such as
   the number of name files in a script and again in a page script), which is a copy that will
   drift apart.
@@ -39,6 +40,8 @@ CODE = [
     "tools/*.sh",
 ]
 GENERATED = {"dist/hf-iso-map.js"}
+# A colour token's definition in dist/style.css, such as "--primary: <hex>;".
+TOKEN = re.compile(r"^\s*--([\w-]+):\s*#[0-9a-fA-F]+;", re.M)
 COLOUR = re.compile(r"(?<![\w&/])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b")
 EMPTY = {"{}", "[]", "''", "0", "null", "None"}
 # NAME = value, in Python or JavaScript (var/const/let optional).
@@ -82,6 +85,14 @@ def main():
 
     colours = CONFIG["colours"]
     allowed = [colours["source"], *colours["also"]]
+    defined = set(TOKEN.findall(texts[colours["source"]]))
+    for name in sorted(defined ^ set(colours["tokens"])):
+        errors.append(
+            f"{colours['source']}: colour token --{name} is not in the palette listed in "
+            "tools/single-source.json (colours.tokens); use one of those"
+            if name in defined
+            else f"{colours['source']}: colour token --{name} from tools/single-source.json is missing"
+        )
     for f, text in texts.items():
         if matches(f, allowed) or f.endswith(".html"):
             continue

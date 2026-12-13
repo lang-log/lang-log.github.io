@@ -39,7 +39,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  color: var(--c-526762);
+  color: var(--muted);
   margin: 16px 0;
 }
 .variant-actions {
@@ -53,7 +53,7 @@
   display: inline-flex;
   align-items: center;
   padding: 12px 15px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 5px;
   text-decoration: none;
   min-height: 46px;
@@ -78,7 +78,7 @@
 .variant-page .record-links > div,
 .variant-page .record-links > li {
   padding: 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 4px;
   line-height: 1.5;
   min-width: 0;
@@ -96,10 +96,10 @@
 }
 .variant-page .name-list li {
   padding: 8px 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--muted);
 }
 .variant-page .muted {
-  color: var(--c-61726d);
+  color: var(--muted);
 }
 .variant-page .v-glyphs {
   font-size: 36px;

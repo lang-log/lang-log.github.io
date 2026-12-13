@@ -1655,3 +1655,13 @@ text:
     classification: "Phân loại"
     names_and_codes: "Tên và mã"
     feature_data: "Dữ liệu đặc trưng"
+  shortcuts:
+    keyboard_shortcuts: "Phím tắt"
+    scroll_down: "Cuộn xuống"
+    scroll_up: "Cuộn lên"
+    arrows: "Phím mũi tên"
+    move: "Di chuyển"
+    single_key_shortcuts: "Phím tắt một phím"
+    on: "Bật"
+    off: "Tắt"
+    with_key: "{label|tr} ({key})"

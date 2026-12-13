@@ -1655,3 +1655,13 @@ text:
     classification: "طبقه‌بندی"
     names_and_codes: "نام‌ها و کدها"
     feature_data: "دادهٔ ویژگی‌ها"
+  shortcuts:
+    keyboard_shortcuts: "میان‌برهای صفحه‌کلید"
+    scroll_down: "پیمایش به پایین"
+    scroll_up: "پیمایش به بالا"
+    arrows: "کلیدهای جهت‌نما"
+    move: "جابه‌جایی"
+    single_key_shortcuts: "میان‌برهای تک‌کلیدی"
+    on: "روشن"
+    off: "خاموش"
+    with_key: "{label|tr} ({key})"

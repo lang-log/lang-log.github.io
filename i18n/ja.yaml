@@ -1654,3 +1654,13 @@ text:
     classification: "分類"
     names_and_codes: "名前とコード"
     feature_data: "特性データ"
+  shortcuts:
+    keyboard_shortcuts: "キーボードショートカット"
+    scroll_down: "下にスクロール"
+    scroll_up: "上にスクロール"
+    arrows: "矢印キー"
+    move: "移動"
+    single_key_shortcuts: "1キーのショートカット"
+    on: "オン"
+    off: "オフ"
+    with_key: "{label|tr}（{key}）"

@@ -15,7 +15,7 @@
   margin: 0 0 14px;
 }
 .info-main .muted {
-  color: var(--c-61726d);
+  color: var(--muted);
   font-size: 15px;
   line-height: 1.7;
   max-width: 46em;

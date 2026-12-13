@@ -1655,3 +1655,13 @@ text:
     classification: "분류"
     names_and_codes: "이름과 코드"
     feature_data: "특성 데이터"
+  shortcuts:
+    keyboard_shortcuts: "키보드 단축키"
+    scroll_down: "아래로 스크롤"
+    scroll_up: "위로 스크롤"
+    arrows: "화살표 키"
+    move: "이동"
+    single_key_shortcuts: "단일 키 단축키"
+    on: "켜기"
+    off: "끄기"
+    with_key: "{label|tr} ({key})"

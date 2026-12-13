@@ -332,7 +332,7 @@
             '</button></li>';
     }).join('');
     d.innerHTML =
-      '<summary aria-label="Language: ' +
+      '<summary data-shortcut="language" aria-label="Language: ' +
       cur[1] +
       '" lang="' +
       lang +

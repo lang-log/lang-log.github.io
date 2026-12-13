@@ -36,10 +36,10 @@ body .domain-nav a:last-child {
   flex-wrap: wrap;
 }
 .domain-nav a {
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   text-decoration: none;
 }
 .domain-nav a[aria-current='page'] {
   background: var(--ink);
-  color: var(--c-ffffff);
+  color: var(--on-primary);
 }

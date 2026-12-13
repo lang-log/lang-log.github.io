@@ -1655,3 +1655,13 @@ text:
     classification: "Класифікація"
     names_and_codes: "Назви й коди"
     feature_data: "Дані про ознаки"
+  shortcuts:
+    keyboard_shortcuts: "Швидкі клавіші"
+    scroll_down: "Прокрутити вниз"
+    scroll_up: "Прокрутити вгору"
+    arrows: "Стрілки"
+    move: "Переміщення"
+    single_key_shortcuts: "Одноклавішні команди"
+    on: "Увімкнено"
+    off: "Вимкнено"
+    with_key: "{label|tr} ({key})"

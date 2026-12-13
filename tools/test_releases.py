@@ -223,7 +223,7 @@ class PageShell(unittest.TestCase):
         html = page([])
         self.assertEqual(policy_problems(html), [])
         self.assertIn('<link rel="stylesheet" href="style.css">', html)
-        self.assertIn('<a class="home" href="./">', html)
+        self.assertIn('<a class="home" href="./" data-shortcut="home">', html)
         self.assertIn(f"<title>Releases{TITLE_SUFFIX}</title>", html)
 
 
