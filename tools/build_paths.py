@@ -44,12 +44,12 @@ from components.header import header
 from components.hf_models import hf_html
 from components.ipa_chart import consonant_table, vowel_chart
 from components.materials_table import materials_table
-from components.source_credit import NEW_TAB, credit_line, source_credit
+from components.source_credit import credit_line, source_credit
 from components.tree import atlas_html
 from locations import DIST, ROOT
 from pwa import head_tags as pwa_head
 from security_policy import HEAD as SECURITY_HEAD
-from site_brand import SITE_NAME_META, TITLE_SUFFIX, icon_links
+from site_brand import NEW_TAB, SITE_NAME_META, TITLE_SUFFIX, icon_links
 import csv
 import json
 import re

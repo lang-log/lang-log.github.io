@@ -10,7 +10,7 @@ The shared rule is `web-security.md` in the `research-aide` repository (security
 - `style-src` allows `'unsafe-inline'` (the owner's choice): WebKit (Safari) reports a blocked inline stylesheet for every `<select>` under a strict `style-src`, from its own rendering of the menu, which fails the browser check. The alternative was replacing every `<select>` with a custom control. Remove it if WebKit stops doing this or the selects go.
 - No `style="..."` attributes all the same, in pages or in HTML built by scripts: use a class in the component's stylesheet (`dist/components/<name>/<name>.css`). Setting `element.style.x` from a script is allowed by the policy.
 - A new outside source (script, style, image, font, API) changes `CSP` in `tools/security_policy.py` in the same pull request.
-- Every link that opens a new tab has `rel="noopener noreferrer"`.
+- Every link to another site opens in a new tab with `rel="noopener noreferrer"`: `NEW_TAB` in `tools/site_brand.py`, written by the generators and by scripts that build links (`target="_blank" rel="noopener noreferrer"`). Links inside the site open in the same tab. `python3 tools/security_policy.py --check` fails on a link to another site without it.
 - `dist/404.html` is served at any depth, so it uses root-relative links (`/style.css`) instead of `<base>`.
 
 ## Response headers (Cloudflare in front of GitHub Pages)
