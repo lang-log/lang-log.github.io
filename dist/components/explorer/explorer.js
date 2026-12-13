@@ -54,9 +54,9 @@
     '--value-7',
     '--value-8',
   ];
-  var OTHER = '--muted';
+  var OTHER = '--value-other';
   var PLAIN = '--primary';
-  var NODATA = '--muted'; // colour of a dot without a value
+  var NODATA = '--value-none'; // colour of a dot without a value
   // A list of values longer than this gets a "Find a value" box above it.
   var FIND_MIN = 20;
   // Kilometres in the Earth's mean radius, for the distance between two points.

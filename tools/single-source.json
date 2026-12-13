@@ -81,7 +81,14 @@
       "value-5",
       "value-6",
       "value-7",
-      "value-8"
+      "value-8",
+      "map-sea",
+      "map-inset-sea",
+      "map-land",
+      "map-context",
+      "map-line",
+      "value-other",
+      "value-none"
     ],
     "also": {
       "tools/build_land.py": "dist/map/*.svg opened on their own",
