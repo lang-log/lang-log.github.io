@@ -178,19 +178,7 @@
     html += `<section><h2>Sources</h2>${[...sourceIds].map((s) => '<p>' + sl(s) + '</p>').join('')}${base?.[id] ? `<p><a href="https://glottolog.org/resource/languoid/id/${encodeURIComponent(id)}" target="_blank" rel="noopener noreferrer">Glottolog record & bibliography ↗</a></p>` : ''}</section>`;
     $('variant-content').innerHTML = html;
     if ($('variant-models') && window.LanguageModels)
-      window.LanguageModels.mount(
-        $('variant-models'),
-        { ...n, level: n.level || n.kind },
-        {
-          task: params.get('task') || '',
-          onTask: (t) => {
-            const u = new URL(location.href);
-            if (t) u.searchParams.set('task', t);
-            else u.searchParams.delete('task');
-            history.replaceState(null, '', u);
-          },
-        },
-      );
+      window.LanguageModels.mount($('variant-models'), { ...n, level: n.level || n.kind });
     $('copy-link').onclick = async () => {
       try {
         await navigator.clipboard.writeText(location.href);

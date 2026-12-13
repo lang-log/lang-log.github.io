@@ -12,7 +12,7 @@ line (contact_line()).
 
 dist/components/language-menu/language-menu.js switches the profile link to the interface language by changing
 the language part of the link's own address, so it keeps no copy of
-PROFILE_URL; dist/record.js keeps the title suffix its page was built with.
+PROFILE_URL; dist/components/record-view/record-view.js keeps the title suffix its page was built with.
 """
 
 import json
