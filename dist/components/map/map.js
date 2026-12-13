@@ -642,6 +642,7 @@
       glideTo(zoomed(e.shiftKey ? 1 / STEP : STEP, p[0], p[1]), STEP_MS);
     });
     svg.setAttribute('tabindex', '0');
+    svg.setAttribute('data-shortcut', 'map');
     svg.addEventListener('keydown', function (e) {
       var d = view.w * 0.15,
         used = true;
@@ -673,9 +674,11 @@
     var bar = document.createElement('div');
     bar.className = 'lmap-tools';
     // Every button shows an icon and carries its label for screen readers and as a tooltip.
-    function toolButton(path, text, onClick) {
+    // `shortcut` names the keyboard shortcut that presses it (dist/components/shortcuts/).
+    function toolButton(path, text, onClick, shortcut) {
       var btn = document.createElement('button');
       btn.type = 'button';
+      if (shortcut) btn.setAttribute('data-shortcut', shortcut);
       btn.appendChild(icon(path));
       btn.setAttribute('aria-label', text);
       btn.title = text;
@@ -740,17 +743,28 @@
       );
     pair(
       'lmap-pair lmap-step',
-      toolButton(ICON_PREV, 'Previous point', function () {
-        step(-1);
-      }),
-      toolButton(ICON_NEXT, 'Next point', function () {
-        step(1);
-      }),
+      toolButton(
+        ICON_PREV,
+        'Previous point',
+        function () {
+          step(-1);
+        },
+        'previous-point',
+      ),
+      toolButton(
+        ICON_NEXT,
+        'Next point',
+        function () {
+          step(1);
+        },
+        'next-point',
+      ),
     );
     bar.appendChild(downloadMenu());
     var fullBtn = document.createElement('button');
     fullBtn.type = 'button';
     fullBtn.className = 'lmap-full-btn';
+    fullBtn.setAttribute('data-shortcut', 'map-view');
     bar.appendChild(fullBtn);
     function label(open) {
       var t = open ? 'Close map view' : 'Map view';

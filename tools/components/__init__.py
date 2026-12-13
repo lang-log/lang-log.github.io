@@ -47,6 +47,7 @@ STYLES = [
     "site-icon",
     "conditions-panel",
     "list-view",
+    "shortcuts",
 ]
 
 

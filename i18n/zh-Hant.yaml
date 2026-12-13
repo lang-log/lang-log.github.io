@@ -1657,3 +1657,13 @@ text:
     classification: "分類"
     names_and_codes: "名稱與代碼"
     feature_data: "特徵資料"
+  shortcuts:
+    keyboard_shortcuts: "鍵盤快速鍵"
+    scroll_down: "向下捲動"
+    scroll_up: "向上捲動"
+    arrows: "方向鍵"
+    move: "移動"
+    single_key_shortcuts: "單鍵快速鍵"
+    on: "開"
+    off: "關"
+    with_key: "{label|tr}（{key}）"

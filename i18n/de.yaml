@@ -1657,3 +1657,13 @@ text:
     classification: "Klassifikation"
     names_and_codes: "Namen und Codes"
     feature_data: "Merkmalsdaten"
+  shortcuts:
+    keyboard_shortcuts: "Tastenkürzel"
+    scroll_down: "Nach unten scrollen"
+    scroll_up: "Nach oben scrollen"
+    arrows: "Pfeiltasten"
+    move: "Verschieben"
+    single_key_shortcuts: "Kürzel mit einer Taste"
+    on: "Ein"
+    off: "Aus"
+    with_key: "{label|tr} ({key})"

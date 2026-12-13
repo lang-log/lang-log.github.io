@@ -1657,3 +1657,13 @@ text:
     classification: "वर्गीकरण"
     names_and_codes: "नाम और कोड"
     feature_data: "विशेषता डेटा"
+  shortcuts:
+    keyboard_shortcuts: "कीबोर्ड शॉर्टकट"
+    scroll_down: "नीचे स्क्रॉल करें"
+    scroll_up: "ऊपर स्क्रॉल करें"
+    arrows: "तीर कुंजियाँ"
+    move: "खिसकाएँ"
+    single_key_shortcuts: "एक कुंजी वाले शॉर्टकट"
+    on: "चालू"
+    off: "बंद"
+    with_key: "{label|tr} ({key})"

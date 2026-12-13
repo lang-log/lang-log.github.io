@@ -1657,3 +1657,13 @@ text:
     classification: "التصنيف"
     names_and_codes: "الأسماء والرموز"
     feature_data: "بيانات السمات"
+  shortcuts:
+    keyboard_shortcuts: "اختصارات لوحة المفاتيح"
+    scroll_down: "التمرير لأسفل"
+    scroll_up: "التمرير لأعلى"
+    arrows: "الأسهم"
+    move: "التحريك"
+    single_key_shortcuts: "اختصارات المفتاح الواحد"
+    on: "تشغيل"
+    off: "إيقاف"
+    with_key: "{label|tr} ({key})"

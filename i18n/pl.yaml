@@ -1657,3 +1657,13 @@ text:
     classification: "Klasyfikacja"
     names_and_codes: "Nazwy i kody"
     feature_data: "Dane o cechach"
+  shortcuts:
+    keyboard_shortcuts: "Skróty klawiszowe"
+    scroll_down: "Przewiń w dół"
+    scroll_up: "Przewiń w górę"
+    arrows: "Strzałki"
+    move: "Przesuń"
+    single_key_shortcuts: "Skróty jednoklawiszowe"
+    on: "Włączone"
+    off: "Wyłączone"
+    with_key: "{label|tr} ({key})"

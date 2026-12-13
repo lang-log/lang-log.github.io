@@ -1657,3 +1657,13 @@ text:
     classification: "Clasificación"
     names_and_codes: "Nombres y códigos"
     feature_data: "Datos de rasgos"
+  shortcuts:
+    keyboard_shortcuts: "Atajos de teclado"
+    scroll_down: "Desplazarse hacia abajo"
+    scroll_up: "Desplazarse hacia arriba"
+    arrows: "Flechas"
+    move: "Mover"
+    single_key_shortcuts: "Atajos de una tecla"
+    on: "Activados"
+    off: "Desactivados"
+    with_key: "{label|tr} ({key})"
