@@ -1,0 +1,70 @@
+/* Top page frame: the layout of dist/index.html (body.home-page, main.home-main), written by
+   tools/build_home.py, and where the components sit on it. */
+/* The big centred logo replaces the small header logo on the top page; the header keeps its layout */
+.home-page header .brand {
+  visibility: hidden;
+}
+.home-main {
+  display: block;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 0 34px;
+}
+.home-more {
+  padding: 28px 0 8px;
+}
+.home-more h2 {
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+.home-more ul {
+  margin: 0;
+  padding-inline-start: 18px;
+}
+.home-more li {
+  font-size: 14px;
+  line-height: 1.8;
+}
+.home-page footer {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 22px 34px 30px;
+  font-size: 12px;
+}
+@media (max-width: 700px) {
+  .home-main {
+    padding: 0 16px;
+  }
+  .home-page footer {
+    padding: 20px 16px 26px;
+    font-size: 12px;
+  }
+  .home-page footer a {
+    display: inline-block;
+    min-height: 44px;
+    line-height: 44px;
+  }
+}
+/* Top page: the families list, Sources & scope, and search results under the search box. */
+.home-page .domain-nav {
+  justify-content: center;
+  margin: 8px auto 0;
+}
+.sources-scope p,
+.sources-scope li {
+  font-size: 15px;
+  line-height: 1.7;
+  max-width: 80ch;
+}
+@media (max-width: 700px) {
+  .sources-scope p,
+  .sources-scope li {
+    font-size: 16px;
+  }
+}

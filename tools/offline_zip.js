@@ -25,8 +25,8 @@ const OUT = path.join(ROOT, 'build', 'offline');
 // Pages open at the same time; each takes about 0.1 s, so 8 keep a GitHub runner busy without
 // running out of memory.
 const PARALLEL = 8;
-// Every record page (tools/build_paths.py) loads record-page.js; no other page does.
-const RECORD_MARK = '/record-page.js';
+// Every record page (tools/build_paths.py) loads components/record-page/record-page.js; no other page does.
+const RECORD_MARK = '/record-page/record-page.js';
 // Links inside the site come back from the page as LINK + path, and are pointed at the right
 // file (or the live site) here, where the list of records is.
 const LINK = 'lang-log-path:';
@@ -214,11 +214,13 @@ async function main() {
   // Opens one page of the site in the interface language and reads it (readPage()).
   async function open(page, here) {
     await page.goto(origin + '/' + here, { waitUntil: 'load' });
-    // dist/components/language-menu/language-menu.js keeps the page hidden (class i18n-wait) until the dictionary is in.
+    // dist/components/language-menu/language-menu.js keeps the page hidden (class i18n-wait) until the dictionary is in,
+    // and sets data-names once the languoid names of the language are shown (none in English).
     await page.waitForFunction(
       (lang) =>
         document.documentElement.lang === lang &&
-        !document.documentElement.classList.contains('i18n-wait'),
+        !document.documentElement.classList.contains('i18n-wait') &&
+        (lang === 'en' || document.documentElement.getAttribute('data-names') === lang),
       code,
     );
     return page.evaluate(readPage, LINK);

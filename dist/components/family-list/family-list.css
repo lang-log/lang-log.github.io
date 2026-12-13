@@ -4,6 +4,7 @@
 .home-section .record-links {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  align-items: start;
   gap: 10px;
   padding: 0;
   list-style: none;
@@ -20,13 +21,35 @@
   display: block;
 }
 /* A row of the top-page list that opens into its members (dist/components/explorer/explorer.js, issue #93): the
-   card's content becomes the summary of an outline row (.tree-node), and an opened row
-   takes the whole width of the grid so its members have room. */
+   card's content becomes the summary of an outline row (.tree-node). An opened row grows
+   down inside its own cell, so the grid keeps its columns and no row is added; the other
+   cards of its row keep their own height (align-items). */
 .home-section .record-links > li.openable {
   padding: 0;
 }
-.home-section .record-links > li.openable:has(> .tree-node[open]) {
-  grid-column: 1 / -1;
+/* Hover and keyboard focus are drawn on the card's own frame: a closed card itself carries
+   the mark, and an opened row's summary, the top of the card, carries it drawn inside the
+   card's border. */
+@media (hover: hover) {
+  .home-section .record-links > li.openable:has(> .tree-node:not([open]) > summary:hover) {
+    background: var(--c-edf2e7);
+  }
+  .home-section .record-links > li.openable > .tree-node:not([open]) > summary:hover {
+    background: none;
+  }
+}
+.home-section .record-links > li.openable:has(> .tree-node:not([open]) > summary:focus-visible) {
+  outline: 2px solid var(--orange);
+  outline-offset: -2px;
+}
+.home-section .record-links > li.openable > .tree-node:not([open]) > summary:focus-visible {
+  outline: none;
+}
+.home-section .record-links > li.openable > .tree-node[open] > summary {
+  border-radius: 3px 3px 0 0;
+}
+.home-section .record-links > li.openable > .tree-node[open] > summary:focus-visible {
+  outline-offset: -2px;
 }
 @media (max-width: 700px) {
   .home-section .record-links {

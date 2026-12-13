@@ -284,13 +284,6 @@ def source_link(sid):
     return f'<a href="{escape(s["url"])}" target="_blank" rel="noopener noreferrer">{escape(s["title"])}</a>'
 
 
-def names_rows(n):
-    """The facts-table row of a record's name in its own language."""
-    own = sorted({r["text"] for r in n.get("nativeNames", [])})
-    value = f'<span dir="auto">{" / ".join(escape(x) for x in own)}</span>' if own else ""
-    return [("Name in this language", value)]
-
-
 def aliases_html(n):
     """The other names the sources record, small and faint under the record's name, joined
     by commas (owner)."""
@@ -521,7 +514,7 @@ def children_html(depth, i):
 
 
 def group(title, inner):
-    """One group of a record page (names, codes, classification ...): a heading and its tables.
+    """One group of a record page (codes, classification ...): a heading and its tables.
     The groups and their order are the owner's. Every group and row is shown, with a hyphen
     for a missing value (owner)."""
     return f'<section class="record-group"><h2>{escape(title)}</h2>{inner}</section>'
@@ -577,7 +570,7 @@ def sentence_case(value):
 
 
 def scripts_html(scripts):
-    # Script codes, named by dist/record-page.js in the page's language (Intl.DisplayNames).
+    # Script codes, named by dist/components/record-page/record-page.js in the page's language (Intl.DisplayNames).
     return ", ".join(
         f'<span class="script" data-script="{escape(s["script"])}">{escape(s["script"])}</span>'
         for s in scripts
@@ -585,12 +578,12 @@ def scripts_html(scripts):
 
 
 def percent_html(value):
-    # A plain number here; dist/record-page.js writes it in the page's language.
+    # A plain number here; dist/components/record-page/record-page.js writes it in the page's language.
     return f'<span class="percent" data-percent="{value:g}" dir="ltr">{value:g}%</span>'
 
 
 def number_html(value):
-    # A plain number here; dist/record-page.js writes it in the page's language.
+    # A plain number here; dist/components/record-page/record-page.js writes it in the page's language.
     return f'<span class="number" data-number="{value}" dir="ltr">{value}</span>'
 
 
@@ -711,12 +704,12 @@ def medium_rows(n, f):
 
 
 def region_html(code):
-    # A country code, named by dist/record-page.js in the page's language (Intl.DisplayNames).
+    # A country code, named by dist/components/record-page/record-page.js in the page's language (Intl.DisplayNames).
     return f'<span class="region" data-region="{escape(code)}">{escape(code)}</span>'
 
 
 def place_rows(n):
-    """Area, countries (named by dist/record-page.js in the page's language) and the point."""
+    """Area, countries (named by dist/components/record-page/record-page.js in the page's language) and the point."""
     point = ""
     if n["id"] in coords:
         lon, lat = coords[n["id"]]
@@ -735,10 +728,9 @@ def place_rows(n):
 
 def record_body(depth, i, sid):
     """Everything on a record page after the breadcrumb, in the owner's groups (2026-11-23):
-    names, codes, medium and writing, classification, place, speakers, vitality, status in
+    codes, medium and writing, classification, place, speakers, vitality, status in
     society, features, records and resources, links."""
     n = rec(i)
-    names = names_rows(n)
     place = place_rows(n)
     years = documented.get(i)
     f = facts(i if i in nodes else None, n.get("iso") or None)
@@ -753,7 +745,6 @@ def record_body(depth, i, sid):
     if the_map:
         body += record_views(depth, i, sid, the_map, langs)
     members = children_html(depth, i) + (lang_log_members(depth, i) if i in nodes else "")
-    body += group("Names", facts_table(names))
     body += group("Codes", facts_table(codes_rows(n, f)))
     body += group("Medium and writing", facts_table(medium_rows(n, f)))
     body += group(
@@ -859,7 +850,7 @@ def map_html(depth, i):
     key = []
     if main_ids == [i]:
         key.append(
-            f'<li class="lmap-key-main notranslate" data-points="{main_points}">{escape(n["name"])}</li>'
+            f'<li class="lmap-key-main lname" data-points="{main_points}">{escape(n["name"])}</li>'
         )
     elif main:
         key.append(
@@ -934,7 +925,7 @@ def page_scripts(up):
             asset("tree", "js"),
             asset("explorer", "js"),
             asset("list-view", "js"),
-            "record-page.js",
+            asset("record-page", "js"),
         ]
     )
 
@@ -950,7 +941,6 @@ def page(depth, title, body):
         + SITE_NAME_META
         + pwa_head(up)
         + stylesheets(up)
-        + f'<link rel="stylesheet" href="{up}signs-and-scripts.css"><link rel="stylesheet" href="{up}record.css">'
         + script("theme-toggle", up)
         + f'<script src="{up}i18n.js"></script>'
         + script("language-menu", up)
