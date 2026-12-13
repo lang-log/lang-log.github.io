@@ -10,7 +10,7 @@
   height: auto;
   aspect-ratio: 2/1;
   background: var(--bg);
-  border: 1px solid var(--muted);
+  border: var(--border-width) solid var(--muted);
   border-radius: 6px;
 }
 .lmap-sphere {
@@ -107,7 +107,7 @@
   outline: none;
 }
 .lmap:focus-visible {
-  outline: 3px solid var(--secondary);
+  outline: var(--focus-width) solid var(--secondary);
   outline-offset: 2px;
 }
 .lmap-border,
@@ -133,8 +133,9 @@
   gap: 4px;
   /* The border and corners of every button in the bar; the map view scales them (below). Set
      here, not on each button, so the pair rules further down keep their straight inner sides
-     and single line in the map view too. */
-  --lmap-btn-border: 1px;
+     and single line in the map view too. The border is always --border-width (dist/style.css),
+     times this factor. */
+  --lmap-btn-grow: 1;
   --lmap-btn-radius: 5px;
 }
 /* The bar stays at the right on right-to-left pages too, with its buttons in reverse order;
@@ -154,7 +155,7 @@
   padding: 0 8px;
   font-size: var(--font-size-paragraph);
   line-height: 1;
-  border: var(--lmap-btn-border) solid var(--muted);
+  border: calc(var(--border-width) * var(--lmap-btn-grow)) solid var(--muted);
   border-radius: var(--lmap-btn-radius);
   background: var(--bg);
   color: var(--ink);
@@ -165,8 +166,8 @@
   .lmap-tools > button:hover,
   .lmap-tools .lmap-pair button:hover,
   .lmap-tools .downloads summary:hover {
-    outline: 1px solid var(--ink);
-    outline-offset: -1px;
+    outline: var(--border-width) solid var(--ink);
+    outline-offset: calc(-1 * var(--border-width));
   }
 }
 /* The Download menu (downloadMenu() in dist/components/map/map.js, the menu of
@@ -184,8 +185,8 @@
   display: none;
 }
 .lmap-tools .downloads[open] summary {
-  outline: 1px solid var(--ink);
-  outline-offset: -1px;
+  outline: var(--border-width) solid var(--ink);
+  outline-offset: calc(-1 * var(--border-width));
 }
 .lmap-tools .downloads .menu-panel {
   left: auto;
@@ -280,7 +281,7 @@
   top: calc(12px * var(--lmap-screen-grow) * var(--lmap-screen-shrink));
   right: calc(12px * var(--lmap-screen-grow) * var(--lmap-screen-shrink));
   gap: calc(6px * var(--lmap-screen-grow));
-  --lmap-btn-border: calc(1px * var(--lmap-screen-grow));
+  --lmap-btn-grow: var(--lmap-screen-grow);
   --lmap-btn-radius: calc(5px * var(--lmap-screen-grow));
   transform: scale(var(--lmap-screen-shrink));
   transform-origin: top right;
@@ -389,7 +390,7 @@
   flex-direction: column;
   gap: calc(4px * var(--lmap-screen-grow)) calc(16px * var(--lmap-screen-grow));
   background: var(--bg);
-  border: calc(1px * var(--lmap-screen-grow)) solid var(--muted);
+  border: calc(var(--border-width) * var(--lmap-screen-grow)) solid var(--muted);
   border-radius: calc(6px * var(--lmap-screen-grow));
   color: var(--ink);
   /* Keeps its size on the screen like the buttons (--lmap-screen-base above). */
@@ -413,7 +414,7 @@
   padding-block: 10px;
   padding-inline: 14px 40px;
   background: var(--bg);
-  border: 1px solid var(--muted);
+  border: var(--border-width) solid var(--muted);
   border-radius: 6px;
   font-size: var(--font-size-paragraph);
   line-height: 1.5;
@@ -460,13 +461,13 @@
   max-width: 60%;
 }
 .wm-legend {
-  border: 1px solid var(--muted);
+  border: var(--border-width) solid var(--muted);
   border-radius: 8px;
   padding: 12px 14px;
   background: var(--bg);
 }
 .wm-legend section + section {
-  border-top: 1px solid var(--muted);
+  border-top: var(--border-width) solid var(--muted);
   margin-top: 12px;
   padding-top: 10px;
 }
@@ -484,7 +485,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  border-bottom: 1px solid var(--muted);
+  border-bottom: var(--border-width) solid var(--muted);
 }
 .wm-legend label {
   display: flex;
@@ -514,7 +515,7 @@
   flex-shrink: 0;
 }
 .wm-ring {
-  border: 2px solid var(--muted);
+  border: var(--border-width) solid var(--muted);
 }
 @media (max-width: 700px) {
   .wm-hint {
@@ -539,7 +540,7 @@
   box-sizing: border-box;
   min-height: 40px;
   padding: 8px 6px;
-  border: 1px solid var(--muted);
+  border: var(--border-width) solid var(--muted);
   border-radius: 4px;
   background: var(--bg);
   color: inherit;

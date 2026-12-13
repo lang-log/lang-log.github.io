@@ -4,7 +4,7 @@
   max-width: 1100px;
   margin: 0 auto;
   padding: 28px 0;
-  border-top: 1px solid var(--muted);
+  border-top: var(--border-width) solid var(--muted);
 }
 .home-section h2 {
   font: var(--font-size-heading)/1.25 var(--font);

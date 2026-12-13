@@ -123,6 +123,13 @@
   --font-size-subheading: 20px;
   --font-size-paragraph: 16px;
 }
+/* Line widths. The site has two and no others (the owner's rule; .claude/rules/ui-design.md):
+   every border and outline (frames, dividers, hover and selection) is --border-width, and the
+   keyboard focus outline (:focus-visible) is --focus-width. */
+:root {
+  --border-width: 1px;
+  --focus-width: 2px;
+}
 body [lang] {
   font-family: var(--font);
 }
@@ -153,7 +160,7 @@ select {
   touch-action: manipulation;
 }
 button {
-  border: 1px solid var(--muted);
+  border: var(--border-width) solid var(--muted);
   border-radius: 5px;
   background: transparent;
   color: var(--ink);
@@ -162,15 +169,15 @@ button {
 }
 @media (hover: hover) {
   button:hover {
-    outline: 1px solid var(--ink);
-    outline-offset: -1px;
+    outline: var(--border-width) solid var(--ink);
+    outline-offset: calc(-1 * var(--border-width));
   }
 }
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 a:focus-visible {
-  outline: 3px solid var(--secondary);
+  outline: var(--focus-width) solid var(--secondary);
   outline-offset: 2px;
 }
 a {
@@ -195,14 +202,14 @@ main {
 select {
   width: 100%;
   padding: 8px 6px;
-  border: 1px solid var(--muted);
+  border: var(--border-width) solid var(--muted);
   background: var(--bg);
   border-radius: 4px;
   color: var(--ink);
   font-size: var(--font-size-paragraph);
 }
 dialog {
-  border: 1px solid var(--muted);
+  border: var(--border-width) solid var(--muted);
   border-radius: 12px;
   width: min(780px, 94vw);
   max-height: 88vh;

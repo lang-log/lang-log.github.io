@@ -10,7 +10,7 @@
 }
 .domain-nav a {
   padding: 11px 16px;
-  border: 1px solid var(--muted);
+  border: var(--border-width) solid var(--muted);
   border-radius: 6px;
   text-decoration: none;
   font-size: var(--font-size-paragraph);
@@ -61,7 +61,7 @@
 }
 .v-node {
   margin: 4px 0 4px 14px;
-  border-inline-start: 1px solid var(--muted);
+  border-inline-start: var(--border-width) solid var(--muted);
 }
 .v-node > summary {
   padding: 12px;
@@ -71,8 +71,8 @@
 }
 @media (hover: hover) {
   .v-node > summary:hover {
-    outline: 1px solid var(--ink);
-    outline-offset: -1px;
+    outline: var(--border-width) solid var(--ink);
+    outline-offset: calc(-1 * var(--border-width));
   }
 }
 .v-node > summary .v-name {
@@ -129,7 +129,7 @@
   height: auto;
 }
 .v-card {
-  border-top: 1px solid var(--muted);
+  border-top: var(--border-width) solid var(--muted);
   padding: 14px 0;
   line-height: 1.65;
 }
@@ -149,7 +149,7 @@
 .v-source {
   line-height: 1.6;
   padding: 12px 0;
-  border-bottom: 1px solid var(--muted);
+  border-bottom: var(--border-width) solid var(--muted);
 }
 .v-source p {
   margin: 8px 0;
@@ -172,7 +172,7 @@
   width: 100%;
   text-align: start;
   border: none;
-  border-bottom: 1px solid var(--muted);
+  border-bottom: var(--border-width) solid var(--muted);
   border-radius: 0;
   line-height: 1.5;
   padding: 15px 3px;
@@ -206,7 +206,7 @@
   list-style: disclosure-open;
 }
 #visual-outline.horizontal .v-children {
-  border-inline-start: 1px solid var(--muted);
+  border-inline-start: var(--border-width) solid var(--muted);
   padding-inline-start: 28px;
 }
 #visual-outline.horizontal .v-group {

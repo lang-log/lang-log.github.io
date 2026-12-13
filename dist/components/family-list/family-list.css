@@ -11,7 +11,7 @@
 }
 .home-section .record-links > li {
   padding: 12px;
-  border: 1px solid var(--muted);
+  border: var(--border-width) solid var(--muted);
   border-radius: 4px;
   line-height: 1.5;
   min-width: 0;
@@ -33,16 +33,16 @@
    card's border. */
 @media (hover: hover) {
   .home-section .record-links > li.openable:has(> .tree-node:not([open]) > summary:hover) {
-    outline: 1px solid var(--ink);
-    outline-offset: -1px;
+    outline: var(--border-width) solid var(--ink);
+    outline-offset: calc(-1 * var(--border-width));
   }
   .home-section .record-links > li.openable > .tree-node:not([open]) > summary:hover {
     background: none;
   }
 }
 .home-section .record-links > li.openable:has(> .tree-node:not([open]) > summary:focus-visible) {
-  outline: 2px solid var(--secondary);
-  outline-offset: -2px;
+  outline: var(--focus-width) solid var(--secondary);
+  outline-offset: calc(-1 * var(--focus-width));
 }
 .home-section .record-links > li.openable > .tree-node:not([open]) > summary:focus-visible {
   outline: none;
@@ -51,7 +51,7 @@
   border-radius: 3px 3px 0 0;
 }
 .home-section .record-links > li.openable > .tree-node[open] > summary:focus-visible {
-  outline-offset: -2px;
+  outline-offset: calc(-1 * var(--focus-width));
 }
 @media (max-width: 700px) {
   .home-section .record-links {

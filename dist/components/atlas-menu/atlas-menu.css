@@ -36,7 +36,7 @@ body .domain-nav a:last-child {
   flex-wrap: wrap;
 }
 .domain-nav a {
-  border: 1px solid var(--muted);
+  border: var(--border-width) solid var(--muted);
   text-decoration: none;
 }
 .domain-nav a[aria-current='page'] {

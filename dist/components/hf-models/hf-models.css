@@ -3,7 +3,7 @@
 .hf-models {
   margin: 20px 0;
   padding: 14px;
-  border: 1px solid var(--muted);
+  border: var(--border-width) solid var(--muted);
   border-radius: 7px;
   background: var(--bg);
   scroll-margin-top: 16px;
@@ -33,7 +33,7 @@
 }
 .hf-model {
   padding: 12px 0;
-  border-top: 1px solid var(--muted);
+  border-top: var(--border-width) solid var(--muted);
 }
 /* The task stays to the right of the name; a long name wraps instead. */
 .hf-model-name {
@@ -63,7 +63,7 @@
 .hf-tags span {
   font-size: var(--font-size-paragraph);
   padding: 3px 5px;
-  border: 1px solid var(--muted);
+  border: var(--border-width) solid var(--muted);
   border-radius: 3px;
 }
 .hf-model small {
