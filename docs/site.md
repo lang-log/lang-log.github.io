@@ -8,7 +8,7 @@ The top page (`./`, `dist/index.html`) shows the logo, the `by yoshi` line and a
 
 The top page is also the top of the language-families tree. Below the search box it shows all top-level families and isolates in two views, with one switch between them and one set of conditions they share (`dist/components/explorer/explorer.js`, markup from `tools/build_home.py`):
 
-- List: the top-level records under their continents, each with up to two native names, the number of sources that place it and a flag for conflicting study trees. It works without JavaScript. With JavaScript each row opens into its members, as the outline on a record page does (`dist/components/tree/tree.js`), and the Download menu above the list gives the whole tree as SVG, XML and OPML. The list and the former Tree view are one (issue #93).
+- List: the top-level records under their continents, each with up to two native names, the number of sources that place it and a flag for conflicting study trees. It works without JavaScript. With JavaScript each row with members opens into them, as the outline on a record page does; a row without members has nothing to open (`dist/components/tree/tree.js`), and the Download menu above the list gives the whole tree as SVG, XML and OPML. The list and the former Tree view are one (issue #93).
 - Map: every Glottolog language with a point, coloured by one feature if chosen.
 
 Conditions are on WALS features and on two Lang Log features, conflicting study clades and research trees (`tools/build_wals_map.py`); the values ticked in one condition are joined by OR, conditions by AND unless switched to OR. The Sources & scope text is on its own page (`source-data/sources-and-scope.html`). There is no separate atlas page; every record has its own page.
