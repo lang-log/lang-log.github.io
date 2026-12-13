@@ -17,7 +17,7 @@ If the shared rules are not in your context (the import above can be skipped, fo
 - **A progressive web app.** Lang Log is to become a progressive web app (PWA).
 - **Simple and loosely coupled.** Always keep the structure as simple and as loosely coupled as possible (`simple-structure.md` in `research-aide`). Behaviour needed on several pages, such as the maps, is written once and shared, not rewritten per page.
 - **Fix things once, at the source.** Page generators in `tools/`, each UI component in its own directory (`dist/components/<name>/` for its style and script, `tools/components/` for its markup), which pages only call; never patch one generated page.
-- **One look.** Every page is built from the same components; reuse one before adding a new one (`ui-design.md`).
+- **Only components.** Every page is built only from the UI components in `dist/components/`; reuse one, and when none does the job, add a new one there first. No page, generator or script outside it styles, scripts or names a part of its own (`ui-design.md`, checked by `tools/check_components.py`).
 - **No guide needed.** Anyone can use every feature from the first visit, with no Get started page, tour or help text; a feature that needs explaining gets a better design (`no-guide.md` in `research-aide`).
 
 ## Where the rules are

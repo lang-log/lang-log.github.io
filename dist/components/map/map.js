@@ -81,7 +81,7 @@
   // glide to it is visible even from the whole world.
   var FOCUS_SHARE = 4;
   // The point whose box is open is drawn PICK_SHARE times its size, on top of the others, with
-  // the ring of .lmap-picked (dist/record.css), so it can be told apart among crowded points.
+  // the ring of .lmap-picked (dist/components/record-page/record-page.css), so it can be told apart among crowded points.
   var PICK_SHARE = 1.8;
   var PICKED = 'lmap-picked';
   // Width of the PNG in pixels, on every screen (the owner's request, 2026-11-28: a phone gave
@@ -178,7 +178,7 @@
   var ICON_OPEN = 'M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4';
   var ICON_CLOSE = 'M3.5 3.5l9 9M12.5 3.5l-9 9';
   // The bar's symbols are drawn, not typed, so they look the same in every font and browser
-  // (the owner's request, 2026-11-23). PREV, NEXT and RESET point left or right; record.css
+  // (the owner's request, 2026-11-23). PREV, NEXT and RESET point left or right; record-page.css
   // mirrors them on right-to-left pages, as the < and > characters were mirrored there.
   var ICON_ZOOM_IN = 'M8 3v10M3 8h10';
   var ICON_ZOOM_OUT = 'M3 8h10';
@@ -713,7 +713,7 @@
     }
     // Two buttons in one box with a line between them, [ - | + ] and [ < | > ] (the owner's
     // requests, 2026-11-23); each half stays its own button, for the keyboard and screen
-    // readers (record.css draws the box).
+    // readers (record-page.css draws the box).
     function pair(className, first, second) {
       var box = document.createElement('span');
       box.className = className;
@@ -769,7 +769,7 @@
     wrap.appendChild(bar);
     // The key under the map (written by build_paths.py on record pages, filled by
     // dist/components/explorer/explorer.js on the top page) moves into the box with it, so the map view shows it
-    // too (record.css places it over the map there).
+    // too (record-page.css places it over the map there).
     var key = wrap.parentNode.querySelector(':scope > .lmap-key');
     if (key) wrap.appendChild(key);
     // Each key entry that names its points becomes a button that steps through them; run
@@ -824,7 +824,7 @@
       schedule();
     }
     // The map view's buttons, key and lines keep their size on the screen when the browser
-    // zooms (dist/record.css). The scale is the window's longer side over --lmap-screen-base,
+    // zooms (dist/components/record-page/record-page.css). The scale is the window's longer side over --lmap-screen-base,
     // or 1 where the stylesheet sets no base (touch screens). --lmap-screen-grow is the part
     // above 1 (zoomed out: lengths are multiplied) and --lmap-screen-shrink the part below 1
     // (zoomed in: the boxes are shrunk with transform), so neither the browser's smallest font
@@ -1088,7 +1088,7 @@
     // points, painted on a canvas with the colours and line widths the page's CSS gives them.
     // A line with non-scaling-stroke (in the CSS, or written on a map file's path) keeps its
     // width on screen, as on the map; any other line is as wide in the units of the map as the
-    // SVG draws it. Every point's outline is non-scaling (dist/record.css).
+    // SVG draws it. Every point's outline is non-scaling (dist/components/record-page/record-page.css).
     var files = {};
     function mapFile(href) {
       if (!files[href])

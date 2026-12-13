@@ -1,3 +1,7 @@
+/* Signs and scripts: the outline of sign languages and writing systems (.v-node, .v-card),
+   the script samples (.v-glyphs, .v-picture) and the layout of dist/signs-and-scripts.html
+   (body.visual-atlas); run by signs-and-scripts.js here and drawn on record pages by
+   tools/build_paths.py. */
 .domain-nav {
   display: flex;
   gap: 10px;
@@ -214,7 +218,7 @@
 #visual-outline.horizontal .v-empty {
   max-width: 200px;
 }
-#sources {
+.visual-atlas #sources {
   max-width: 850px;
 }
 .visual-atlas [hidden] {
