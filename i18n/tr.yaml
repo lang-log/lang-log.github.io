@@ -70,7 +70,6 @@ text:
     study_tree: "çalışma ağacı"
     this_record_is_not_in: "Bu kayıt ağaç verilerinde yok."
     wals_families_in_lang_log: "Lang Log’daki WALS aileleri"
-    no_members_recorded_here: "Burada kayıtlı üye yok."
     sign_language: "İşaret dili"
     unclassifiable: "Sınıflandırılamayan dil"
     pidgin: "Pidgin"
@@ -112,7 +111,8 @@ text:
   home:
     search: "Ara"
     one_plain_page_per_glottolog: ": Glottolog’daki her kayıt için sınıflandırmasını ve bir haritayı içeren sade bir sayfa."
-    copyright: "© 2026 MATSUURA Yoshihiro. Tüm hakları saklıdır."
+    copyright: "© 2026 MATSUURA Yoshihiro"
+    all_rights_reserved: "Tüm hakları saklıdır"
     contact: "İletişim:"
     top_level_languoids: "En üst düzey Languoids"
   search:
@@ -323,9 +323,6 @@ text:
     hugging_face_models: "Hugging Face modelleri"
     hugging_face_models_2: "🤗 Hugging Face modelleri"
     models_on_hugging_face: "🤗 Hugging Face’teki modeller ↗"
-    hugging_face_model_task: "Hugging Face model görevi"
-    model_task: "Model görevi"
-    all_tasks: "Tüm görevler"
     translation: "Çeviri"
     text_generation_llm: "Metin üretimi / LLM"
     speech_recognition: "Konuşma tanıma"

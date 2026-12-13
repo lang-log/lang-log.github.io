@@ -70,7 +70,6 @@ text:
     study_tree: "дерево дослідження"
     this_record_is_not_in: "Цього запису немає в даних дерева."
     wals_families_in_lang_log: "Родини WALS у Lang Log"
-    no_members_recorded_here: "Членів тут не записано."
     sign_language: "Жестова мова"
     unclassifiable: "Некласифікована мова"
     pidgin: "Піджин"
@@ -112,7 +111,8 @@ text:
   home:
     search: "Пошук"
     one_plain_page_per_glottolog: ": проста сторінка для кожного запису Glottolog із його класифікацією та мапою."
-    copyright: "© 2026 MATSUURA Yoshihiro. Усі права захищено."
+    copyright: "© 2026 MATSUURA Yoshihiro"
+    all_rights_reserved: "Усі права захищено"
     contact: "Контакти:"
     top_level_languoids: "Languoids верхнього рівня"
   search:
@@ -323,9 +323,6 @@ text:
     hugging_face_models: "Моделі Hugging Face"
     hugging_face_models_2: "🤗 Моделі Hugging Face"
     models_on_hugging_face: "🤗 Моделі на Hugging Face ↗"
-    hugging_face_model_task: "Завдання моделі Hugging Face"
-    model_task: "Завдання моделі"
-    all_tasks: "Усі завдання"
     translation: "Переклад"
     text_generation_llm: "Генерування тексту / LLM"
     speech_recognition: "Розпізнавання мовлення"

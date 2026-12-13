@@ -28,8 +28,8 @@ How a new or changed piece of interface (a page, view, control, menu, popup, map
 
 ## Look
 
-- No shadows (the owner's rule): no `box-shadow`, `text-shadow` or `filter: drop-shadow()` on any page, component, popup or map, in either theme.
-- No line under the header (the owner's rule). The footer puts each part (the Sources link, copyright, contact) on its own line, still centred. The footer names no source: its only word about them is the link "Sources" to the Sources page (`sources_line()` in `tools/site_brand.py`, the owner's rule), and the Sources page's credit lists one source per line (`SOURCE_CREDIT` in `tools/build_paths.py`), never one paragraph.
+- No shadows (the owner's rule): no `box-shadow`, `text-shadow` or `filter: drop-shadow()` on any page, component, popup or map, in either theme. `tools/build_site.sh` fails when a style, script, SVG or generator names one.
+- No line under the header (the owner's rule). The footer puts each part (the Sources link, copyright, rights notice, contact) on its own line, still centred. The footer names no source: its only word about them is the link "Sources" to the Sources page (`sources_line()` in `tools/site_brand.py`, the owner's rule), and the Sources page's credit lists one source per line (`SOURCE_CREDIT` in `tools/build_paths.py`), never one paragraph.
 - No Download button with the word on it (the owner's rule): every Download button and menu shows the map's download symbol (`ICON_DOWNLOAD` in `dist/components/map/map.js`, written into pages by `download_icon()` in `tools/components/download_menu.py`), with `Download` only as its `aria-label` and `title`.
 
 ## Behaviour

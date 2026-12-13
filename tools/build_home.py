@@ -219,7 +219,10 @@ def root_row(r):
         )
         if m
     )
-    return family_row(r, f"{bp.path_of(r)}/", n["name"], " / ".join(native), meta)
+    # What dist/components/tree/tree.js opens it into (membersOf()): its Glottolog members,
+    # else the other sources' trees attached to it.
+    opens = "members" if n.get("children") else "trees" if bp.unified["anchors"].get(r) else ""
+    return family_row(r, f"{bp.path_of(r)}/", n["name"], " / ".join(native), meta, opens)
 
 
 def sources_section():
