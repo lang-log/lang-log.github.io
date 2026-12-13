@@ -11,7 +11,7 @@ window.LanguageModels = (() => {
     );
   const reverse = Object.fromEntries(Object.entries(window.HF_ISO_MAP).map(([a, b]) => [b, a]));
   // The task shown to the right of each model's name, by the Hub's pipeline_tag. Models with
-  // any other task, or none, are left out of the list (the owner's choice).
+  // any other task, or none, are listed with nothing there (the owner's choice).
   const tasks = {
     'text-generation': 'Text generation / LLM',
     translation: 'Translation',
@@ -36,7 +36,7 @@ window.LanguageModels = (() => {
       const raw = m.cardData?.language,
         languages = (Array.isArray(raw) ? raw : [raw]).filter((x) => typeof x === 'string');
       const matched = languages.filter((x) => codes.includes(x));
-      if (!modelLink(m.id) || !matched.length || !Object.hasOwn(tasks, m.pipeline_tag)) continue;
+      if (!modelLink(m.id) || !matched.length) continue;
       const old = found.get(m.id);
       found.set(m.id, {
         ...m,
@@ -95,7 +95,7 @@ window.LanguageModels = (() => {
         ? 'Multiple language tags'
         : 'Matching language tag';
     const license = m.cardData?.license;
-    return `<article class="hf-model"><div class="hf-model-name"><a class="site-link" href="${escape(modelLink(m.id))}" target="_blank" rel="noopener noreferrer">${escape(m.id)}<span class="site-icon site-icon-huggingface" aria-hidden="true"></span></a><span class="hf-model-task">${escape(tasks[m.pipeline_tag])}</span></div><div class="hf-tags"><span>${escape(scope)}</span></div><small>Matched: ${m.matched.map(escape).join(', ')} · ${Number(m.downloads || 0).toLocaleString()} downloads${typeof license === 'string' ? ' · ' + escape(license) : ''}</small></article>`;
+    return `<article class="hf-model"><div class="hf-model-name"><a class="site-link" href="${escape(modelLink(m.id))}" target="_blank" rel="noopener noreferrer">${escape(m.id)}<span class="site-icon site-icon-huggingface" aria-hidden="true"></span></a>${Object.hasOwn(tasks, m.pipeline_tag) ? `<span class="hf-model-task">${escape(tasks[m.pipeline_tag])}</span>` : ''}</div><div class="hf-tags"><span>${escape(scope)}</span></div><small>Matched: ${m.matched.map(escape).join(', ')} · ${Number(m.downloads || 0).toLocaleString()} downloads${typeof license === 'string' ? ' · ' + escape(license) : ''}</small></article>`;
   }
   function mount(host, node, options = {}) {
     const codes = codesFor(node);
