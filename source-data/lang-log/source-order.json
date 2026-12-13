@@ -1,0 +1,5 @@
+{
+  "_comment": "Which source's table a record page shows first where several sources give the same kind of data, and the order of the source switch (tools/components/source_switch.py). The owner's choice. Each list names sources by their id in the data; a source not listed goes after the listed ones.",
+  "phonemes": ["upsid", "spa", "saphon", "ea", "er", "aa", "ra", "ph", "gm", "uz"],
+  "endangerment": ["glottolog", "linguameta"]
+}

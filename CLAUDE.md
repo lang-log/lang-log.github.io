@@ -32,9 +32,9 @@ If the shared rules are not in your context (the import above can be skipped, fo
 - `.claude/rules/releases.md`: version tags, GitHub Releases and the Releases page.
 - `.claude/rules/pwa.md`: the web app manifest, the service worker and what works offline.
 - `.claude/rules/data.md` (`source-data/**`, `schema/**`, `tools/**`): Lang Log's own data, sources, languoids, features and classification.
-- `.claude/rules/interface-text.md` (`dist/**`, `tools/**`): interface text in every interface language, colours, header.
+- `.claude/rules/interface-text.md` (`dist/**`, `tools/**`): interface text in every interface language, header.
 - `.claude/rules/previews.md` (`.github/**`, `tools/build_site.sh`): pull request previews here.
-- `.claude/rules/ui-design.md` (`dist/**`, `tools/build_*.py`, `tools/components/**`): reusing components, one directory per component, phone layout, pages without JavaScript, shareable state, accessible controls.
+- `.claude/rules/ui-design.md` (`dist/**`, `tools/build_*.py`, `tools/components/**`): reusing components, one directory per component, the two colours, phone layout, pages without JavaScript, shareable state, accessible controls.
 - `.claude/skills/add-to-lang-log/`: the steps for adding a component, interface text or data (`SKILL.md` says which file in `references/` to read).
 - `.claude/skills/ui-edge-cases/`: the edge cases to try (zoom, width, touch, keyboard, theme, language, fonts, data) before a pull request that changes what visitors see (`SKILL.md` says which file in `references/` to read).
 - `../research-aide/.claude/skills/i18n/SKILL.md`: the shared steps for interface text in every language; read it before changing any `i18n/<code>.yaml` or words a visitor sees.

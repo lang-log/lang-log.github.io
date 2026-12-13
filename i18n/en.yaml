@@ -8,6 +8,8 @@
 # - match: the text a placeholder stands for, where it is narrower or wider than the default.
 
 match:
+  shortcuts.with_key:
+    key: "\\S"
   templates.all_models:
     name: "\\S+"
   templates.kind_and_sources:
@@ -1670,3 +1672,13 @@ text:
     classification: "Classification"
     names_and_codes: "Names and codes"
     feature_data: "Feature data"
+  shortcuts:
+    keyboard_shortcuts: "Keyboard shortcuts"
+    scroll_down: "Scroll down"
+    scroll_up: "Scroll up"
+    arrows: "Arrows"
+    move: "Move"
+    single_key_shortcuts: "Single-key shortcuts"
+    on: "On"
+    off: "Off"
+    with_key: "{label} ({key})"

@@ -18,14 +18,14 @@
 .ipa-consonants th,
 .ipa-consonants td {
   padding: 4px 6px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   text-align: center;
   vertical-align: middle;
 }
 .ipa-consonants th {
   white-space: nowrap;
   font-weight: 600;
-  color: var(--c-526762);
+  color: var(--muted);
 }
 .ipa-consonants thead td {
   border: 0;
@@ -54,7 +54,7 @@
   height: auto;
 }
 .ipa-vowels .ipa-line {
-  stroke: var(--line);
+  stroke: var(--muted);
   stroke-width: 1.5;
 }
 .ipa-vowels .ipa-dot {
@@ -65,7 +65,7 @@
   font-size: 16px;
 }
 .ipa-vowels .ipa-axis {
-  fill: var(--c-526762);
+  fill: var(--muted);
   font-size: 13px;
   font-weight: 600;
 }

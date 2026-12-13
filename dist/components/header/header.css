@@ -21,7 +21,7 @@ header {
 .mark {
   font-size: 36px;
   line-height: 1;
-  color: var(--teal);
+  color: var(--primary);
 }
 .edition {
   font-size: 9px;
@@ -92,7 +92,7 @@ header button {
 }
 @media (hover: hover) {
   .brand .by a:hover {
-    color: var(--teal);
+    text-decoration-thickness: 2px;
   }
 }
 /* Logo: asterisk and "LANG LOG" in one SVG (dist/logo.svg, written by build_logo.py), so the link is one rectangle */

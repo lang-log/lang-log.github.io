@@ -1654,3 +1654,13 @@ text:
     classification: "Classification"
     names_and_codes: "Noms et codes"
     feature_data: "Données de traits"
+  shortcuts:
+    keyboard_shortcuts: "Raccourcis clavier"
+    scroll_down: "Défiler vers le bas"
+    scroll_up: "Défiler vers le haut"
+    arrows: "Flèches"
+    move: "Déplacer"
+    single_key_shortcuts: "Raccourcis à une touche"
+    on: "Activés"
+    off: "Désactivés"
+    with_key: "{label|tr} ({key})"

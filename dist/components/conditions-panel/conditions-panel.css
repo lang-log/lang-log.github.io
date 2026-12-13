@@ -24,7 +24,7 @@
 }
 .wm-legend .wm-selectall {
   font-weight: 600;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--muted);
 }
 .wm-legend .wm-colour {
   display: flex;
@@ -37,14 +37,11 @@
   padding: 0;
   cursor: default;
 }
-#points circle.wm-nodata {
-  opacity: 0.55;
-}
 .wm-conds-title {
   font-size: 13px;
   margin: 16px 0 8px;
   padding-top: 12px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--muted);
 }
 .wm-empty {
   font-size: 12px;
@@ -52,10 +49,10 @@
   margin: 0 0 8px;
 }
 .wm-cond {
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 6px;
   padding: 8px 10px;
-  background: var(--c-ffffff);
+  background: var(--bg);
 }
 .wm-cond.wm-or {
   border-start-start-radius: 0;
@@ -109,7 +106,7 @@
 }
 .wm-join button[aria-pressed='true'] {
   background: var(--ink);
-  color: var(--c-ffffff);
+  color: var(--on-primary);
 }
 .wm-add {
   width: 100%;
@@ -130,7 +127,7 @@
 }
 .wm-not[aria-pressed='true'] {
   background: var(--ink);
-  color: var(--c-ffffff);
+  color: var(--on-primary);
 }
 /* Minimum and Maximum of a number condition, the chosen language of a relative one, the
    text of the Name condition and the minimum number of conditions (dist/components/explorer/explorer.js). */

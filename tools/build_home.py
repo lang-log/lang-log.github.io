@@ -432,6 +432,7 @@ def main():
         + script("theme-toggle")
         + '<script src="i18n.js"></script>'
         + script("language-menu")
+        + script("shortcuts")
         + '<link rel="search" type="application/opensearchdescription+xml" title="Lang Log" href="opensearch.xml">'
         '</head><body class="home-page">\n' + header("./", current=True) + "\n"
         '<main class="home-main">'

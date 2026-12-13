@@ -1654,3 +1654,13 @@ text:
     classification: "分类"
     names_and_codes: "名称与代码"
     feature_data: "特征数据"
+  shortcuts:
+    keyboard_shortcuts: "键盘快捷键"
+    scroll_down: "向下滚动"
+    scroll_up: "向上滚动"
+    arrows: "方向键"
+    move: "移动"
+    single_key_shortcuts: "单键快捷键"
+    on: "开"
+    off: "关"
+    with_key: "{label|tr}（{key}）"

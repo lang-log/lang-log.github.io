@@ -18,7 +18,7 @@
   align-items: center;
   min-height: 44px;
   padding: 9px 18px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 999px;
   font-size: 14px;
   color: var(--ink);
@@ -26,6 +26,7 @@
 }
 @media (hover: hover) {
   .home-guide a:hover {
-    background: var(--c-e3e9df);
+    outline: 1px solid var(--ink);
+    outline-offset: -1px;
   }
 }
