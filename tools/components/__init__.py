@@ -51,6 +51,7 @@ STYLES = [
     "ipa-chart",
     "source-switch",
     "site-icon",
+    "symbol",
     "conditions-panel",
     "list-view",
     "shortcuts",

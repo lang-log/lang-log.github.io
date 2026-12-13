@@ -1,0 +1,49 @@
+/* Symbols next to text (tools/components/symbol.py; scripts write the same markup):
+   SVG drawings in dist/symbols/, never characters (research-aide design rules,
+   look-symbols-svg). Each is an empty <span class="symbol symbol-<name>" aria-hidden="true">
+   drawn in the text colour through its drawing as a mask, so the same markup works at any
+   depth of the site and in both themes. */
+.symbol {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin-inline: 0.2em;
+  vertical-align: -0.1em;
+  background-color: currentColor;
+  -webkit-mask: center / contain no-repeat;
+  mask: center / contain no-repeat;
+}
+/* Arrows point the other way in right-to-left text. */
+.symbol-out:dir(rtl),
+.symbol-back:dir(rtl),
+.symbol-to:dir(rtl) {
+  transform: scaleX(-1);
+}
+.symbol-out {
+  -webkit-mask-image: url('../../symbols/out.svg');
+  mask-image: url('../../symbols/out.svg');
+}
+.symbol-back {
+  -webkit-mask-image: url('../../symbols/back.svg');
+  mask-image: url('../../symbols/back.svg');
+}
+.symbol-to {
+  -webkit-mask-image: url('../../symbols/to.svg');
+  mask-image: url('../../symbols/to.svg');
+}
+.symbol-down {
+  -webkit-mask-image: url('../../symbols/down.svg');
+  mask-image: url('../../symbols/down.svg');
+}
+.symbol-close {
+  -webkit-mask-image: url('../../symbols/close.svg');
+  mask-image: url('../../symbols/close.svg');
+}
+.symbol-flag {
+  -webkit-mask-image: url('../../symbols/flag.svg');
+  mask-image: url('../../symbols/flag.svg');
+}
+.symbol-menu {
+  -webkit-mask-image: url('../../symbols/menu.svg');
+  mask-image: url('../../symbols/menu.svg');
+}

@@ -46,6 +46,7 @@ from components.ipa_chart import consonant_table, vowel_chart
 from components.materials_table import materials_table
 from components.source_credit import credit_line, source_credit
 from components.source_switch import first_by_source_order, source_switch
+from components.symbol import symbol
 from components.tree import atlas_html
 from locations import DIST, ROOT
 from pwa import head_tags as pwa_head
@@ -77,6 +78,7 @@ RESERVED = {
     "schema",
     "components",
     "site-icons",
+    "symbols",
 }
 # Directories of earlier builds that no longer exist; removed on each run.
 OLD_DIRS = {
@@ -303,7 +305,7 @@ def ext_link(sid):
     if not src:
         return ""
     label = "Catalog" if src.get("kind") == "catalog" else "Paper"
-    return f'<a href="{escape(src["url"])}" target="_blank" rel="noopener noreferrer">{label} ↗</a>'
+    return f'<a href="{escape(src["url"])}" target="_blank" rel="noopener noreferrer">{label}{symbol("out")}</a>'
 
 
 def source_name_link(depth, sid):
@@ -381,7 +383,7 @@ def debates_html(i):
                 [
                     escape(p["author"]),
                     escape(p["publication"]),
-                    f'<a href="{escape(p["url"])}" target="_blank" rel="noopener noreferrer">Paper ↗</a>',
+                    f'<a href="{escape(p["url"])}" target="_blank" rel="noopener noreferrer">Paper{symbol("out")}</a>',
                 ],
                 "conflict-row" if p.get("stance") == "critique" else "",
             )
@@ -596,7 +598,7 @@ def speakers_html(f):
         (
             [
                 f'<a class="notranslate" href="https://d-place.org/society/{escape(x["society"])}" '
-                f'target="_blank" rel="noopener noreferrer">{escape(x["name"])} ↗</a>',
+                f'target="_blank" rel="noopener noreferrer">{escape(x["name"])}{symbol("out")}</a>',
                 f'<span class="notranslate">{escape(x["region"])}</span>' if x["region"] else "",
                 f'<span dir="ltr">{x["focal_year"]}</span>' if x["focal_year"] is not None else "",
             ],
@@ -656,7 +658,7 @@ def inventory_html(x):
     return (
         '<section class="ipa-inventory"><h3>'
         f'<a class="notranslate" href="https://phoible.org/inventories/view/{escape(x["inventory"])}" '
-        f'target="_blank" rel="noopener noreferrer">{escape(x["contributor"])} {escape(x["inventory"])} ↗</a></h3>'
+        f'target="_blank" rel="noopener noreferrer">{escape(x["contributor"])} {escape(x["inventory"])}{symbol("out")}</a></h3>'
         f"<h4>Consonants</h4>{consonant_table(x['consonants']) or f'<p>{EMPTY}</p>'}"
         f"<h4>Vowels</h4>{vowel_chart(x['vowels']) or f'<p>{EMPTY}</p>'}"
         f'<h4>Tones</h4><p class="notranslate" dir="ltr">{tones}</p>'
@@ -796,7 +798,7 @@ def record_body(depth, i, sid):
         links = [ext_link(n["source"])]
     else:
         links = [
-            f'<a href="https://glottolog.org/resource/languoid/id/{escape(i)}" target="_blank" rel="noopener noreferrer">Glottolog record ↗</a>'
+            f'<a href="https://glottolog.org/resource/languoid/id/{escape(i)}" target="_blank" rel="noopener noreferrer">Glottolog record{symbol("out")}</a>'
         ]
     links.append(
         f'<a href="{"../" * depth}record.html?domain=language&amp;id={escape(i)}">Full source detail</a>'
@@ -804,7 +806,7 @@ def record_body(depth, i, sid):
     if f["linguameta"] and f["linguameta"]["wikidata"]:
         q = escape(f["linguameta"]["wikidata"])
         links.append(
-            f'<a href="https://www.wikidata.org/wiki/{q}" target="_blank" rel="noopener noreferrer">Wikidata item ↗</a>'
+            f'<a href="https://www.wikidata.org/wiki/{q}" target="_blank" rel="noopener noreferrer">Wikidata item{symbol("out")}</a>'
         )
     links.append('<a href="record.json">This record as JSON</a>')
     body += group("Links", facts_table([("Links", " · ".join(links))]))
@@ -1072,7 +1074,7 @@ def source_page_body(sid):
     links = [ext_link(sid)]
     if src.get("dataset"):
         links.append(
-            f'<a href="{escape(src["dataset"])}" target="_blank" rel="noopener noreferrer">Source tree &amp; data ↗</a>'
+            f'<a href="{escape(src["dataset"])}" target="_blank" rel="noopener noreferrer">Source tree &amp; data{symbol("out")}</a>'
         )
     body += "<p>" + " · ".join(links) + "</p>"
     attached = sorted(

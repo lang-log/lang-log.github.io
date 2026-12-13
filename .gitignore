@@ -31,6 +31,7 @@ node_modules/
 !/dist/map/
 !/dist/components/
 !/dist/site-icons/
+!/dist/symbols/
 /dist/stages.json
 /dist/paths.json
 /dist/source-paths.json
