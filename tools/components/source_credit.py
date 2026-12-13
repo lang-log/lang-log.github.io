@@ -1,7 +1,7 @@
 """The source credit on the Sources page (dist/components/source-credit/): one source per
 line, each with the license it is used under."""
 
-NEW_TAB = 'target="_blank" rel="noopener noreferrer"'
+from site_brand import NEW_TAB
 
 
 def credit_line(what, name, url, license_name=None, license_url=None, cite=""):

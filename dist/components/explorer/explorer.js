@@ -495,7 +495,7 @@
     if (match !== lastMatch) {
       lastMatch = match;
       if (window.LangLogTree) window.LangLogTree.setMatch(on ? ids : null);
-      closeRows();
+      closeRows(on);
     }
     draw();
   }
@@ -606,25 +606,45 @@
     }
   }
 
-  // Each row of the list opens into its members (issue #93). The static row (its link,
-  // native names and notes) becomes the summary of a <details>; the members are drawn by
-  // dist/components/tree/tree.js the first time it opens, so the data loads only when a row is opened.
+  // Each row of the list opens into its members (issue #93) when it has any to show; a row
+  // without them is a plain outline row with nothing to open, as in the tree (owner,
+  // 2026-12-13). data-opens (family_row() in tools/components/family_list.py) says what a row
+  // opens into: "members" (its Glottolog members) or "trees" (only other sources' trees,
+  // which dist/components/tree/tree.js leaves out while conditions are set). The static row
+  // (its link, native names and notes) becomes the summary of a <details>; the members are
+  // drawn by dist/components/tree/tree.js the first time it opens, so the data loads only
+  // when a row is opened.
   var rows = [];
-  function openableRows() {
+  function outlineRows() {
     if (!window.LangLogTree) return;
     root.querySelectorAll('.explore-view li[data-root]').forEach(function (li) {
-      var box = el('details', { class: 'tree-node' }),
-        sum = el('summary');
-      while (li.firstChild) sum.appendChild(li.firstChild);
-      box.appendChild(sum);
-      li.appendChild(box);
-      li.classList.add('openable');
-      var row = { box: box, id: li.dataset.root, drawn: null };
+      var row = { li: li, id: li.dataset.root, opens: li.dataset.opens, box: null, drawn: null };
+      li.classList.add('outline-row');
+      shape(row, opensWith(row, false));
+      rows.push(row);
+    });
+  }
+  // Whether a row has members to show, with conditions set (on) or not.
+  function opensWith(row, on) {
+    return row.opens === 'members' || (row.opens === 'trees' && !on);
+  }
+  // Draw a row as one that opens (a <details>) or as a plain row, keeping its content.
+  function shape(row, openable) {
+    var box = el(openable ? 'details' : 'div', {
+        class: openable ? 'tree-node' : 'tree-node tree-leaf',
+      }),
+      line = openable ? el('summary') : el('div', { class: 'tree-row' }),
+      from = row.box ? row.box.firstChild : row.li;
+    while (from.firstChild) line.appendChild(from.firstChild);
+    box.appendChild(line);
+    if (row.box) row.box.replaceWith(box);
+    else row.li.appendChild(box);
+    row.box = box;
+    row.drawn = null;
+    if (openable)
       box.addEventListener('toggle', function () {
         if (box.open && !row.drawn) fill(row);
       });
-      rows.push(row);
-    });
   }
   function fill(row) {
     var drawn = window.LangLogTree.members(row.id).then(function (kids) {
@@ -638,9 +658,15 @@
       console.error(e);
     });
   }
-  // Conditions changed: close every opened row, so it is drawn again with the new ones.
-  function closeRows() {
+  // Conditions changed (on: some are set): close every opened row, so it is drawn again with
+  // the new ones, and let only the rows with members to show open.
+  function closeRows(on) {
     rows.forEach(function (row) {
+      var openable = opensWith(row, on);
+      if (openable !== (row.box.tagName === 'DETAILS')) {
+        shape(row, openable);
+        return;
+      }
       if (!row.drawn) return;
       row.drawn = null;
       row.box.open = false;
@@ -916,7 +942,7 @@
 
   // The rows open, the views show and the tree works even when the feature data cannot
   // load.
-  openableRows();
+  outlineRows();
   showViews();
   Promise.all([
     get(BASE + 'data/features/languages.json'),

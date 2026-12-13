@@ -15,17 +15,6 @@
 .hf-intro {
   margin: 0 0 12px;
 }
-.hf-task-label {
-  display: block;
-  font-size: 11px;
-  font-weight: 600;
-}
-.hf-task {
-  margin-top: 6px;
-  font-size: 12px;
-  min-height: 42px;
-  background: var(--bg);
-}
 .hf-links {
   display: flex;
   flex-wrap: wrap;
@@ -46,12 +35,24 @@
   padding: 12px 0;
   border-top: 1px solid var(--muted);
 }
-.hf-model > a {
+/* The task stays to the right of the name; a long name wraps instead. */
+.hf-model-name {
+  display: flex;
+  align-items: baseline;
+  column-gap: 8px;
+}
+.hf-model-name a {
   font-size: 12px;
   font-weight: 600;
   overflow-wrap: anywhere;
   line-height: 1.6;
-  display: block;
+  min-width: 0;
+}
+.hf-model-task {
+  flex: none;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--muted);
 }
 .hf-tags {
   display: flex;
@@ -90,13 +91,6 @@
   .hf-models {
     padding: 14px 12px;
   }
-  .hf-task-label {
-    font-size: 15px;
-  }
-  .hf-task {
-    font-size: 16px;
-    min-height: 48px;
-  }
   .hf-browse {
     font-size: 15px;
     min-height: 44px;
@@ -107,11 +101,14 @@
     font-size: 14px;
     line-height: 1.7;
   }
-  .hf-model > a {
+  .hf-model-name a {
     font-size: 16px;
     line-height: 1.6;
     min-height: 44px;
     padding: 7px 0;
+  }
+  .hf-model-task {
+    font-size: 13px;
   }
   .hf-tags span,
   .hf-model small {

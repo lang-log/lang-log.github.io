@@ -68,6 +68,11 @@
 .tree-node > summary {
   list-style: none;
   cursor: pointer;
+}
+/* A record with members opens (summary); a record without them is a plain row (.tree-row in
+   a .tree-leaf, dist/components/tree/tree.js), laid out the same, with no marker. */
+.tree-node > summary,
+.tree-leaf > .tree-row {
   padding: 10px 9px;
   border-radius: 4px;
   display: flex;
@@ -80,12 +85,17 @@
 .tree-node > summary::-webkit-details-marker {
   display: none;
 }
-.tree-node > summary::before {
+.tree-node > summary::before,
+.tree-leaf > .tree-row::before {
   content: '▸';
   font-size: 12px;
   color: var(--muted);
   flex-shrink: 0;
   width: 10px;
+}
+/* An empty marker keeps a row without members in line with its siblings. */
+.tree-leaf > .tree-row::before {
+  content: '';
 }
 .tree-node[open] > summary::before {
   content: '▾';
@@ -99,7 +109,8 @@
     outline-offset: -1px;
   }
 }
-.tree-node.selected-node > summary {
+.tree-node.selected-node > summary,
+.tree-node.selected-node > .tree-row {
   outline: 1px solid var(--ink);
   outline-offset: -1px;
 }
@@ -200,7 +211,8 @@
     padding-inline-start: 12px;
     margin-inline-start: 9px;
   }
-  .tree-node > summary {
+  .tree-node > summary,
+  .tree-leaf > .tree-row {
     gap: 6px;
   }
   .native-inline {
@@ -321,14 +333,16 @@
     padding: 10px 8px 30px;
     overscroll-behavior: contain;
   }
-  .tree-node > summary {
+  .tree-node > summary,
+  .tree-leaf > .tree-row {
     min-height: 50px;
     padding: 12px 8px;
     flex-wrap: wrap;
     gap: 5px 8px;
     line-height: 1.5;
   }
-  .tree-node > summary::before {
+  .tree-node > summary::before,
+  .tree-leaf > .tree-row::before {
     font-size: 16px;
     width: 12px;
   }
@@ -502,19 +516,21 @@
   }
 }
 /* Inside a card of the top-page list, every level fits the card's width and wraps. */
-.home-section .record-links > li.openable .tree-node {
+.home-section .record-links > li.outline-row .tree-node {
   min-width: 0;
 }
-.home-section .record-links > li.openable .tree-node > summary > * {
+.home-section .record-links > li.outline-row .tree-node > summary > *,
+.home-section .record-links > li.outline-row .tree-leaf > .tree-row > * {
   min-width: 0;
 }
-.home-section .record-links > li.openable > .tree-node > summary {
+.home-section .record-links > li.outline-row > .tree-node > summary,
+.home-section .record-links > li.outline-row > .tree-leaf > .tree-row {
   flex-wrap: nowrap;
   padding: 12px;
   border-bottom: 0;
   line-height: 1.5;
 }
-.home-section .record-links > li.openable > .tree-node > .node-children {
+.home-section .record-links > li.outline-row > .tree-node > .node-children {
   padding-block-end: 8px;
   margin-inline-end: 12px;
 }

@@ -44,12 +44,13 @@ from components.header import header
 from components.hf_models import hf_html
 from components.ipa_chart import consonant_table, vowel_chart
 from components.materials_table import materials_table
-from components.source_credit import NEW_TAB, credit_line, source_credit
+from components.source_credit import credit_line, source_credit
+from components.source_switch import first_by_source_order, source_switch
 from components.tree import atlas_html
 from locations import DIST, ROOT
 from pwa import head_tags as pwa_head
 from security_policy import HEAD as SECURITY_HEAD
-from site_brand import SITE_NAME_META, TITLE_SUFFIX, icon_links
+from site_brand import NEW_TAB, SITE_NAME_META, TITLE_SUFFIX, icon_links
 import csv
 import json
 import re
@@ -625,15 +626,41 @@ def society_html(f):
 
 
 def vitality_html(f):
-    # Each source's own scale, side by side, never merged (.claude/rules/data.md).
+    # Each source's own scale, never merged (.claude/rules/data.md): one source at a time,
+    # the most trusted first, with the source switch.
     rows = []
     if f["endangerment"]:
         rows.append((sentence_case(f["endangerment"]["value"]), "glottolog"))
     if f["linguameta"] and f["linguameta"]["endangerment"]:
         rows.append((f["linguameta"]["endangerment"], "linguameta"))
-    return data_table(
-        ["Endangerment", "Source"],
-        [([f"<span>{escape(v)}</span>", escape(SOURCE_TITLES[sid])], "") for v, sid in rows],
+    head = ["Endangerment", "Source"]
+    if not rows:
+        return data_table(head, [])
+    return source_switch(
+        "endangerment",
+        "Source",
+        [
+            (
+                sid,
+                SOURCE_TITLES[sid],
+                data_table(head, [([f"<span>{escape(v)}</span>", escape(SOURCE_TITLES[sid])], "")]),
+            )
+            for v, sid in first_by_source_order("endangerment", rows, lambda r: r[1])
+        ],
+    )
+
+
+def inventory_html(x):
+    """One phoneme inventory: its link, the consonant table, the vowel trapezoid, the tones."""
+    tones = escape(" ".join(x["tones"])) or EMPTY
+    return (
+        '<section class="ipa-inventory"><h3>'
+        f'<a class="notranslate" href="https://phoible.org/inventories/view/{escape(x["inventory"])}" '
+        f'target="_blank" rel="noopener noreferrer">{escape(x["contributor"])} {escape(x["inventory"])} ↗</a></h3>'
+        f"<h4>Consonants</h4>{consonant_table(x['consonants']) or f'<p>{EMPTY}</p>'}"
+        f"<h4>Vowels</h4>{vowel_chart(x['vowels']) or f'<p>{EMPTY}</p>'}"
+        f'<h4>Tones</h4><p class="notranslate" dir="ltr">{tones}</p>'
+        "</section>"
     )
 
 
@@ -649,18 +676,19 @@ def features_html(n, f):
         ]
     )
     # The charts are too wide for a cell of the facts table, so each gets its own heading.
-    for x in f["phonemes"]:
-        tones = escape(" ".join(x["tones"])) or EMPTY
-        out += (
-            '<section class="ipa-inventory"><h3>'
-            f'<a class="notranslate" href="https://phoible.org/inventories/view/{escape(x["inventory"])}" '
-            f'target="_blank" rel="noopener noreferrer">{escape(x["contributor"])} {escape(x["inventory"])} ↗</a></h3>'
-            f"<h4>Consonants</h4>{consonant_table(x['consonants']) or f'<p>{EMPTY}</p>'}"
-            f"<h4>Vowels</h4>{vowel_chart(x['vowels']) or f'<p>{EMPTY}</p>'}"
-            f'<h4>Tones</h4><p class="notranslate" dir="ltr">{tones}</p>'
-            "</section>"
+    # One inventory at a time, the most trusted source first, with the source switch.
+    if f["phonemes"]:
+        out += source_switch(
+            "phonemes",
+            "Source",
+            [
+                (x["inventory"], f"{x['contributor']} {x['inventory']}", inventory_html(x))
+                for x in first_by_source_order(
+                    "phonemes", f["phonemes"], lambda x: x["contributor"]
+                )
+            ],
         )
-    if not f["phonemes"]:
+    else:
         out += facts_table([("Consonants", ""), ("Vowels", ""), ("Tones", "")])
     seen = {}
     for w in n.get("wals") or []:
@@ -925,6 +953,7 @@ def page_scripts(up):
             asset("tree", "js"),
             asset("explorer", "js"),
             asset("list-view", "js"),
+            asset("source-switch", "js"),
             asset("record-page", "js"),
         ]
     )
@@ -944,6 +973,7 @@ def page(depth, title, body):
         + script("theme-toggle", up)
         + f'<script src="{up}i18n.js"></script>'
         + script("language-menu", up)
+        + script("shortcuts", up)
         + script("map", up, " defer")
         + "</head>"
         '<body class="variant-page">'

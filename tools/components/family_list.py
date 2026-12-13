@@ -1,15 +1,21 @@
 """The List view of the top page (dist/components/family-list/): the top-level records
 under their continents. dist/components/explorer/explorer.js opens a row into its members
-and hides the rows no matching language belongs to (data-root)."""
+(data-opens) and hides the rows no matching language belongs to
+(data-root)."""
 
 from html import escape
 
 
-def family_row(root, href, name, native="", meta=""):
+def family_row(root, href, name, native="", meta="", opens=""):
     """One top-level record: its name linked to its page, then its native names and its
-    notes (`native`, `meta`: plain text, left out when empty)."""
+    notes (`native`, `meta`: plain text, left out when empty). `opens`: what the row opens
+    into, "members" (its Glottolog members), "trees" (only other sources' trees) or ""
+    (nothing)."""
     return (
-        f'<li data-root="{escape(root)}"><a href="{escape(href)}">{escape(name)}</a>'
+        f'<li data-root="{escape(root)}"'
+        + (f' data-opens="{escape(opens)}"' if opens else "")
+        + ">"
+        + f'<a href="{escape(href)}">{escape(name)}</a>'
         + (f' <span class="native-inline" dir="auto">{escape(native)}</span>' if native else "")
         + (f' <span class="rowmeta">{escape(meta)}</span>' if meta else "")
         + "</li>"

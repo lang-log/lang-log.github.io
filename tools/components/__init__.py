@@ -49,9 +49,11 @@ STYLES = [
     "map",
     "data-table",
     "ipa-chart",
+    "source-switch",
     "site-icon",
     "conditions-panel",
     "list-view",
+    "shortcuts",
     "signs-and-scripts",
     "record-page",
 ]
