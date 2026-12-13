@@ -183,7 +183,6 @@ text:
     classification_according_to_lang_log: "Lang Log에 따른 분류"
     according_to: "출처:"
     according_to_glottolog_version: "Glottolog {version}에 따름"
-    name_in_this_language: "이 언어로 된 이름"
     names: "이름"
     no_alternate_names_recorded: "다른 이름이 기록되어 있지 않습니다."
     no_child_records_imported: "하위 기록을 가져오지 않았습니다."
