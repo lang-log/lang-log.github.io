@@ -19,7 +19,7 @@
 }
 .wm-count {
   margin: 0 0 10px;
-  font-size: 13px;
+  font-size: var(--font-size-paragraph);
   font-weight: 600;
 }
 .wm-legend .wm-selectall {
@@ -31,20 +31,20 @@
   flex-direction: column;
   align-items: stretch;
   gap: 5px;
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   font-weight: 600;
   margin: 0 0 6px;
   padding: 0;
   cursor: default;
 }
 .wm-conds-title {
-  font-size: 13px;
+  font-size: var(--font-size-paragraph);
   margin: 16px 0 8px;
   padding-top: 12px;
   border-top: 1px solid var(--muted);
 }
 .wm-empty {
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
   margin: 0 0 8px;
 }
@@ -75,7 +75,7 @@
 }
 .wm-remove {
   border: 0;
-  font-size: 18px;
+  font-size: var(--font-size-paragraph);
   line-height: 1;
   padding: 6px 9px;
   min-height: 36px;
@@ -87,7 +87,7 @@
   margin: 6px 0;
 }
 .wm-join button {
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
   padding: 5px 12px;
   border-radius: 0;
   min-height: 32px;
@@ -111,7 +111,7 @@
 .wm-add {
   width: 100%;
   margin-top: 10px;
-  font-size: 13px;
+  font-size: var(--font-size-paragraph);
   min-height: 40px;
   border-style: dashed;
 }
@@ -121,7 +121,7 @@
 /* NOT next to a condition's feature menu: pressed, the condition leaves out what it matches
    (dist/components/explorer/explorer.js condBox). Drawn like the AND / OR buttons. */
 .wm-not {
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
   padding: 5px 9px;
   min-height: 36px;
 }
@@ -144,7 +144,7 @@
   flex-direction: column;
   align-items: stretch;
   gap: 4px;
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   font-weight: 600;
   cursor: default;
 }

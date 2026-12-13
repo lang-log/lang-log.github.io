@@ -17,7 +17,7 @@
   padding: 28px 0 8px;
 }
 .home-more h2 {
-  font-size: 14px;
+  font-size: var(--font-size-subheading);
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--muted);
@@ -28,14 +28,14 @@
   padding-inline-start: 18px;
 }
 .home-more li {
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.8;
 }
 .home-page footer {
   max-width: 1080px;
   margin: 0 auto;
   padding: 22px 34px 30px;
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
 }
 @media (max-width: 700px) {
   .home-main {
@@ -43,7 +43,7 @@
   }
   .home-page footer {
     padding: 20px 16px 26px;
-    font-size: 12px;
+    font-size: var(--font-size-paragraph);
   }
   .home-page footer a {
     display: inline-block;
@@ -58,13 +58,13 @@
 }
 .sources-scope p,
 .sources-scope li {
-  font-size: 15px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.7;
   max-width: 80ch;
 }
 @media (max-width: 700px) {
   .sources-scope p,
   .sources-scope li {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
   }
 }

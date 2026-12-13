@@ -15,7 +15,7 @@ header details.langmenu > summary {
   display: flex;
   align-items: center;
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
   color: var(--ink);
   border: 1px solid var(--muted);
   border-radius: 999px;
@@ -67,7 +67,7 @@ header details.langmenu > summary::after {
   border: 0;
   border-radius: 6px;
   padding: 7px 10px;
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
   color: var(--ink);
   background: transparent;
   min-height: 0;

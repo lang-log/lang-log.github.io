@@ -4,7 +4,7 @@
    the release Markdown, cleaned to plain formatting tags. */
 .release-all {
   margin: 0 0 8px;
-  font-size: 15px;
+  font-size: var(--font-size-paragraph);
 }
 .releases {
   list-style: none;
@@ -24,7 +24,7 @@
   align-items: center;
   gap: 4px 10px;
   margin: 0 0 6px;
-  font-size: 22px;
+  font-size: var(--font-size-heading);
 }
 .release-badge {
   display: inline-block;
@@ -32,7 +32,7 @@
   border: 1px solid var(--primary);
   border-radius: 999px;
   color: var(--primary);
-  font-size: 13px;
+  font-size: var(--font-size-paragraph);
   font-weight: normal;
 }
 .release-badge.release-pre {
@@ -45,10 +45,10 @@
 .release-meta {
   margin: 0 0 10px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
 }
 .release-notes {
-  font-size: 15px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.6;
 }
 .release-plain {
@@ -81,7 +81,7 @@
 }
 .release h3 {
   margin: 14px 0 4px;
-  font-size: 15px;
+  font-size: var(--font-size-subheading);
 }
 .release-assets {
   margin: 0 0 10px;

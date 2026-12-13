@@ -111,6 +111,15 @@
     Arial, Helvetica, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic',
     sans-serif;
 }
+/* Font sizes. The site has three sizes and no others (the owner's rule; .claude/rules/fonts.md):
+   large headings, small headings and paragraph text. Every font-size in every component is one of
+   these. The paragraph size is 16px so text fields are not zoomed in on iPhone (research-aide
+   web-browsers.md). */
+:root {
+  --font-size-heading: 32px;
+  --font-size-subheading: 20px;
+  --font-size-paragraph: 16px;
+}
 body [lang] {
   font-family: var(--font);
 }
@@ -125,7 +134,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font);
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
   /* Long words and addresses wrap instead of widening the page (research-aide web-browsers.md);
      break-word keeps table columns at their natural minimum width. */
   overflow-wrap: break-word;
@@ -167,7 +176,7 @@ a {
 h1 {
   font-family: var(--font);
   font-weight: 400;
-  font-size: clamp(36px, 4vw, 60px);
+  font-size: var(--font-size-heading);
   letter-spacing: -2px;
   line-height: 1;
   margin: 0 0 16px;
@@ -187,7 +196,7 @@ select {
   background: var(--bg);
   border-radius: 4px;
   color: var(--ink);
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
 }
 dialog {
   border: 1px solid var(--muted);
@@ -203,16 +212,16 @@ dialog::backdrop {
   backdrop-filter: blur(5px);
 }
 dialog h2 {
-  font: 40px/1.1 var(--font);
+  font: var(--font-size-heading)/1.1 var(--font);
   letter-spacing: -1px;
 }
 dialog h3 {
-  font-size: 14px;
+  font-size: var(--font-size-subheading);
   margin-top: 26px;
 }
 dialog p,
 dialog li {
-  font-size: 13px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.8;
   color: var(--muted);
 }
@@ -248,7 +257,7 @@ dialog li {
 /* Mobile readability: preserve section order and the existing outline/chart UI. */
 @media (max-width: 700px) {
   body {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
     line-height: 1.6;
   }
   dialog {
@@ -256,10 +265,10 @@ dialog li {
     overflow-wrap: anywhere;
   }
   dialog h2 {
-    font-size: 34px;
+    font-size: var(--font-size-heading);
   }
   dialog h3 {
-    font-size: 18px;
+    font-size: var(--font-size-subheading);
   }
 }
 /* Motion (dist/components/figures/figures.js): bars grow from zero and numbers count up when they scroll into

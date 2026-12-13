@@ -16,7 +16,7 @@
 }
 .home-by {
   margin: 12px 0 30px;
-  font-size: 16px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
   letter-spacing: 0.5px;
 }
@@ -32,7 +32,7 @@
   }
 }
 .home-intro .sub {
-  font-size: 15px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.7;
   max-width: 40em;
   color: var(--muted);

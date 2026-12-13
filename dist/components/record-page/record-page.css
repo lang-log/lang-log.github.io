@@ -11,7 +11,7 @@
   overflow: visible;
 }
 .variant-page h1 {
-  font-size: clamp(30px, 5vw, 48px);
+  font-size: var(--font-size-heading);
   line-height: 1.2;
   overflow-wrap: anywhere;
   letter-spacing: -1px;
@@ -19,20 +19,20 @@
 /* The other names under a record's name (aliases_html() in tools/build_paths.py). */
 .variant-page .aliases {
   margin: 4px 0 0;
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.5;
   color: var(--muted);
 }
 .variant-page h2 {
-  font: 26px var(--font);
+  font: var(--font-size-heading) var(--font);
   margin: 0 0 16px;
 }
 .variant-page h3 {
-  font-size: 17px;
+  font-size: var(--font-size-subheading);
 }
 .variant-page p,
 .variant-page li {
-  font-size: 16px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.7;
 }
 .variant-page .meta {
@@ -57,14 +57,14 @@
   border-radius: 5px;
   text-decoration: none;
   min-height: 46px;
-  font-size: 16px;
+  font-size: var(--font-size-paragraph);
 }
 .variant-page section {
   padding: 24px 0;
   overflow-wrap: anywhere;
 }
 .variant-page .evidence-card {
-  font-size: 16px;
+  font-size: var(--font-size-paragraph);
 }
 .variant-page .record-links {
   display: grid;
@@ -102,22 +102,22 @@
   color: var(--muted);
 }
 .variant-page .v-glyphs {
-  font-size: 36px;
+  font-size: var(--font-size-heading);
 }
 .variant-page .note,
 .variant-page .small-disclaimer {
-  font-size: 15px;
+  font-size: var(--font-size-paragraph);
 }
 .variant-page details > summary {
   cursor: pointer;
   padding: 12px 0;
-  font-size: 17px;
+  font-size: var(--font-size-subheading);
 }
 .variant-page a {
   overflow-wrap: anywhere;
 }
 .variant-page header .tools > a {
-  font-size: 15px;
+  font-size: var(--font-size-paragraph);
 }
 .node-detail-link {
   display: inline-block;
@@ -136,14 +136,14 @@
     grid-template-columns: 1fr;
   }
   .variant-page .meta {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
   }
   .variant-page h1 {
     letter-spacing: 0;
   }
   .variant-page p,
   .variant-page li {
-    font-size: 17px;
+    font-size: var(--font-size-paragraph);
   }
 }
 /* Record pages after the merge with the atlas (tools/build_paths.py): the branch tree and the
@@ -163,7 +163,7 @@
   margin: 16px 0 8px;
 }
 .variant-page .show-tree {
-  font-size: 16px;
+  font-size: var(--font-size-paragraph);
   padding: 12px 16px;
   min-height: 46px;
 }
@@ -193,12 +193,12 @@ body > .domain-nav {
   }
 }
 .variant-page .toolbar details > summary {
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   padding: 6px 7px;
 }
 @media (max-width: 700px) {
   .variant-page .toolbar details > summary {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
     min-height: 44px;
     padding: 10px 8px;
   }
