@@ -1,0 +1,35 @@
+/* The icon of another site after a link's text (site_link() in
+   tools/components/site_icon.py; dist/components/hf-models/hf-models.js writes the same
+   markup). The icons are the sites' own favicons in dist/site-icons/. */
+.site-link {
+  text-decoration: underline;
+}
+.site-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  margin-inline-start: 0.3em;
+  vertical-align: -0.125em;
+  background: center / contain no-repeat;
+}
+.site-icon-huggingface {
+  background-image: url('../../site-icons/huggingface.png');
+}
+.site-icon-clarin {
+  background-image: url('../../site-icons/clarin.png');
+}
+.site-icon-universal-dependencies {
+  background-image: url('../../site-icons/universal-dependencies.png');
+}
+.site-icon-github {
+  background-image: url('../../site-icons/github.svg');
+}
+/* GitHub's mark is drawn dark; in the dark theme it is turned light, as GitHub does. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .site-icon-github {
+    filter: invert(1);
+  }
+}
+:root[data-theme='dark'] .site-icon-github {
+  filter: invert(1);
+}

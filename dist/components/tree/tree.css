@@ -499,7 +499,11 @@
     font-size: 15px;
   }
 }
-.home-section .record-links > li.openable > .tree-node {
+/* Inside a card of the top-page list, every level fits the card's width and wraps. */
+.home-section .record-links > li.openable .tree-node {
+  min-width: 0;
+}
+.home-section .record-links > li.openable .tree-node > summary > * {
   min-width: 0;
 }
 .home-section .record-links > li.openable > .tree-node > summary {
@@ -507,9 +511,6 @@
   padding: 12px;
   border-bottom: 0;
   line-height: 1.5;
-}
-.home-section .record-links > li.openable > .tree-node > summary > * {
-  min-width: 0;
 }
 .home-section .record-links > li.openable > .tree-node > .node-children {
   padding-block-end: 8px;

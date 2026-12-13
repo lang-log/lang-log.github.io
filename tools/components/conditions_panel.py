@@ -11,8 +11,7 @@ def conditions_html(total):
         '<div class="explore-filter wm-legend">'
         f'<p id="count" class="wm-count">Showing {total} of {total} languages</p>'
         '<div class="explore-colour" hidden><label class="wm-colour">Colour by <span id="colour-slot"></span></label>'
-        # Sets the Latitude and Longitude conditions to the part of the map in view.
-        '<button type="button" id="use-area" class="wm-add">Use the area in view</button></div>'
+        "</div>"
         '<h3 class="wm-conds-title">Conditions</h3>'
         '<div id="conditions"></div>'
         # Shown by dist/components/explorer/explorer.js once there are two conditions; empty = AND / OR as set.

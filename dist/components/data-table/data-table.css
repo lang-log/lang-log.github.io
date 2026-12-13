@@ -41,10 +41,6 @@
   padding: 0;
   font-size: 16px;
 }
-.variant-page .data-table .name-list {
-  margin: 8px 0 0;
-  padding-inline-start: 18px;
-}
 .variant-page .data-table .conflict-witness,
 .variant-page .data-table .small-disclaimer {
   display: block;
@@ -72,9 +68,6 @@
   }
   .variant-page .data-table:not(.facts-table) td:first-child {
     border-top: 0;
-  }
-  .variant-page .data-table:not(.facts-table) .data-empty {
-    display: none;
   }
   .variant-page .data-table .data-label {
     display: block;

@@ -39,6 +39,6 @@ def page(title, body, up, scripts=()):
         + '</head><body class="info-page">\n'
         + header(up or "./", up)
         + "\n"
-        f'<main class="info-main"><h1>{escape(title)}</h1>{body}</main>\n' + footer() + "\n"
+        f'<main class="info-main"><h1>{escape(title)}</h1>{body}</main>\n' + footer(up) + "\n"
         "</body></html>\n"
     )

@@ -915,47 +915,6 @@
     });
   }
 
-  // "Use the area in view": the part of the map in view as a Latitude and a Longitude
-  // condition, worked back from the map's Web Mercator units (tools/components/map.py:
-  // x = SCALE * longitude, y = -SCALE * ln(tan(pi / 4 + latitude / 2)), with the world
-  // WORLD_W = 2 * pi * SCALE wide, as data-world gives it).
-  function useArea() {
-    if (!svg.__lmap) return;
-    var v = svg.__lmap.view(),
-      world = parseFloat((svg.getAttribute('data-world') || '').split(' ')[2]),
-      scale = world / (2 * Math.PI),
-      deg = 180 / Math.PI,
-      lat = function (y) {
-        return Math.round((2 * Math.atan(Math.exp(-y / scale)) - Math.PI / 2) * deg * 100) / 100;
-      },
-      lon = function (x) {
-        return Math.round((((((x / scale) * deg + 180) % 360) + 360) % 360) - 180);
-      };
-    var add = [{ id: 'lat', lo: lat(v.y + v.h), hi: lat(v.y) }];
-    // A view as wide as the world or wider holds every longitude.
-    if (v.w < world) add.push({ id: 'lon', lo: lon(v.x), hi: lon(v.x + v.w) });
-    conds = conds.filter(function (c) {
-      return c.id !== 'lat' && c.id !== 'lon';
-    });
-    if (conds.length) conds[0].or = false;
-    Promise.all([load('lat'), load('lon')]).then(function () {
-      add.forEach(function (a) {
-        conds.push({
-          id: a.id,
-          or: false,
-          not: false,
-          shown: new Set(),
-          lo: a.lo,
-          hi: a.hi,
-          text: '',
-          ref: '',
-        });
-      });
-      renderConds();
-      update();
-    });
-  }
-
   // The rows open, the views show and the tree works even when the feature data cannot
   // load.
   openableRows();
@@ -1014,7 +973,6 @@
       $('colour').addEventListener('change', function () {
         setColour(this.value).then(update);
       });
-      $('use-area').addEventListener('click', useArea);
       $('add-condition').addEventListener('click', function () {
         conds.push({
           id: '',
