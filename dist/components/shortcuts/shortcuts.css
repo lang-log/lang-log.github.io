@@ -1,0 +1,69 @@
+/* The list of keyboard shortcuts (dialog.shortcuts), written and opened with "?" by
+   dist/components/shortcuts/shortcuts.js. Its On / Off switch is the view switch (.seg,
+   dist/components/view-switch/). */
+dialog.shortcuts {
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px 20px;
+  max-width: min(420px, calc(100vw - 32px));
+  max-height: 80vh;
+  max-height: 80dvh;
+  overflow-y: auto;
+}
+dialog.shortcuts h2 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+dialog.shortcuts h3 {
+  margin: 14px 0 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+/* The box itself takes the focus when it opens, so no button looks chosen. */
+dialog.shortcuts:focus {
+  outline: none;
+}
+/* Both tables share the key column's width, so their labels line up. */
+dialog.shortcuts table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+}
+dialog.shortcuts th,
+dialog.shortcuts td {
+  padding: 4px 0;
+  text-align: start;
+  font-weight: normal;
+  vertical-align: baseline;
+}
+dialog.shortcuts th {
+  padding-inline-end: 16px;
+  white-space: nowrap;
+  width: 6em;
+}
+dialog.shortcuts td span + span {
+  margin-inline-start: 12px;
+}
+dialog.shortcuts kbd {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 13px;
+  text-align: center;
+  box-sizing: border-box;
+}
+.shortcuts-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}

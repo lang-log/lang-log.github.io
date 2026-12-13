@@ -38,6 +38,8 @@
 //   while the point is outside the map. Every map that mounts this script shows the same box.
 //   While the box is open, its point is drawn larger, over the others and with a ring
 //   (.lmap-picked), so it stands out among crowded points; the PNG leaves the mark out.
+//   With a mouse or pen, the point under the pointer (the same reach) shows the same names,
+//   without links, in a label next to it (.lmap-tip) until the pointer moves away.
 // - Stepping through points (issue #94): the < and > buttons glide to the previous or next
 //   point, west to east, and show its box. A key entry under the map (data-points, a
 //   selector written by build_paths.py) or a legend entry of the top page's map
@@ -63,6 +65,7 @@
   var HASH = '#map-view'; // address of the map view
   var TAP_PX = 14; // how far from a point (screen pixels) a tap still hits it
   var DRAG_PX = 4; // how far (screen pixels) a press may move and still be a tap
+  var TIP_GAP_PX = 10; // gap (screen pixels) between a hovered point and its label, and the map's edge
   // Radius on screen (CSS pixels) of a member point, at every zoom, on every map.
   var POINT_PX = 4;
   // On a map narrower than NARROW_MAP_PX (CSS pixels), points are NARROW_SHARE of that size,
@@ -81,7 +84,7 @@
   // glide to it is visible even from the whole world.
   var FOCUS_SHARE = 4;
   // The point whose box is open is drawn PICK_SHARE times its size, on top of the others, with
-  // the ring of .lmap-picked (dist/record.css), so it can be told apart among crowded points.
+  // the ring of .lmap-picked (dist/components/record-page/record-page.css), so it can be told apart among crowded points.
   var PICK_SHARE = 1.8;
   var PICKED = 'lmap-picked';
   // Width of the PNG in pixels, on every screen (the owner's request, 2026-11-28: a phone gave
@@ -178,7 +181,7 @@
   var ICON_OPEN = 'M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4';
   var ICON_CLOSE = 'M3.5 3.5l9 9M12.5 3.5l-9 9';
   // The bar's symbols are drawn, not typed, so they look the same in every font and browser
-  // (the owner's request, 2026-11-23). PREV, NEXT and RESET point left or right; record.css
+  // (the owner's request, 2026-11-23). PREV, NEXT and RESET point left or right; record-page.css
   // mirrors them on right-to-left pages, as the < and > characters were mirrored there.
   var ICON_ZOOM_IN = 'M8 3v10M3 8h10';
   var ICON_ZOOM_OUT = 'M3 8h10';
@@ -642,6 +645,7 @@
       glideTo(zoomed(e.shiftKey ? 1 / STEP : STEP, p[0], p[1]), STEP_MS);
     });
     svg.setAttribute('tabindex', '0');
+    svg.setAttribute('data-shortcut', 'map');
     svg.addEventListener('keydown', function (e) {
       var d = view.w * 0.15,
         used = true;
@@ -673,9 +677,11 @@
     var bar = document.createElement('div');
     bar.className = 'lmap-tools';
     // Every button shows an icon and carries its label for screen readers and as a tooltip.
-    function toolButton(path, text, onClick) {
+    // `shortcut` names the keyboard shortcut that presses it (dist/components/shortcuts/).
+    function toolButton(path, text, onClick, shortcut) {
       var btn = document.createElement('button');
       btn.type = 'button';
+      if (shortcut) btn.setAttribute('data-shortcut', shortcut);
       btn.appendChild(icon(path));
       btn.setAttribute('aria-label', text);
       btn.title = text;
@@ -713,7 +719,7 @@
     }
     // Two buttons in one box with a line between them, [ - | + ] and [ < | > ] (the owner's
     // requests, 2026-11-23); each half stays its own button, for the keyboard and screen
-    // readers (record.css draws the box).
+    // readers (record-page.css draws the box).
     function pair(className, first, second) {
       var box = document.createElement('span');
       box.className = className;
@@ -740,17 +746,28 @@
       );
     pair(
       'lmap-pair lmap-step',
-      toolButton(ICON_PREV, 'Previous point', function () {
-        step(-1);
-      }),
-      toolButton(ICON_NEXT, 'Next point', function () {
-        step(1);
-      }),
+      toolButton(
+        ICON_PREV,
+        'Previous point',
+        function () {
+          step(-1);
+        },
+        'previous-point',
+      ),
+      toolButton(
+        ICON_NEXT,
+        'Next point',
+        function () {
+          step(1);
+        },
+        'next-point',
+      ),
     );
     bar.appendChild(downloadMenu());
     var fullBtn = document.createElement('button');
     fullBtn.type = 'button';
     fullBtn.className = 'lmap-full-btn';
+    fullBtn.setAttribute('data-shortcut', 'map-view');
     bar.appendChild(fullBtn);
     function label(open) {
       var t = open ? 'Close map view' : 'Map view';
@@ -769,7 +786,7 @@
     wrap.appendChild(bar);
     // The key under the map (written by build_paths.py on record pages, filled by
     // dist/components/explorer/explorer.js on the top page) moves into the box with it, so the map view shows it
-    // too (record.css places it over the map there).
+    // too (record-page.css places it over the map there).
     var key = wrap.parentNode.querySelector(':scope > .lmap-key');
     if (key) wrap.appendChild(key);
     // Each key entry that names its points becomes a button that steps through them; run
@@ -824,7 +841,7 @@
       schedule();
     }
     // The map view's buttons, key and lines keep their size on the screen when the browser
-    // zooms (dist/record.css). The scale is the window's longer side over --lmap-screen-base,
+    // zooms (dist/components/record-page/record-page.css). The scale is the window's longer side over --lmap-screen-base,
     // or 1 where the stylesheet sets no base (touch screens). --lmap-screen-grow is the part
     // above 1 (zoomed out: lengths are multiplied) and --lmap-screen-shrink the part below 1
     // (zoomed in: the boxes are shrunk with transform), so neither the browser's smallest font
@@ -968,10 +985,10 @@
           }
           pop.textContent = '';
           var list = document.createElement('ul');
-          list.className = 'notranslate';
           rs.forEach(function (r) {
             var li = document.createElement('li');
             var a = document.createElement(r.url ? 'a' : 'span');
+            a.className = 'lname';
             a.textContent = r.name;
             if (r.url) a.href = r.url;
             li.appendChild(a);
@@ -1009,6 +1026,7 @@
     // Runs after every change of the view (draw()): the open box goes next to its point
     // again, which draw() may have moved to another copy of the world.
     function follow() {
+      if (tipPoint && tip && !tip.hidden) placeTip();
       if (!popAt) return;
       var xy = onScreen(popAt.point),
         r = svg.getBoundingClientRect(),
@@ -1039,6 +1057,86 @@
     svg.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && !full) hidePop();
     });
+
+    // Hover on points: with a mouse or pen, the point nearest the pointer (the same reach as a
+    // tap, nearest()) shows the names of its records in a small label next to it, without
+    // links and without catching the pointer; a click still opens the box above. The label
+    // follows its point when the view moves, and goes when the pointer leaves the point or
+    // the map, presses, or when the point's box is open. Touch has no hover, so taps work as
+    // before.
+    var tip = null,
+      tipPoint = null,
+      tipFrame = 0,
+      hoverAt = null;
+    // Each label gets a number, as each box does (popTap), so names that arrive late are dropped.
+    var tipTurn = 0;
+    function hideTip() {
+      tipTurn++;
+      tipPoint = null;
+      if (tip) tip.hidden = true;
+    }
+    function placeTip() {
+      var xy = onScreen(tipPoint),
+        r = svg.getBoundingClientRect(),
+        b = host.getBoundingClientRect(),
+        inside = xy[0] >= r.left && xy[0] <= r.right && xy[1] >= r.top && xy[1] <= r.bottom;
+      tip.style.visibility = inside ? '' : 'hidden';
+      if (!inside) return;
+      var x = Math.min(xy[0] - b.left + TIP_GAP_PX, b.width - tip.offsetWidth - TIP_GAP_PX);
+      var y = Math.min(xy[1] - b.top + TIP_GAP_PX, b.height - tip.offsetHeight - TIP_GAP_PX);
+      tip.style.left = Math.max(TIP_GAP_PX, x) + 'px';
+      tip.style.top = Math.max(TIP_GAP_PX, y) + 'px';
+    }
+    function showTip(c) {
+      if (c === tipPoint) return;
+      hideTip();
+      tipPoint = c;
+      var turn = tipTurn;
+      records(c.getAttribute('data-g').split(' ').filter(Boolean), root).then(
+        function (rs) {
+          if (turn !== tipTurn) return;
+          if (!tip) {
+            tip = document.createElement('div');
+            tip.className = 'lmap-tip notranslate';
+            // The click box carries the same names as links for every visitor; the label only
+            // repeats them under the mouse.
+            tip.setAttribute('aria-hidden', 'true');
+            host.appendChild(tip);
+          }
+          tip.textContent = '';
+          rs.forEach(function (r) {
+            var line = document.createElement('div');
+            line.textContent = r.name;
+            tip.appendChild(line);
+          });
+          tip.hidden = false;
+          placeTip();
+        },
+        function () {},
+      );
+    }
+    function hover() {
+      tipFrame = 0;
+      var c = hoverAt && nearest(hoverAt[0], hoverAt[1]);
+      if (c && !(popAt && popAt.point === c)) showTip(c);
+      else hideTip();
+    }
+    svg.addEventListener('pointermove', function (e) {
+      if (e.pointerType === 'touch' || e.buttons) {
+        hoverAt = null;
+        hideTip();
+        return;
+      }
+      hoverAt = [e.clientX, e.clientY];
+      // One look for the nearest point per frame, however often the pointer moves.
+      if (!tipFrame) tipFrame = requestAnimationFrame(hover);
+    });
+    function leave() {
+      hoverAt = null;
+      hideTip();
+    }
+    svg.addEventListener('pointerleave', leave);
+    svg.addEventListener('pointerdown', leave);
 
     // Stepping through points: group is the points the < and > buttons go through, west to
     // east (all points until a key or legend entry chooses some), at the index of the last one.
@@ -1088,7 +1186,7 @@
     // points, painted on a canvas with the colours and line widths the page's CSS gives them.
     // A line with non-scaling-stroke (in the CSS, or written on a map file's path) keeps its
     // width on screen, as on the map; any other line is as wide in the units of the map as the
-    // SVG draws it. Every point's outline is non-scaling (dist/record.css).
+    // SVG draws it. Every point's outline is non-scaling (dist/components/record-page/record-page.css).
     var files = {};
     function mapFile(href) {
       if (!files[href])

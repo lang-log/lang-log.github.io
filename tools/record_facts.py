@@ -130,13 +130,19 @@ def cldr_data():
     return aliases, languages, by_language, plurals
 
 
+def cldr_code(iso):
+    """CLDR's code for an ISO 639-3 code: its shortest code (CLDR's "overlong" aliases: jpn
+    is ja). Macrolanguage codes (zh for cmn) are not followed: they stand for more than the
+    one language."""
+    a = cldr_data()[0].get(iso, {})
+    return a["_replacement"] if a.get("_reason") == "overlong" else iso
+
+
 def cldr(iso):
-    """CLDR's facts for an ISO 639-3 code. CLDR names a language by its shortest code (its
-    "overlong" aliases: jpn is ja). CLDR's macrolanguage codes (zh for cmn) are not followed:
-    their figures cover the whole macrolanguage, not the one language."""
-    aliases, languages, by_language, plurals = cldr_data()
-    a = aliases.get(iso, {})
-    code = a["_replacement"] if a.get("_reason") == "overlong" else iso
+    """CLDR's facts for an ISO 639-3 code, under its CLDR code (cldr_code()). CLDR's
+    macrolanguage codes are not followed: their figures cover the whole macrolanguage."""
+    _, languages, by_language, plurals = cldr_data()
+    code = cldr_code(iso)
     scripts = [
         {"script": s, "use": use, "source": "cldr"}
         for key, use in ((code, "main"), (code + "-alt-secondary", "other"))

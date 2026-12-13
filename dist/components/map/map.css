@@ -404,8 +404,10 @@
 .lmap-full .lmap-key > li {
   zoom: var(--lmap-screen-grow);
 }
-/* The records of a tapped point, each linked to its page. */
-.lmap-pop {
+/* The records of a tapped point, each linked to its page, and the label of the point under
+   the mouse (.lmap-tip, the same names without links), which looks the same. */
+.lmap-pop,
+.lmap-tip {
   position: absolute;
   z-index: 2;
   width: max-content;
@@ -419,6 +421,16 @@
   border-radius: 6px;
   font-size: 14px;
   line-height: 1.5;
+}
+/* The label never takes the pointer, so moving on to another point or clicking still
+   reaches the map; it has no close button to leave room for. */
+.lmap-tip {
+  padding-inline: 10px;
+  padding-block: 4px;
+  pointer-events: none;
+}
+.lmap-tip > div {
+  overflow-wrap: anywhere;
 }
 .lmap-pop ul {
   list-style: none;
@@ -446,7 +458,7 @@
   background: none;
   color: var(--ink);
 }
-/* The map's frame, points and key are the record maps' (record.css); this box only holds
+/* The map's frame, points and key are the record maps' (dist/components/record-page/record-page.css); this box only holds
    the map for the map view. */
 .wm-map {
   position: relative;
@@ -554,7 +566,7 @@
 .wm-legend li[hidden] {
   display: none;
 }
-/* Map view: the map and its record box fill the window (record.css .lmap-full; relative above would win). */
+/* Map view: the map and its record box fill the window (record-page.css .lmap-full; relative above would win). */
 .wm-map.lmap-full {
   position: fixed;
   top: 0;

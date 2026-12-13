@@ -118,15 +118,26 @@
       path.add(key);
       const el = document.createElement('details');
       el.className = 'tree-node' + (id === rootId ? ' selected-node' : '');
-      const sum = document.createElement('summary'),
-        own = native(n),
+      const own = native(n),
         ps = new Set((unified.placements[id] || []).map((x) => x.source));
-      sum.innerHTML = `<span class="rowname"><a href="${esc(pageURL(id))}">${esc(n.name)}</a>${sample && sample !== n.name ? `<small class="all-source-label">sample: ${esc(sample)}</small>` : ''}</span>${own.length ? `<span class="native-inline" dir="auto">${own.slice(0, 2).map(esc).join(' / ')}</span>` : ''}${(() => {
+      const row = `<span class="rowname"><a href="${esc(pageURL(id))}">${esc(n.name)}</a>${sample && sample !== n.name ? `<small class="all-source-label">sample: ${esc(sample)}</small>` : ''}</span>${own.length ? `<span class="native-inline" dir="auto">${own.slice(0, 2).map(esc).join(' / ')}</span>` : ''}${(() => {
         const m = [ps.size > 1 ? ps.size + ' sources' : '', unified.conflictIndex[id] ? '⚑' : '']
           .filter(Boolean)
           .join(' · ');
         return m ? `<span class="rowmeta">${m}</span>` : '';
       })()}`;
+      // A record with no members to show is a plain row: nothing to open (owner, 2026-12-13).
+      if (!hasMembers(id, sid)) {
+        const leaf = document.createElement('div');
+        leaf.className = el.className + ' tree-leaf';
+        const line = document.createElement('div');
+        line.className = 'tree-row';
+        line.innerHTML = row;
+        leaf.appendChild(line);
+        return leaf;
+      }
+      const sum = document.createElement('summary');
+      sum.innerHTML = row;
       el.appendChild(sum);
       let populated = false;
       function populate() {
@@ -140,19 +151,27 @@
       });
       return el;
     }
+    // The members of a record in one source that the outline shows.
+    function shownChildren(id, sid) {
+      return children(sid, id).filter(
+        (e) => eligible(nodes[e.child]) && (!keep || keep.has(e.child)),
+      );
+    }
+    // Other sources' trees attached to a record. They are left out while conditions are set:
+    // the conditions are on Glottolog languages.
+    function shownAnchors(id, sid) {
+      return sid === 'glottolog' && !keep ? unified.anchors[id] || [] : [];
+    }
+    function hasMembers(id, sid) {
+      return shownChildren(id, sid).length > 0 || shownAnchors(id, sid).length > 0;
+    }
     // The members of a record in one source, each an outline row of its own.
     function membersOf(id, sid = 'glottolog', path = new Set(['glottolog|' + id])) {
       const kids = document.createElement('div');
       kids.className = 'node-children';
-      for (const e of children(sid, id))
-        if (eligible(nodes[e.child]) && (!keep || keep.has(e.child)))
-          kids.appendChild(makeNode(e.child, sid, path, e.sample));
-      // Other sources' trees attached here are left out while conditions are set: the
-      // conditions are on Glottolog languages.
-      if (sid === 'glottolog' && !keep)
-        for (const a of unified.anchors[id] || []) kids.appendChild(makeSourceBranch(a, path));
-      if (!kids.childElementCount)
-        kids.innerHTML = '<p class="small-disclaimer">No members recorded here.</p>';
+      for (const e of shownChildren(id, sid))
+        kids.appendChild(makeNode(e.child, sid, path, e.sample));
+      for (const a of shownAnchors(id, sid)) kids.appendChild(makeSourceBranch(a, path));
       return kids;
     }
     function makeSourceBranch(a, trail = new Set()) {
@@ -181,8 +200,10 @@
       if (branchPage) {
         const el = makeNode(rootId, rootSrc);
         out.appendChild(el);
-        el.populate();
-        el.open = true;
+        if (el.populate) {
+          el.populate();
+          el.open = true;
+        }
         return;
       }
       for (const id of rootsFiltered()) out.appendChild(makeNode(id));
@@ -289,7 +310,7 @@
     document.addEventListener('themechange', () => {
       for (const k in tc) delete tc[k];
     });
-    // Record pages load the data only when the tree is shown (dist/record-page.js);
+    // Record pages load the data only when the tree is shown (dist/components/record-page/record-page.js);
     // the top page when a row of its list is first opened or the tree is downloaded.
     let loading = null;
     function load() {
@@ -347,7 +368,7 @@
     function members(id) {
       return load().then(() => membersOf(id));
     }
-    // Record pages start it when the visitor asks for the tree (dist/record-page.js) or when the
+    // Record pages start it when the visitor asks for the tree (dist/components/record-page/record-page.js) or when the
     // explorer shows its list beside the map (dist/components/explorer/explorer.js); the top page too, which shows
     // the Download menu without data.
     return { start, setMatch, members };
