@@ -183,7 +183,6 @@ text:
     classification_according_to_lang_log: "Lang Log के अनुसार वर्गीकरण"
     according_to: "स्रोत:"
     according_to_glottolog_version: "Glottolog {version} के अनुसार"
-    name_in_this_language: "इस भाषा में नाम"
     names: "नाम"
     no_alternate_names_recorded: "कोई अन्य नाम दर्ज नहीं है।"
     no_child_records_imported: "कोई उप-रिकॉर्ड आयात नहीं किया गया।"

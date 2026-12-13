@@ -183,7 +183,6 @@ text:
     classification_according_to_lang_log: "Klasifikasi menurut Lang Log"
     according_to: "Menurut"
     according_to_glottolog_version: "Menurut Glottolog {version}"
-    name_in_this_language: "Nama dalam bahasa ini"
     names: "Nama"
     no_alternate_names_recorded: "Tidak ada nama lain yang tercatat."
     no_child_records_imported: "Tidak ada catatan turunan yang diimpor."

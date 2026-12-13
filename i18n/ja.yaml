@@ -182,7 +182,6 @@ text:
     classification_according_to_lang_log: "Lang Log による分類"
     according_to: "出典:"
     according_to_glottolog_version: "Glottolog {version} による"
-    name_in_this_language: "この言語での名前"
     names: "名前"
     no_alternate_names_recorded: "別名は記録されていません。"
     no_child_records_imported: "下位の記録は取り込まれていません。"
