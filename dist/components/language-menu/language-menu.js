@@ -1,7 +1,8 @@
 // Language menu at the right end of the header, after the theme toggle, as on the owner's
 // profile site (nguekwang.github.io). It switches the interface text (buttons, headings,
-// help) between the same languages as the profile site, in the same order. Record names,
-// source titles and other data stay as the sources give them.
+// help) between the same languages as the profile site, in the same order. Languoid names
+// are shown in the chosen language where a source names them in it (below); source titles
+// and other data stay as the sources give them.
 // - The pages are written in English. This script translates the text on the page with
 //   the dictionary of the chosen language (exact strings, then patterns), and keeps
 //   translating what the atlas scripts add later (a MutationObserver), so the atlas code
@@ -17,7 +18,13 @@
 //   saved in localStorage ("lang") and applies to every page. Switching adds no history
 //   entry and keeps the URL.
 // - Without JavaScript the pages are in English and the menu is not shown.
-// - Elements with class "notranslate" (and their children) are never translated.
+// - Languoid names: i18n/names-<code>.js (written by tools/build_name_translations.py)
+//   maps English names to their names in that language. It loads after the dictionary,
+//   without hiding the page, and the page is translated again when it is there. A text
+//   that is a whole name, or a name in a pattern's {name|tr}, is shown in the language;
+//   a name the file lacks stays in English. Interface text wins when both have a text.
+// - Elements with class "notranslate" (and their children) are never translated. Elements
+//   with class "lname" hold only a languoid name: only the names file translates them.
 (function () {
   var root = document.documentElement;
   var KEY = 'lang';
@@ -129,6 +136,11 @@
   function dict() {
     return (window.LANGLOG_I18N || {})[lang] || null;
   }
+  // A languoid's name in the chosen language, or null (no names file, or no name there).
+  function nameOf(key) {
+    var n = (window.LANGLOG_NAMES || {})[lang];
+    return n && Object.prototype.hasOwnProperty.call(n, key) ? n[key] : null;
+  }
   function tr(s) {
     var d = dict();
     if (!d) return null;
@@ -142,6 +154,7 @@
         .replace(/,/g, '٬');
     if (!key || !/[A-Za-z]/.test(key)) return null;
     var out = Object.prototype.hasOwnProperty.call(d.exact, key) ? d.exact[key] : null;
+    if (out === null) out = nameOf(key);
     if (out === null) {
       // Each pattern is [regular expression source, replacement]: $1 is the first value,
       // $t1 that value translated (tools/build_i18n.py writes them from i18n/<code>.yaml).
@@ -185,9 +198,16 @@
   function skip(el) {
     return !el || (el.closest && el.closest(SKIP));
   }
+  // A text inside .lname: its name in the chosen language, with the spaces around it kept.
+  function trName(s) {
+    var out = nameOf(s.replace(/\s+/g, ' ').trim());
+    return out === null ? null : s.match(/^\s*/)[0] + out + s.match(/\s*$/)[0];
+  }
   function doText(n) {
-    if (skip(n.parentElement)) return;
-    var t = tr(n.nodeValue);
+    var el = n.parentElement;
+    var name = el && el.closest && el.closest('.lname');
+    if (!name && skip(el)) return;
+    var t = name ? trName(n.nodeValue) : tr(n.nodeValue);
     if (t === null) return;
     if (!textOrig.has(n)) touched.push(n);
     textOrig.set(n, n.nodeValue);
@@ -347,10 +367,29 @@
     }
     root.classList.add('i18n-wait');
     setTimeout(finish, LOAD_WAIT);
+    addScript(code, finish);
+  }
+  // Load i18n/<file>.js (with its content hash, VERSIONS) and run done() after it.
+  function addScript(file, done) {
     var el = document.createElement('script');
-    el.src = BASE + 'i18n/' + code + '.js' + (VERSIONS[code] ? '?v=' + VERSIONS[code] : '');
-    el.onload = el.onerror = finish;
+    el.src = BASE + 'i18n/' + file + '.js' + (VERSIONS[file] ? '?v=' + VERSIONS[file] : '');
+    el.onload = el.onerror = done;
     (document.head || root).appendChild(el);
+  }
+  // Load the languoid names of code (i18n/names-<code>.js) and translate the page again
+  // once they are there, if code is still the chosen language. data-names on <html> then
+  // names the language whose names are shown (tools/offline_zip.js waits for it).
+  function loadNames(code) {
+    if (code === 'en') return;
+    if ((window.LANGLOG_NAMES || {})[code]) {
+      root.setAttribute('data-names', code);
+      return;
+    }
+    addScript('names-' + code, function () {
+      if (lang !== code || !(window.LANGLOG_NAMES || {})[code]) return;
+      apply();
+      root.setAttribute('data-names', code);
+    });
   }
 
   // The list count's label comes from CSS (#searchcount::before/::after in style.css):
@@ -392,6 +431,7 @@
     load(l, function () {
       if (lang !== l) return;
       apply();
+      loadNames(l);
       document.dispatchEvent(new Event('langchange'));
     });
   }
@@ -405,6 +445,7 @@
     countLabel();
     walk(document.documentElement);
     observe();
+    loadNames(first);
   });
   document.addEventListener('DOMContentLoaded', function () {
     if (lang !== 'en' && dict()) walk(document.body);
