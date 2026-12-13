@@ -54,6 +54,7 @@ from components.guide_row import guide_row
 from components.header import header
 from components.random_row import random_row
 from components.search_box import search_box
+from components.symbol import symbol
 from components.tree import atlas_html
 from locations import DIST
 import build_paths as bp
@@ -211,18 +212,19 @@ def root_row(r):
     n = bp.nodes[r]
     native = list(dict.fromkeys(x["text"] for x in n.get("nativeNames", [])))[:2]
     sources = {p["source"] for p in bp.unified["placements"].get(r, [])}
-    meta = " · ".join(
-        m
-        for m in (
-            f"{len(sources)} sources" if len(sources) > 1 else "",
-            "⚑" if r in bp.unified["conflictIndex"] else "",
-        )
-        if m
-    )
+    meta = f"{len(sources)} sources" if len(sources) > 1 else ""
     # What dist/components/tree/tree.js opens it into (membersOf()): its Glottolog members,
     # else the other sources' trees attached to it.
     opens = "members" if n.get("children") else "trees" if bp.unified["anchors"].get(r) else ""
-    return family_row(r, f"{bp.path_of(r)}/", n["name"], " / ".join(native), meta, opens)
+    return family_row(
+        r,
+        f"{bp.path_of(r)}/",
+        n["name"],
+        " / ".join(native),
+        meta,
+        opens,
+        flagged=r in bp.unified["conflictIndex"],
+    )
 
 
 def sources_section():
@@ -234,8 +236,8 @@ def sources_section():
     text = re.sub(r'href="(?!https?:|#|\.\./)', 'href="../', text)
     register = "".join(
         f'<div class="registry-source"><strong><a href="../{escape(bp.SOURCE_SLUG[s["id"]])}/">{escape(s["title"])}</a></strong><br>{escape(s["citation"])}<br>'
-        f'<a href="{escape(s["url"])}" target="_blank" rel="noopener noreferrer">Paper ↗</a> · '
-        f'<a href="{escape(s["dataset"])}" target="_blank" rel="noopener noreferrer">Source tree &amp; data ↗</a>'
+        f'<a href="{escape(s["url"])}" target="_blank" rel="noopener noreferrer">Paper{symbol("out")}</a> · '
+        f'<a href="{escape(s["dataset"])}" target="_blank" rel="noopener noreferrer">Source tree &amp; data{symbol("out")}</a>'
         f"<small>{escape(s['family'])} · {escape(s['license'])} · summary tree imported</small>"
         + "</div>"
         for s in u["sources"].values()

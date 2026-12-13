@@ -867,11 +867,13 @@
       });
       head.appendChild(not);
     }
-    var rm = el(
-      'button',
-      { type: 'button', class: 'wm-remove', 'aria-label': 'Remove this condition' },
-      '×',
-    );
+    var rm = el('button', {
+      type: 'button',
+      class: 'wm-remove',
+      'aria-label': 'Remove this condition',
+    });
+    // The close symbol (dist/components/symbol/).
+    rm.appendChild(el('span', { class: 'symbol symbol-close', 'aria-hidden': 'true' }));
     rm.addEventListener('click', function () {
       conds.splice(idx, 1);
       if (conds.length) conds[0].or = false;

@@ -5,19 +5,25 @@ under their continents. dist/components/explorer/explorer.js opens a row into it
 
 from html import escape
 
+from components.symbol import symbol
 
-def family_row(root, href, name, native="", meta="", opens=""):
+
+def family_row(root, href, name, native="", meta="", opens="", flagged=False):
     """One top-level record: its name linked to its page, then its native names and its
     notes (`native`, `meta`: plain text, left out when empty). `opens`: what the row opens
     into, "members" (its Glottolog members), "trees" (only other sources' trees) or ""
-    (nothing)."""
+    (nothing). `flagged`: the record has conflicting placements, shown by the flag symbol."""
     return (
         f'<li data-root="{escape(root)}"'
         + (f' data-opens="{escape(opens)}"' if opens else "")
         + ">"
         + f'<a href="{escape(href)}">{escape(name)}</a>'
         + (f' <span class="native-inline" dir="auto">{escape(native)}</span>' if native else "")
-        + (f' <span class="rowmeta">{escape(meta)}</span>' if meta else "")
+        + (
+            f' <span class="rowmeta">{escape(meta)}{symbol("flag") if flagged else ""}</span>'
+            if meta or flagged
+            else ""
+        )
         + "</li>"
     )
 

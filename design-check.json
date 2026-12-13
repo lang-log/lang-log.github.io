@@ -1,7 +1,10 @@
 {
   "_comment": "Lang Log's settings for the owner's design check (research-aide tools/design_check.py, rules in research-aide tools/design-rules.json and .claude/rules/design-check.md), run by .github/workflows/design.yml.",
   "hosts": ["lang-log.com", "www.lang-log.com"],
-  "palette": { "primary": "#386e6d", "secondary": "#ce8654" },
+  "palette": {
+    "primary": "#386e6d",
+    "secondary": "#ce8654"
+  },
   "data_colours": {
     "why": "The --value-* tokens of dist/style.css tell apart the values a map is coloured by (data, not decoration; .claude/rules/ui-design.md).",
     "colours": [
@@ -24,9 +27,14 @@
   },
   "title_suffix": " by yoshi",
   "profile_ref": "langlog",
-  "font_source": { "file": "style.css", "property": "--font" },
+  "font_source": {
+    "file": "style.css",
+    "property": "--font"
+  },
   "skip_why": "Data, not interface: the data files the pages load (names, search, atlas, lineage paths, the map's ISO table) and other sites' icons that mark links to them (.claude/rules/license.md).",
   "skip": ["data/**", "i18n/names-*.js", "lineage-paths.js", "hf-iso-map.js", "site-icons/**"],
+  "data_classes_why": "Elements marked notranslate hold quoted data (names, codes, IPA and tone letters from the sources), which keeps its own characters and punctuation (research-aide languages.md).",
+  "data_classes": ["notranslate"],
   "site_checks": {
     "text-no-source-names": {
       "why": "Which texts in i18n/<code>.yaml are credits or citations (where a source may be named) is not marked; reviewed by eye (.claude/rules/interface-text.md)."

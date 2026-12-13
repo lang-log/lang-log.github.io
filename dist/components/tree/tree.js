@@ -120,9 +120,12 @@
       const own = native(n),
         ps = new Set((unified.placements[id] || []).map((x) => x.source));
       const row = `<span class="rowname"><a href="${esc(pageURL(id))}">${esc(n.name)}</a>${sample && sample !== n.name ? `<small class="all-source-label">sample: ${esc(sample)}</small>` : ''}</span>${own.length ? `<span class="native-inline" dir="auto">${own.slice(0, 2).map(esc).join(' / ')}</span>` : ''}${(() => {
-        const m = [ps.size > 1 ? ps.size + ' sources' : '', unified.conflictIndex[id] ? '⚑' : '']
-          .filter(Boolean)
-          .join(' · ');
+        // The flag is the symbol component's drawing (dist/components/symbol/).
+        const m =
+          (ps.size > 1 ? ps.size + ' sources' : '') +
+          (unified.conflictIndex[id]
+            ? '<span class="symbol symbol-flag" aria-hidden="true"></span>'
+            : '');
         return m ? `<span class="rowmeta">${m}</span>` : '';
       })()}`;
       // A record with no members to show is a plain row: nothing to open (owner, 2026-12-13).
@@ -177,7 +180,7 @@
       const d = document.createElement('details');
       d.className = 'source-branch';
       const sum = document.createElement('summary');
-      sum.innerHTML = `If following <strong>${esc(title(a.source))}</strong> → ${a.type === 'catalog' ? 'catalog grouping' : 'sampled study tree'}`;
+      sum.innerHTML = `If following <strong>${esc(title(a.source))}</strong> <span class="symbol symbol-to" aria-hidden="true"></span>${a.type === 'catalog' ? 'catalog grouping' : 'sampled study tree'}`;
       d.appendChild(sum);
       let loaded = false;
       function load() {
