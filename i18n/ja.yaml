@@ -320,8 +320,7 @@ text:
     societies_from: "社会の出典:"
   hugging_face:
     hugging_face_models: "Hugging Face のモデル"
-    hugging_face_models_2: "🤗 Hugging Face のモデル"
-    models_on_hugging_face: "🤗 Hugging Face のモデル ↗"
+    models_on_hugging_face: "Hugging Face のモデル ↗"
     hugging_face_model_task: "Hugging Face のモデルのタスク"
     model_task: "モデルのタスク"
     all_tasks: "すべてのタスク"

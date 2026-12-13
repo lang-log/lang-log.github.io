@@ -321,8 +321,7 @@ text:
     societies_from: "Toplumlar:"
   hugging_face:
     hugging_face_models: "Hugging Face modelleri"
-    hugging_face_models_2: "🤗 Hugging Face modelleri"
-    models_on_hugging_face: "🤗 Hugging Face’teki modeller ↗"
+    models_on_hugging_face: "Hugging Face’teki modeller ↗"
     hugging_face_model_task: "Hugging Face model görevi"
     model_task: "Model görevi"
     all_tasks: "Tüm görevler"

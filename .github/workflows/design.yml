@@ -1,0 +1,21 @@
+# Check the built site against the owner's design rules (colours, no shadows or gradients, symbols
+# as SVG, one font stack, labels without punctuation, links to other sites in a new tab and the
+# rest) on every pull request. The shared workflow in nguekwang/research-aide does the work (rule:
+# research-aide .claude/rules/design-check.md); Lang Log's settings are in design-check.json.
+name: design
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: design-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  design:
+    uses: nguekwang/research-aide/.github/workflows/design-check.yml@main
+    with:
+      build: |
+        python3 -m pip install --require-hashes -r requirements.txt
+        bash tools/build_site.sh
+      site-dir: dist

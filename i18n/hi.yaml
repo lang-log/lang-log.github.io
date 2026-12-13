@@ -321,8 +321,7 @@ text:
     societies_from: "समाजों का स्रोत:"
   hugging_face:
     hugging_face_models: "Hugging Face मॉडल"
-    hugging_face_models_2: "🤗 Hugging Face मॉडल"
-    models_on_hugging_face: "🤗 Hugging Face पर मॉडल ↗"
+    models_on_hugging_face: "Hugging Face पर मॉडल ↗"
     hugging_face_model_task: "Hugging Face मॉडल का कार्य"
     model_task: "मॉडल का कार्य"
     all_tasks: "सभी कार्य"

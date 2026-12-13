@@ -321,8 +321,7 @@ text:
     societies_from: "Samenlevingen uit"
   hugging_face:
     hugging_face_models: "Hugging Face-modellen"
-    hugging_face_models_2: "🤗 Hugging Face-modellen"
-    models_on_hugging_face: "🤗 Modellen op Hugging Face ↗"
+    models_on_hugging_face: "Modellen op Hugging Face ↗"
     hugging_face_model_task: "Taak van het Hugging Face-model"
     model_task: "Modeltaak"
     all_tasks: "Alle taken"

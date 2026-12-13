@@ -321,8 +321,7 @@ text:
     societies_from: "Società da"
   hugging_face:
     hugging_face_models: "Modelli di Hugging Face"
-    hugging_face_models_2: "🤗 Modelli di Hugging Face"
-    models_on_hugging_face: "🤗 Modelli su Hugging Face ↗"
+    models_on_hugging_face: "Modelli su Hugging Face ↗"
     hugging_face_model_task: "Compito del modello di Hugging Face"
     model_task: "Compito del modello"
     all_tasks: "Tutti i compiti"

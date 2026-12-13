@@ -28,6 +28,7 @@ How a new or changed piece of interface (a page, view, control, menu, popup, map
 
 ## Look
 
+- `.github/workflows/design.yml` checks every pull request against the owner's design rules (research-aide `tools/design-rules.json`, with the settings in `design-check.json`): only the colours of the palette, no shadows or gradients, no emoji, symbols drawn as SVG, no Download text, one font stack, labels without punctuation, links to other sites in a new tab. Fix the page, never the settings, when it fails.
 - No shadows (the owner's rule): no `box-shadow`, `text-shadow` or `filter: drop-shadow()` on any page, component, popup or map, in either theme.
 - No line under the header (the owner's rule). The footer puts each part (the Sources link, copyright, contact) on its own line, still centred. The footer names no source: its only word about them is the link "Sources" to the Sources page (`sources_line()` in `tools/site_brand.py`, the owner's rule), and the Sources page's credit lists one source per line (`SOURCE_CREDIT` in `tools/build_paths.py`), never one paragraph.
 - No Download button with the word on it (the owner's rule): every Download button and menu shows the map's download symbol (`ICON_DOWNLOAD` in `dist/components/map/map.js`, written into pages by `download_icon()` in `tools/components/download_menu.py`), with `Download` only as its `aria-label` and `title`.

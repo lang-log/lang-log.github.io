@@ -363,6 +363,9 @@ body {
   color: var(--ink);
   font-family: var(--font);
   font-size: 14px;
+  /* Long words and addresses wrap instead of widening the page (research-aide web-browsers.md);
+     break-word keeps table columns at their natural minimum width. */
+  overflow-wrap: break-word;
 }
 button,
 input,

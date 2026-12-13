@@ -321,8 +321,7 @@ text:
     societies_from: "社会来自"
   hugging_face:
     hugging_face_models: "Hugging Face 模型"
-    hugging_face_models_2: "🤗 Hugging Face 模型"
-    models_on_hugging_face: "🤗 Hugging Face 上的模型 ↗"
+    models_on_hugging_face: "Hugging Face 上的模型 ↗"
     hugging_face_model_task: "Hugging Face 模型任务"
     model_task: "模型任务"
     all_tasks: "全部任务"

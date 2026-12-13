@@ -93,14 +93,8 @@ done
 
 # The asterisk and "LANG LOG" are always the one SVG, dist/logo.svg
 # (.claude/rules/logo.md): every page draws it, and no page writes the
-# word mark as text.
-# One font stack, --font in dist/style.css, chosen by the interface language
-# (Japanese, Chinese and Korean add their own fonts). Styles and scripts read
-# it instead of naming a font. Script samples are pictures
-# (tools/glyph_images.py), not text.
-echo "Check that styles and scripts use the one font stack"
-fonts=$(grep -nE "font-family *: *[^ v;}i]|font *: *[^;}]*(Arial|Helvetica|sans-serif|serif)|\.font *=.*(Arial|serif)|font-family=\"[A-Za-z]" dist/*.css dist/*.js dist/components/*/* | grep -v "^dist/style.css:.*--font:" || true)
-[ -z "$fonts" ] || { echo "fonts named outside --font:"; echo "$fonts"; exit 1; }
+# word mark as text. (The one font stack, shadows, colours and the other design
+# rules are checked by .github/workflows/design.yml, with design-check.json.)
 
 echo "Check that every page draws the SVG logo"
 missing=$(find dist -name '*.html' -print0 | xargs -0 grep -L 'logo.svg#logo' || true)

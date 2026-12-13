@@ -321,8 +321,7 @@ text:
     societies_from: "Суспільства з"
   hugging_face:
     hugging_face_models: "Моделі Hugging Face"
-    hugging_face_models_2: "🤗 Моделі Hugging Face"
-    models_on_hugging_face: "🤗 Моделі на Hugging Face ↗"
+    models_on_hugging_face: "Моделі на Hugging Face ↗"
     hugging_face_model_task: "Завдання моделі Hugging Face"
     model_task: "Завдання моделі"
     all_tasks: "Усі завдання"

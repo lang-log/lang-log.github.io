@@ -321,8 +321,7 @@ text:
     societies_from: "สังคมจาก"
   hugging_face:
     hugging_face_models: "โมเดลของ Hugging Face"
-    hugging_face_models_2: "🤗 โมเดลของ Hugging Face"
-    models_on_hugging_face: "🤗 โมเดลบน Hugging Face ↗"
+    models_on_hugging_face: "โมเดลบน Hugging Face ↗"
     hugging_face_model_task: "งานของโมเดล Hugging Face"
     model_task: "งานของโมเดล"
     all_tasks: "งานทั้งหมด"

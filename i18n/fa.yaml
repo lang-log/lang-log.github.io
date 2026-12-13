@@ -321,8 +321,7 @@ text:
     societies_from: "جامعه‌ها از"
   hugging_face:
     hugging_face_models: "مدل‌های Hugging Face"
-    hugging_face_models_2: "🤗 مدل‌های Hugging Face"
-    models_on_hugging_face: "🤗 مدل‌ها در Hugging Face ↗"
+    models_on_hugging_face: "مدل‌ها در Hugging Face ↗"
     hugging_face_model_task: "وظیفهٔ مدل Hugging Face"
     model_task: "وظیفهٔ مدل"
     all_tasks: "همهٔ وظیفه‌ها"

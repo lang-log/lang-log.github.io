@@ -321,8 +321,7 @@ text:
     societies_from: "Xã hội từ"
   hugging_face:
     hugging_face_models: "Mô hình Hugging Face"
-    hugging_face_models_2: "🤗 Mô hình Hugging Face"
-    models_on_hugging_face: "🤗 Mô hình trên Hugging Face ↗"
+    models_on_hugging_face: "Mô hình trên Hugging Face ↗"
     hugging_face_model_task: "Tác vụ mô hình Hugging Face"
     model_task: "Tác vụ mô hình"
     all_tasks: "Mọi tác vụ"
