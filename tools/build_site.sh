@@ -101,6 +101,12 @@ done
 echo "Check that styles and scripts use the one font stack"
 fonts=$(grep -nE "font-family *: *[^ v;}i]|font *: *[^;}]*(Arial|Helvetica|sans-serif|serif)|\.font *=.*(Arial|serif)|font-family=\"[A-Za-z]" dist/*.css dist/*.js dist/components/*/* | grep -v "^dist/style.css:.*--font:" || true)
 [ -z "$fonts" ] || { echo "fonts named outside --font:"; echo "$fonts"; exit 1; }
+# No shadows anywhere (.claude/rules/ui-design.md, "Look"): no box-shadow,
+# text-shadow or drop-shadow in styles, in scripts (style.boxShadow and the
+# like), in SVG (<feDropShadow>) or in the markup the generators write.
+echo "Check that no style, script or drawing has a shadow"
+shadows=$(grep -niE "box-?shadow|text-?shadow|drop-?shadow|feDropShadow" dist/*.css dist/*.js dist/*.svg dist/components/*/* tools/components/*.py tools/*.py || true)
+[ -z "$shadows" ] || { echo "shadows found:"; echo "$shadows"; exit 1; }
 
 echo "Check that every page draws the SVG logo"
 missing=$(find dist -name '*.html' -print0 | xargs -0 grep -L 'logo.svg#logo' || true)
