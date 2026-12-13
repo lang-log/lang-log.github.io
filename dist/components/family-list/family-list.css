@@ -4,6 +4,7 @@
 .home-section .record-links {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  align-items: start;
   gap: 10px;
   padding: 0;
   list-style: none;
@@ -20,13 +21,11 @@
   display: block;
 }
 /* A row of the top-page list that opens into its members (dist/components/explorer/explorer.js, issue #93): the
-   card's content becomes the summary of an outline row (.tree-node), and an opened row
-   takes the whole width of the grid so its members have room. */
+   card's content becomes the summary of an outline row (.tree-node). An opened row grows
+   down inside its own cell, so the grid keeps its columns and no row is added; the other
+   cards of its row keep their own height (align-items). */
 .home-section .record-links > li.openable {
   padding: 0;
-}
-.home-section .record-links > li.openable:has(> .tree-node[open]) {
-  grid-column: 1 / -1;
 }
 @media (max-width: 700px) {
   .home-section .record-links {

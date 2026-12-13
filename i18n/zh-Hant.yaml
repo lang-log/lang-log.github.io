@@ -183,7 +183,6 @@ text:
     classification_according_to_lang_log: "根據 Lang Log 的分類"
     according_to: "依據"
     according_to_glottolog_version: "依據 Glottolog {version}"
-    name_in_this_language: "本語言中的名稱"
     names: "名稱"
     no_alternate_names_recorded: "沒有紀錄其他名稱。"
     no_child_records_imported: "未匯入下位紀錄。"

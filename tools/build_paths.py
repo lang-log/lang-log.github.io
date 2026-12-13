@@ -284,13 +284,6 @@ def source_link(sid):
     return f'<a href="{escape(s["url"])}" target="_blank" rel="noopener noreferrer">{escape(s["title"])}</a>'
 
 
-def names_rows(n):
-    """The facts-table row of a record's name in its own language."""
-    own = sorted({r["text"] for r in n.get("nativeNames", [])})
-    value = f'<span dir="auto">{" / ".join(escape(x) for x in own)}</span>' if own else ""
-    return [("Name in this language", value)]
-
-
 def aliases_html(n):
     """The other names the sources record, small and faint under the record's name, joined
     by commas (owner)."""
@@ -521,7 +514,7 @@ def children_html(depth, i):
 
 
 def group(title, inner):
-    """One group of a record page (names, codes, classification ...): a heading and its tables.
+    """One group of a record page (codes, classification ...): a heading and its tables.
     The groups and their order are the owner's. Every group and row is shown, with a hyphen
     for a missing value (owner)."""
     return f'<section class="record-group"><h2>{escape(title)}</h2>{inner}</section>'
@@ -735,10 +728,9 @@ def place_rows(n):
 
 def record_body(depth, i, sid):
     """Everything on a record page after the breadcrumb, in the owner's groups (2026-11-23):
-    names, codes, medium and writing, classification, place, speakers, vitality, status in
+    codes, medium and writing, classification, place, speakers, vitality, status in
     society, features, records and resources, links."""
     n = rec(i)
-    names = names_rows(n)
     place = place_rows(n)
     years = documented.get(i)
     f = facts(i if i in nodes else None, n.get("iso") or None)
@@ -753,7 +745,6 @@ def record_body(depth, i, sid):
     if the_map:
         body += record_views(depth, i, sid, the_map, langs)
     members = children_html(depth, i) + (lang_log_members(depth, i) if i in nodes else "")
-    body += group("Names", facts_table(names))
     body += group("Codes", facts_table(codes_rows(n, f)))
     body += group("Medium and writing", facts_table(medium_rows(n, f)))
     body += group(

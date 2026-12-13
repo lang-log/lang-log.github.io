@@ -183,7 +183,6 @@ text:
     classification_according_to_lang_log: "การจัดจำแนกตาม Lang Log"
     according_to: "ตาม"
     according_to_glottolog_version: "ตาม Glottolog {version}"
-    name_in_this_language: "ชื่อในภาษานี้"
     names: "ชื่อ"
     no_alternate_names_recorded: "ไม่มีชื่ออื่นที่บันทึกไว้"
     no_child_records_imported: "ไม่ได้นำเข้าระเบียนย่อย"

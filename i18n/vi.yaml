@@ -183,7 +183,6 @@ text:
     classification_according_to_lang_log: "Phân loại theo Lang Log"
     according_to: "Theo"
     according_to_glottolog_version: "Theo Glottolog {version}"
-    name_in_this_language: "Tên trong chính ngôn ngữ này"
     names: "Tên"
     no_alternate_names_recorded: "Chưa ghi nhận tên khác."
     no_child_records_imported: "Chưa nhập bản ghi cấp dưới nào."
