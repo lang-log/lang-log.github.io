@@ -485,7 +485,7 @@ def world(name, src):
         f'viewBox="{-WORLD_W / 2:.1f} {-h / 2:.1f} {WORLD_W:.1f} {h:.1f}">'
         "<!-- Natural Earth 1:50m land and boundary lines v5.1.2, public domain. Web Mercator; see tools/components/map.py. -->"
         f"<defs>{layers(f'<path id="sphere" d="{sphere_path()}"/><path id="sea" d="{sea_path()}"/>', land, solid, dashed)}</defs>"
-        '<use href="#sphere" fill="#e4ecea"/><use href="#land" fill="#c9d3cc"/>'
+        '<use href="#sphere" fill="#e6eeec"/><use href="#land" fill="#cdd6cf"/>'
         '<use href="#borders" stroke="#9fb0aa" stroke-width="0.6"/><use href="#disputed" stroke="#9fb0aa" stroke-width="0.6" stroke-dasharray="3 2"/></svg>\n'
     )
     OUT.mkdir(parents=True, exist_ok=True)
