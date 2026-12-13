@@ -11,7 +11,7 @@
 }
 .home-section .record-links > li {
   padding: 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 4px;
   line-height: 1.5;
   min-width: 0;
@@ -32,14 +32,15 @@
    card's border. */
 @media (hover: hover) {
   .home-section .record-links > li.openable:has(> .tree-node:not([open]) > summary:hover) {
-    background: var(--c-edf2e7);
+    outline: 1px solid var(--ink);
+    outline-offset: -1px;
   }
   .home-section .record-links > li.openable > .tree-node:not([open]) > summary:hover {
     background: none;
   }
 }
 .home-section .record-links > li.openable:has(> .tree-node:not([open]) > summary:focus-visible) {
-  outline: 2px solid var(--orange);
+  outline: 2px solid var(--secondary);
   outline-offset: -2px;
 }
 .home-section .record-links > li.openable > .tree-node:not([open]) > summary:focus-visible {

@@ -29,8 +29,8 @@
 }
 @media (hover: hover) {
   .home-random .random-any:hover {
-    background: var(--primary);
-    opacity: 0.9;
+    outline: 1px solid var(--ink);
+    outline-offset: 1px;
   }
 }
 .home-actions .home-random {

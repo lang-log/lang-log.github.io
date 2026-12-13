@@ -1,25 +1,18 @@
-/* Colour tokens. The site has two colours, --primary and --secondary; everything else is a
-   neutral (white, grey or black: --bg to --backdrop). The --map-* greys draw the map, and the
-   --value-* colours tell apart the values a map is coloured by (data, not decoration). Without a
+/* Colour tokens. The site is white, black and one grey (--bg, --ink, --muted; swapped in the dark
+   theme), with --primary as the accent and --secondary as the second accent
+   (.claude/rules/ui-design.md). The --value-* colours tell apart the values a map is coloured by
+   (data, not decoration). --backdrop is black seen through. Without a
    saved choice the page follows the system setting (prefers-color-scheme); theme-toggle.js sets
    <html data-theme="light|dark"> when the visitor picks one. The two dark blocks must stay
    identical. dist/components/tree/tree.js reads the same variables. */
 :root {
-  --bg: #f5f5f5;
-  --surface: #ffffff;
-  --panel: #fafafa;
-  --hover: #e8e8e8;
-  --ink: #222222;
-  --muted: #5e5e5e;
-  --line: #d4d4d4;
-  --line-soft: #ebebeb;
-  --backdrop: #000000b3;
+  --bg: #ffffff;
+  --ink: #000000;
+  --muted: #666666;
   --primary: #386e6d;
-  --on-primary: #ffffff;
   --secondary: #ce8654;
-  --map-sea: #ececec;
-  --map-land: #d0d0d0;
-  --map-context: #9e9e9e;
+  --on-primary: #ffffff;
+  --backdrop: #000000b3;
   --value-1: #2a78d6;
   --value-2: #eb6834;
   --value-3: #1baf7a;
@@ -28,27 +21,17 @@
   --value-6: #008300;
   --value-7: #6250d6;
   --value-8: #e34948;
-  --value-other: #9ba8a4;
-  --value-none: #a5aeb0;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --bg: #262626;
-    --surface: #1a1a1a;
-    --panel: #222222;
-    --hover: #333333;
-    --ink: #d9d9d9;
-    --muted: #9e9e9e;
-    --line: #3d3d3d;
-    --line-soft: #2e2e2e;
-    --backdrop: #000000b8;
-    --primary: #8dbab9;
-    --on-primary: #1a1a1a;
-    --secondary: #ce9b78;
-    --map-sea: #2b2b2b;
-    --map-land: #3e3e3e;
-    --map-context: #6b6b6b;
+    --bg: #000000;
+    --ink: #ffffff;
+    --muted: #666666;
+    --primary: #386e6d;
+    --secondary: #ce8654;
+    --on-primary: #ffffff;
+    --backdrop: #000000b3;
     --value-1: #3987e5;
     --value-2: #d95926;
     --value-3: #199e70;
@@ -57,27 +40,17 @@
     --value-6: #008300;
     --value-7: #9085e9;
     --value-8: #e66767;
-    --value-other: #5f6a66;
-    --value-none: #596062;
     color-scheme: dark;
   }
 }
 :root[data-theme='dark'] {
-  --bg: #262626;
-  --surface: #1a1a1a;
-  --panel: #222222;
-  --hover: #333333;
-  --ink: #d9d9d9;
-  --muted: #9e9e9e;
-  --line: #3d3d3d;
-  --line-soft: #2e2e2e;
-  --backdrop: #000000b8;
-  --primary: #8dbab9;
-  --on-primary: #1a1a1a;
-  --secondary: #ce9b78;
-  --map-sea: #2b2b2b;
-  --map-land: #3e3e3e;
-  --map-context: #6b6b6b;
+  --bg: #000000;
+  --ink: #ffffff;
+  --muted: #666666;
+  --primary: #386e6d;
+  --secondary: #ce8654;
+  --on-primary: #ffffff;
+  --backdrop: #000000b3;
   --value-1: #3987e5;
   --value-2: #d95926;
   --value-3: #199e70;
@@ -86,8 +59,6 @@
   --value-6: #008300;
   --value-7: #9085e9;
   --value-8: #e66767;
-  --value-other: #5f6a66;
-  --value-none: #596062;
   color-scheme: dark;
 }
 /* Fonts. --font is the one font stack: Arial for Latin text, then the CJK fonts of the page's
@@ -145,7 +116,7 @@ select {
   touch-action: manipulation;
 }
 button {
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 5px;
   background: transparent;
   color: var(--ink);
@@ -154,7 +125,8 @@ button {
 }
 @media (hover: hover) {
   button:hover {
-    background: var(--hover);
+    outline: 1px solid var(--ink);
+    outline-offset: -1px;
   }
 }
 button:focus-visible,
@@ -222,7 +194,7 @@ main {
   min-height: 550px;
 }
 .explore {
-  border-inline-end: 1px solid var(--line);
+  border-inline-end: 1px solid var(--muted);
   padding: 20px 15px 0;
   min-height: 0;
   display: flex;
@@ -240,8 +212,8 @@ main {
   display: flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid var(--line);
-  background: var(--surface);
+  border: 1px solid var(--muted);
+  background: var(--bg);
   border-radius: 5px;
   padding: 8px;
 }
@@ -272,8 +244,8 @@ main {
 select {
   width: 100%;
   padding: 8px 6px;
-  border: 1px solid var(--line);
-  background: var(--panel);
+  border: 1px solid var(--muted);
+  background: var(--bg);
   border-radius: 4px;
   color: var(--ink);
   font-size: 11px;
@@ -286,7 +258,7 @@ select {
 .result {
   width: 100%;
   border: 0;
-  border-bottom: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--muted);
   border-radius: 0;
   display: flex;
   text-align: start;
@@ -318,13 +290,14 @@ select {
   color: var(--muted);
 }
 .result.selected {
-  background: var(--hover);
+  outline: 1px solid var(--ink);
+  outline-offset: -1px;
 }
 .detail {
   padding: 25px 20px;
   overflow: auto;
-  border-inline-start: 1px solid var(--line);
-  background: var(--panel);
+  border-inline-start: 1px solid var(--muted);
+  background: var(--bg);
 }
 .detail h2 {
   font: 29px/1.15 var(--font);
@@ -346,7 +319,7 @@ select {
   font-size: 11px;
   line-height: 1.7;
   padding: 13px;
-  background: var(--panel);
+  background: var(--bg);
   border-inline-start: 2px solid var(--primary);
   margin: 20px 0;
   color: var(--muted);
@@ -354,7 +327,7 @@ select {
 .pill {
   display: inline-block;
   font-size: 9px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 3px;
   padding: 4px 6px;
   margin: 0 5px 6px 0;
@@ -379,7 +352,7 @@ select {
 }
 .compare {
   padding: 12px 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 4px;
   margin-top: 8px;
   font-size: 11px;
@@ -394,7 +367,7 @@ select {
   width: 100%;
   text-align: start;
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--muted);
   padding: 9px 0;
   border-radius: 0;
   font-size: 11px;
@@ -405,7 +378,7 @@ select {
   color: var(--muted);
 }
 dialog {
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 12px;
   width: min(780px, 94vw);
   max-height: 88vh;
@@ -444,7 +417,7 @@ dialog .close {
 }
 #coverage {
   padding: 15px;
-  background: var(--panel);
+  background: var(--bg);
   font-size: 12px;
   line-height: 1.8;
 }
@@ -453,7 +426,7 @@ dialog .close {
   width: 100%;
   text-align: start;
   border: 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--muted);
   font-size: 12px;
   border-radius: 0;
 }
@@ -475,7 +448,7 @@ dialog .close {
   .detail {
     grid-column: 1/-1;
     border-inline-start: 0;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--muted);
   }
   main {
     height: auto;
@@ -540,7 +513,7 @@ dialog .close {
   .detail {
     max-height: none;
     padding: 22px;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--muted);
   }
   dialog {
     padding: 22px;
@@ -554,15 +527,15 @@ dialog .close {
   font-size: 10px;
   line-height: 1.5;
   color: var(--primary);
-  background: var(--panel);
-  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  border-bottom: 1px solid var(--muted);
 }
 .evidence-card {
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 5px;
   padding: 11px;
   margin: 9px 0;
-  background: var(--panel);
+  background: var(--bg);
   font-size: 11px;
   line-height: 1.65;
 }
@@ -580,19 +553,19 @@ dialog .close {
 }
 .conflict-card {
   border-inline-start: 3px solid var(--secondary);
-  background: var(--panel);
+  background: var(--bg);
 }
 .evidence-tag {
   font-size: 9px;
   display: inline-block;
   padding: 2px 5px;
-  background: var(--hover);
+  border: 1px solid var(--muted);
   color: var(--ink);
   border-radius: 3px;
 }
 .conflict-witness {
   padding: 5px 7px;
-  background: var(--hover);
+  border: 1px solid var(--muted);
   border-radius: 3px;
   line-height: 1.7;
   color: var(--ink);
@@ -608,7 +581,7 @@ dialog .close {
 .registry-source {
   margin: 13px 0;
   padding: 12px;
-  background: var(--hover);
+  border: 1px solid var(--muted);
   border-radius: 5px;
   font-size: 12px;
   line-height: 1.7;
@@ -665,16 +638,17 @@ dialog .close {
     width: 100%;
     padding: 13px 16px;
     border: 0;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--muted);
     border-radius: 0;
     text-align: start;
-    background: var(--hover);
+    border: 1px solid var(--muted);
     color: var(--ink);
     font-size: 12px;
     font-weight: 600;
   }
   .branch-menu[aria-expanded='true'] {
-    background: var(--hover);
+    outline: 1px solid var(--ink);
+    outline-offset: -1px;
   }
   #branch-search:not(.mobile-open) {
     display: none;
@@ -682,7 +656,7 @@ dialog .close {
   #branch-search.mobile-open {
     display: flex;
     max-height: none;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--muted);
   }
   #branch-search #results {
     max-height: 240px;

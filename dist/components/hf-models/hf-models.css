@@ -3,9 +3,9 @@
 .hf-models {
   margin: 20px 0;
   padding: 14px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 7px;
-  background: var(--panel);
+  background: var(--bg);
   scroll-margin-top: 16px;
 }
 .hf-models h3 {
@@ -24,7 +24,7 @@
   margin-top: 6px;
   font-size: 12px;
   min-height: 42px;
-  background: var(--panel);
+  background: var(--bg);
 }
 .hf-links {
   display: flex;
@@ -44,7 +44,7 @@
 }
 .hf-model {
   padding: 12px 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--muted);
 }
 .hf-model > a {
   font-size: 12px;
@@ -62,7 +62,7 @@
 .hf-tags span {
   font-size: 9px;
   padding: 3px 5px;
-  background: var(--hover);
+  border: 1px solid var(--muted);
   border-radius: 3px;
 }
 .hf-model small {
@@ -77,7 +77,7 @@
 .model-shortcut {
   font-size: 11px;
   min-height: 40px;
-  background: var(--panel);
+  background: var(--bg);
   margin: 8px 0;
 }
 @media (max-width: 700px) {

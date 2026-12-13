@@ -9,21 +9,21 @@
   width: 100%;
   height: auto;
   aspect-ratio: 2/1;
-  background: var(--panel);
-  border: 1px solid var(--line);
+  background: var(--bg);
+  border: 1px solid var(--muted);
   border-radius: 6px;
 }
 .lmap-sphere {
-  fill: var(--map-sea);
+  fill: var(--muted);
 }
 .lmap-land {
-  fill: var(--map-land);
+  fill: var(--bg);
 }
 /* Every point of every map (record pages and the top page's map view, dist/components/explorer/explorer.js):
    a white outline that keeps its width at every zoom, and a darker one under the pointer. */
 .lmap circle,
 .lmap .lmap-ctx rect {
-  stroke: var(--surface);
+  stroke: var(--bg);
   stroke-width: 0.6px;
   vector-effect: non-scaling-stroke;
   cursor: pointer;
@@ -35,7 +35,7 @@
   }
 }
 .lmap-ctx rect {
-  fill: var(--map-context);
+  fill: var(--muted);
   stroke-width: 1.5px;
 }
 /* The point whose box is open (dist/components/map/map.js, PICK_SHARE also draws it larger): a thick ring
@@ -56,9 +56,6 @@
 .lmap-self circle {
   fill: var(--secondary);
 }
-.lmap-main circle {
-  fill-opacity: 0.85;
-}
 .lmap-self circle {
   stroke-width: 1.5px;
 }
@@ -68,14 +65,13 @@
   display: none;
 }
 .lmap-inset .lmap-sphere {
-  fill: var(--map-sea);
-  stroke: var(--map-context);
+  fill: var(--muted);
+  stroke: var(--muted);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }
 .lmap-inset rect {
-  fill: var(--secondary);
-  fill-opacity: 0.25;
+  fill: none;
   stroke: var(--secondary);
   stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
@@ -116,7 +112,7 @@
 }
 .lmap-border,
 .lmap-disputed {
-  stroke: var(--map-context);
+  stroke: var(--muted);
   stroke-width: 0.6px;
 }
 .lmap-disputed {
@@ -158,9 +154,9 @@
   padding: 0 8px;
   font-size: 16px;
   line-height: 1;
-  border: var(--lmap-btn-border) solid var(--line);
+  border: var(--lmap-btn-border) solid var(--muted);
   border-radius: var(--lmap-btn-radius);
-  background: var(--surface);
+  background: var(--bg);
   color: var(--ink);
 }
 /* Every button in the bar shows an SVG icon (icon() in dist/components/map/map.js), not text, so it
@@ -169,7 +165,8 @@
   .lmap-tools > button:hover,
   .lmap-tools .lmap-pair button:hover,
   .lmap-tools .downloads summary:hover {
-    background: var(--hover);
+    outline: 1px solid var(--ink);
+    outline-offset: -1px;
   }
 }
 /* The Download menu (downloadMenu() in dist/components/map/map.js, the menu of
@@ -187,7 +184,8 @@
   display: none;
 }
 .lmap-tools .downloads[open] summary {
-  background: var(--hover);
+  outline: 1px solid var(--ink);
+  outline-offset: -1px;
 }
 .lmap-tools .downloads .menu-panel {
   left: auto;
@@ -244,7 +242,7 @@
   margin: 0;
   border: 0;
   border-radius: 0;
-  background: var(--panel);
+  background: var(--bg);
 }
 .lmap-full .lmap-wrap {
   height: 100%;
@@ -348,7 +346,7 @@
   border-radius: 50%;
 }
 .lmap-key-ctx::before {
-  background: var(--map-context);
+  background: var(--muted);
 }
 /* An entry of the top page's colour key (dist/components/explorer/explorer.js): the value's colour and its count. */
 .lmap-key-value::before {
@@ -390,8 +388,8 @@
   padding: calc(8px * var(--lmap-screen-grow)) calc(12px * var(--lmap-screen-grow));
   flex-direction: column;
   gap: calc(4px * var(--lmap-screen-grow)) calc(16px * var(--lmap-screen-grow));
-  background: var(--surface);
-  border: calc(1px * var(--lmap-screen-grow)) solid var(--line);
+  background: var(--bg);
+  border: calc(1px * var(--lmap-screen-grow)) solid var(--muted);
   border-radius: calc(6px * var(--lmap-screen-grow));
   color: var(--ink);
   /* Keeps its size on the screen like the buttons (--lmap-screen-base above). */
@@ -414,8 +412,8 @@
   overflow: auto;
   padding-block: 10px;
   padding-inline: 14px 40px;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--bg);
+  border: 1px solid var(--muted);
   border-radius: 6px;
   font-size: 14px;
   line-height: 1.5;
@@ -462,13 +460,13 @@
   max-width: 60%;
 }
 .wm-legend {
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 8px;
   padding: 12px 14px;
-  background: var(--panel);
+  background: var(--bg);
 }
 .wm-legend section + section {
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--muted);
   margin-top: 12px;
   padding-top: 10px;
 }
@@ -486,7 +484,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  border-bottom: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--muted);
 }
 .wm-legend label {
   display: flex;
@@ -531,7 +529,7 @@
   font-size: 13px;
   padding: 8px 6px;
   min-height: 40px;
-  background: var(--surface);
+  background: var(--bg);
 }
 .wm-legend input[type='number'],
 .wm-legend input[type='search'] {
@@ -541,9 +539,9 @@
   box-sizing: border-box;
   min-height: 40px;
   padding: 8px 6px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 4px;
-  background: var(--surface);
+  background: var(--bg);
   color: inherit;
   /* 16px keeps iOS Safari from zooming into the box. */
   font: inherit;

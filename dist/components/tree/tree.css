@@ -14,7 +14,7 @@
   flex-wrap: wrap;
   align-items: center;
   padding: 12px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--muted);
 }
 .toolbar button {
   font-size: 10px;
@@ -59,7 +59,7 @@
   min-height: 250px;
   padding: 14px 15px 40px;
   scroll-behavior: smooth;
-  background: var(--panel);
+  background: var(--bg);
 }
 .tree-node {
   min-width: 250px;
@@ -75,7 +75,7 @@
   gap: 9px;
   min-height: 41px;
   line-height: 1.4;
-  border-bottom: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--muted);
 }
 .tree-node > summary::-webkit-details-marker {
   display: none;
@@ -95,11 +95,13 @@
 }
 @media (hover: hover) {
   .tree-node > summary:hover {
-    background: var(--hover);
+    outline: 1px solid var(--ink);
+    outline-offset: -1px;
   }
 }
 .tree-node.selected-node > summary {
-  background: var(--hover);
+  outline: 1px solid var(--ink);
+  outline-offset: -1px;
 }
 .rowname {
   font-weight: 600;
@@ -118,7 +120,7 @@
   white-space: nowrap;
 }
 .node-children {
-  border-inline-start: 1px solid var(--line);
+  border-inline-start: 1px solid var(--muted);
   margin-inline-start: 14px;
   padding-inline-start: 16px;
 }
@@ -137,7 +139,7 @@
   margin: 6px 0;
 }
 .name-group {
-  border-bottom: 1px solid var(--line-soft);
+  border-bottom: 1px solid var(--muted);
   padding: 7px 0;
   line-height: 1.5;
 }
@@ -219,15 +221,15 @@
   font-weight: 600;
   color: var(--primary);
   padding: 8px;
-  background: var(--hover);
+  border: 1px solid var(--muted);
   border-radius: 4px;
 }
 .source-branch {
-  border: 1px dashed var(--line);
+  border: 1px dashed var(--muted);
   border-radius: 5px;
   padding: 4px;
   margin: 9px 0;
-  background: var(--panel);
+  background: var(--bg);
 }
 .source-branch > summary {
   cursor: pointer;
@@ -444,9 +446,9 @@
 .atlas-embed {
   height: auto;
   min-height: 0;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 6px;
-  background: var(--panel);
+  background: var(--bg);
   overflow: hidden;
 }
 /* The top page's Download menu, alone (atlas_html() in tools/build_paths.py): no box, so the
@@ -470,7 +472,7 @@
   width: auto;
   font-size: 12px;
   padding: 5px 6px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 5px;
   background: transparent;
   color: inherit;
@@ -481,7 +483,7 @@
   font-size: 13px;
   line-height: 1.6;
   color: var(--muted);
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--muted);
 }
 .atlas-embed .how-to-read p {
   margin: 6px 0;

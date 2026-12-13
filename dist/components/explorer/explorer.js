@@ -54,9 +54,9 @@
     '--value-7',
     '--value-8',
   ];
-  var OTHER = '--value-other';
+  var OTHER = '--muted';
   var PLAIN = '--primary';
-  var NODATA = '--value-none'; // colour of a dot without a value
+  var NODATA = '--muted'; // colour of a dot without a value
   // A list of values longer than this gets a "Find a value" box above it.
   var FIND_MIN = 20;
   // Kilometres in the Earth's mean radius, for the distance between two points.
@@ -528,7 +528,6 @@
       if (UNIT_R) c.setAttribute('r', UNIT_R);
       var v = cv ? cv[i] : 0;
       c.setAttribute('fill', 'var(' + (cv ? (v ? colour[v] : NODATA) : PLAIN) + ')');
-      if (cv && !v) c.setAttribute('class', 'wm-nodata');
       // Its value (0: no data), for the legend entries that step through their points.
       if (cv) c.setAttribute('data-v', v);
       if (cv) perValue[v] = (perValue[v] || 0) + 1;

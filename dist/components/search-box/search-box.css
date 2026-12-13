@@ -9,8 +9,8 @@
 .search-pill {
   display: flex;
   align-items: stretch;
-  background: var(--surface);
-  border: 1px solid var(--line);
+  background: var(--bg);
+  border: 1px solid var(--muted);
   border-radius: 999px;
   overflow: hidden;
 }
@@ -32,7 +32,7 @@
 }
 .search-pill button {
   border: 0;
-  border-inline-start: 1px solid var(--line);
+  border-inline-start: 1px solid var(--muted);
   border-radius: 0;
   background: transparent;
   color: var(--primary);
@@ -45,7 +45,8 @@
 }
 @media (hover: hover) {
   .search-pill button:hover {
-    background: var(--hover);
+    outline: 1px solid var(--ink);
+    outline-offset: -1px;
   }
 }
 @media (max-width: 700px) {

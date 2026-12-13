@@ -8,13 +8,14 @@
   min-width: 32px;
   height: 32px;
   padding: 0;
-  border-color: var(--line);
-  background: var(--surface);
+  border-color: var(--muted);
+  background: var(--bg);
   color: var(--ink);
 }
 @media (hover: hover) {
   .toolbar .list-view-btn:hover {
-    background: var(--hover);
+    outline: 1px solid var(--ink);
+    outline-offset: -1px;
   }
 }
 /* One symbol at a time: open while closed, close while open. */
@@ -37,7 +38,7 @@
   padding: 12px;
   overflow: auto;
   overscroll-behavior: contain;
-  background: var(--panel);
+  background: var(--bg);
 }
 .explore-view.list-full {
   margin-top: 0;

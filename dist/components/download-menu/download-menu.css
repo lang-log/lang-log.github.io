@@ -37,7 +37,7 @@
 .toolbar .menu summary {
   list-style: none;
   cursor: pointer;
-  border-color: var(--line);
+  border-color: var(--muted);
 }
 .toolbar .menu summary::-webkit-details-marker {
   display: none;
@@ -47,7 +47,8 @@
   font-size: 10px;
 }
 .toolbar .menu[open] summary {
-  background: var(--hover);
+  outline: 1px solid var(--ink);
+  outline-offset: -1px;
 }
 .toolbar .downloads {
   margin-inline-start: auto;
@@ -57,8 +58,8 @@
   inset-inline-end: 0;
   top: calc(100% + 4px);
   z-index: 20;
-  background: var(--panel);
-  border: 1px solid var(--line);
+  background: var(--bg);
+  border: 1px solid var(--muted);
   border-radius: 6px;
   padding: 6px;
   min-width: 190px;
@@ -115,8 +116,8 @@
   min-width: 32px;
   height: 32px;
   padding: 0 8px;
-  border-color: var(--line);
-  background: var(--surface);
+  border-color: var(--muted);
+  background: var(--bg);
   color: var(--ink);
 }
 .toolbar .downloads summary::after {
@@ -124,11 +125,13 @@
 }
 @media (hover: hover) {
   .toolbar .downloads summary:hover {
-    background: var(--hover);
+    outline: 1px solid var(--ink);
+    outline-offset: -1px;
   }
 }
 .toolbar .downloads[open] summary {
-  background: var(--hover);
+  outline: 1px solid var(--ink);
+  outline-offset: -1px;
 }
 /* The menu opens from the button's end, which is the end of the line, so it stays inside the
    page and the toolbar's box on phones too. */

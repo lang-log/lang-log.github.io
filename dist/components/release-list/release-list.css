@@ -14,7 +14,7 @@
 }
 .release {
   padding: 18px 0 8px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--muted);
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -58,7 +58,7 @@
   max-width: 100%;
   overflow-x: auto;
   padding: 10px 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 6px;
 }
 .release-notes table {
@@ -70,13 +70,13 @@
 .release-notes th,
 .release-notes td {
   padding: 4px 10px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   text-align: start;
 }
 .release-notes blockquote {
   margin: 0 0 10px;
   padding-inline-start: 12px;
-  border-inline-start: 2px solid var(--line);
+  border-inline-start: 2px solid var(--muted);
   color: var(--muted);
 }
 .release h3 {

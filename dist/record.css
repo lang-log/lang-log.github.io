@@ -50,7 +50,7 @@
   display: inline-flex;
   align-items: center;
   padding: 12px 15px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 5px;
   text-decoration: none;
   min-height: 46px;
@@ -75,7 +75,7 @@
 .variant-page .record-links > div,
 .variant-page .record-links > li {
   padding: 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 4px;
   line-height: 1.5;
   min-width: 0;
@@ -93,7 +93,7 @@
 }
 .variant-page .name-list li {
   padding: 8px 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--muted);
 }
 .variant-page .muted {
   color: var(--muted);

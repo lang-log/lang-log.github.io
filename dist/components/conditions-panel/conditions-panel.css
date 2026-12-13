@@ -24,7 +24,7 @@
 }
 .wm-legend .wm-selectall {
   font-weight: 600;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--muted);
 }
 .wm-legend .wm-colour {
   display: flex;
@@ -37,14 +37,11 @@
   padding: 0;
   cursor: default;
 }
-#points circle.wm-nodata {
-  opacity: 0.55;
-}
 .wm-conds-title {
   font-size: 13px;
   margin: 16px 0 8px;
   padding-top: 12px;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--muted);
 }
 .wm-empty {
   font-size: 12px;
@@ -52,10 +49,10 @@
   margin: 0 0 8px;
 }
 .wm-cond {
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 6px;
   padding: 8px 10px;
-  background: var(--surface);
+  background: var(--bg);
 }
 .wm-cond.wm-or {
   border-start-start-radius: 0;
