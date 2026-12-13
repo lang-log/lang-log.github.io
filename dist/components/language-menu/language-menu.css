@@ -34,7 +34,8 @@ header details.langmenu > summary::after {
 }
 @media (hover: hover) {
   header details.langmenu > summary:hover {
-    background: var(--muted);
+    outline: var(--border-width) solid var(--ink);
+    outline-offset: -2px;
   }
 }
 .langmenu .panel {
@@ -74,7 +75,8 @@ header details.langmenu > summary::after {
 }
 @media (hover: hover) {
   .langmenu li button:hover {
-    background: var(--muted);
+    outline: var(--border-width) solid var(--ink);
+    outline-offset: -2px;
   }
 }
 .langmenu li span {

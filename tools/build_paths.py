@@ -5,7 +5,9 @@ that follows the classification: dist/<family>/<subgroup>/.../<language>/
 Run after tools/finish_unified.py (it reads dist/data.json and dist/integrated.json);
 tools/build_site.sh runs them in order.
 
-- Each path segment is an ASCII slug of the record name. When two siblings
+- Each path segment is an ASCII slug of the record's English name: Wikidata's
+  label where it has one ("urlName", tools/build_data.py), otherwise Glottolog's
+  name (the owner's decision). When two siblings
   share a slug, both get "-<glottocode>" appended, so a URL never depends on
   the order of the data.
 - Every record has its own page at its place in Glottolog, historical
@@ -111,13 +113,19 @@ sources = unified["sources"]
 
 
 def slug(text):
-    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
+    # Punctuation, spaces and symbols (such as the en dash in "Atlantic–Congo") separate
+    # words; other non-ASCII characters (accents) are dropped.
+    text = "".join(
+        " " if unicodedata.category(c)[0] in "PZS" else c
+        for c in unicodedata.normalize("NFKD", text)
+    )
+    text = text.encode("ascii", "ignore").decode().lower()
     return re.sub(r"[^a-z0-9]+", "-", text).strip("-")
 
 
 def segments_for(ids):
     """Slug for each id among its siblings, with collisions disambiguated."""
-    base = {i: slug(nodes[i]["name"]) or i for i in ids}
+    base = {i: slug(nodes[i]["urlName"] or nodes[i]["name"]) or i for i in ids}
     count = {}
     for s in base.values():
         count[s] = count.get(s, 0) + 1

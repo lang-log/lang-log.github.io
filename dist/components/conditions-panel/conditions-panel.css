@@ -106,7 +106,7 @@
 }
 .wm-join button[aria-pressed='true'] {
   background: var(--ink);
-  color: var(--on-primary);
+  color: var(--on-ink);
 }
 .wm-add {
   width: 100%;
@@ -127,7 +127,7 @@
 }
 .wm-not[aria-pressed='true'] {
   background: var(--ink);
-  color: var(--on-primary);
+  color: var(--on-ink);
 }
 /* Minimum and Maximum of a number condition, the chosen language of a relative one, the
    text of the Name condition and the minimum number of conditions (dist/components/explorer/explorer.js). */

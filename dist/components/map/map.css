@@ -185,8 +185,8 @@
   display: none;
 }
 .lmap-tools .downloads[open] summary {
-  outline: 1px solid var(--ink);
-  outline-offset: -1px;
+  outline: var(--border-width) solid var(--ink);
+  outline-offset: calc(-1 * var(--border-width));
 }
 .lmap-tools .downloads .menu-panel {
   left: auto;
@@ -403,10 +403,8 @@
 .lmap-full .lmap-key > li {
   zoom: var(--lmap-screen-grow);
 }
-/* The records of a tapped point, each linked to its page, and the label of the point under
-   the mouse (.lmap-tip, the same names without links), which looks the same. */
-.lmap-pop,
-.lmap-tip {
+/* The records of a tapped or hovered point, each linked to its page. */
+.lmap-pop {
   position: absolute;
   z-index: 2;
   width: max-content;
@@ -420,16 +418,6 @@
   border-radius: 6px;
   font-size: var(--font-size-paragraph);
   line-height: 1.5;
-}
-/* The label never takes the pointer, so moving on to another point or clicking still
-   reaches the map; it has no close button to leave room for. */
-.lmap-tip {
-  padding-inline: 10px;
-  padding-block: 4px;
-  pointer-events: none;
-}
-.lmap-tip > div {
-  overflow-wrap: anywhere;
 }
 .lmap-pop ul {
   list-style: none;
