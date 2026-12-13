@@ -20,7 +20,7 @@
   padding: 9px 18px;
   border: 1px solid var(--muted);
   border-radius: 999px;
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
   color: var(--ink);
   text-decoration: none;
 }

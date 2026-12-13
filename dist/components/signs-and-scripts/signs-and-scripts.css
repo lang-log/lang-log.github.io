@@ -13,7 +13,7 @@
   border: 1px solid var(--muted);
   border-radius: 6px;
   text-decoration: none;
-  font-size: 15px;
+  font-size: var(--font-size-paragraph);
 }
 .domain-nav a[aria-current='page'] {
   background: var(--ink);
@@ -33,10 +33,10 @@
   overflow-wrap: anywhere;
 }
 .visual-atlas .stats b {
-  font-size: 38px;
+  font-size: var(--font-size-heading);
 }
 .tree-help {
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
   padding: 0 20px;
   line-height: 1.6;
@@ -51,7 +51,7 @@
 .v-group > summary {
   font-weight: 700;
   padding: 16px 8px;
-  font-size: 17px;
+  font-size: var(--font-size-subheading);
   cursor: pointer;
 }
 .v-group > p {
@@ -76,17 +76,17 @@
   }
 }
 .v-node > summary .v-name {
-  font-size: 16px;
+  font-size: var(--font-size-paragraph);
   font-weight: 600;
 }
 .v-node summary button {
   margin-inline-start: 9px;
   padding: 6px 9px;
-  font-size: 13px;
+  font-size: var(--font-size-paragraph);
   min-height: 36px;
 }
 .v-evidence {
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   display: block;
   margin: 5px 0 0 17px;
   color: var(--muted);
@@ -106,12 +106,12 @@
   margin: 0;
   padding: 8px 18px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
 }
 /* Script samples: a picture of a few letters (tools/glyph_images.py), in the text colour.
    Its height follows the font size; its width follows the picture. */
 .v-glyphs {
-  font-size: 30px;
+  font-size: var(--font-size-heading);
   line-height: 1.8;
 }
 .v-glyphs svg {
@@ -153,7 +153,7 @@
 }
 .v-source p {
   margin: 8px 0;
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
 }
 .v-aliases {
   max-height: 240px;
@@ -231,21 +231,21 @@
     gap: 7px;
   }
   .domain-nav a {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
     padding: 11px 12px;
   }
   .visual-atlas .intro {
     padding-top: 25px;
   }
   .visual-atlas .stats b {
-    font-size: 30px;
+    font-size: var(--font-size-heading);
   }
   .visual-atlas .detail {
     position: static;
     max-height: none;
   }
   .visual-atlas .branch-menu {
-    font-size: 17px;
+    font-size: var(--font-size-paragraph);
     min-height: 48px;
   }
   .visual-atlas .explore {
@@ -255,14 +255,14 @@
     display: block;
   }
   .visual-atlas .v-node > summary .v-name {
-    font-size: 17px;
+    font-size: var(--font-size-paragraph);
   }
   .visual-atlas .v-evidence {
-    font-size: 13px;
+    font-size: var(--font-size-paragraph);
   }
   .visual-atlas .v-node summary button {
     min-height: 44px;
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
   }
   .visual-atlas .v-node {
     margin-inline-start: 7px;
@@ -271,10 +271,10 @@
     padding-inline-start: 3px;
   }
   .visual-atlas .tree-help {
-    font-size: 15px;
+    font-size: var(--font-size-paragraph);
   }
   .visual-atlas .detail {
-    font-size: 17px;
+    font-size: var(--font-size-paragraph);
   }
   .visual-atlas #visual-outline {
     max-height: 72vh;
@@ -284,16 +284,16 @@
     flex-wrap: wrap;
   }
   .visual-atlas input {
-    font-size: 17px;
+    font-size: var(--font-size-paragraph);
   }
   .visual-atlas #results button {
-    font-size: 17px;
+    font-size: var(--font-size-paragraph);
   }
   .visual-atlas .stats span {
-    font-size: 13px;
+    font-size: var(--font-size-paragraph);
   }
   .visual-atlas .intro h1 {
-    font-size: clamp(36px, 9vw, 58px);
+    font-size: var(--font-size-heading);
   }
 }
 
@@ -314,25 +314,25 @@
   display: block;
 }
 .visual-atlas .integration-note {
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.65;
 }
 .visual-atlas .detail p {
-  font-size: 15px;
+  font-size: var(--font-size-paragraph);
 }
 .visual-atlas .note {
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
 }
 .visual-atlas .detail h3 {
-  font-size: 13px;
+  font-size: var(--font-size-subheading);
 }
 .visual-atlas .toolbar button,
 .visual-atlas .exportlink {
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
   min-height: 44px;
 }
 .visual-atlas #starts button {
-  font-size: 15px;
+  font-size: var(--font-size-paragraph);
   min-height: 44px;
 }
 @media (max-width: 900px) {
@@ -368,9 +368,9 @@
   }
   .visual-atlas .detail p,
   .visual-atlas .note {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
   }
   .visual-atlas .small {
-    font-size: 13px;
+    font-size: var(--font-size-paragraph);
   }
 }

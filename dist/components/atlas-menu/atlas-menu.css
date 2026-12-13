@@ -8,7 +8,7 @@ body .domain-nav a {
   border-radius: 0;
   margin-inline-start: -1px;
   padding: 8px 14px;
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
 }
 body .domain-nav a:first-child {
   border-radius: 6px 0 0 6px;
@@ -25,7 +25,7 @@ body .domain-nav a:last-child {
   body .domain-nav a {
     flex: 1;
     text-align: center;
-    font-size: 12px;
+    font-size: var(--font-size-paragraph);
     padding: 10px 2px;
     white-space: nowrap;
   }

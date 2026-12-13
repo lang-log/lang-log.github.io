@@ -7,7 +7,7 @@
   align-items: center;
   gap: 2px 8px;
   margin: 0 0 8px;
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.5;
   color: var(--muted);
 }
@@ -40,7 +40,7 @@
 }
 @media (max-width: 700px) {
   .lineage {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
   }
   .lineage-path button {
     min-height: 44px;

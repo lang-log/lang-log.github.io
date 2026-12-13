@@ -31,6 +31,10 @@
     "file": "style.css",
     "property": "--font"
   },
+  "font_sizes": {
+    "file": "style.css",
+    "properties": ["--font-size-heading", "--font-size-subheading", "--font-size-paragraph"]
+  },
   "skip_why": "Data, not interface: the data files the pages load (names, search, atlas, lineage paths, the map's ISO table) and other sites' icons that mark links to them (.claude/rules/license.md).",
   "skip": ["data/**", "i18n/names-*.js", "lineage-paths.js", "hf-iso-map.js", "site-icons/**"],
   "data_classes_why": "Elements marked notranslate hold quoted data (names, codes, IPA and tone letters from the sources), which keeps its own characters and punctuation (research-aide languages.md).",

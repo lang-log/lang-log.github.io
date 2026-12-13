@@ -9,7 +9,7 @@
   width: 100%;
   margin: 16px 0 20px;
   border-collapse: collapse;
-  font-size: 16px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.5;
 }
 .variant-page .data-table th,
@@ -21,7 +21,7 @@
   overflow-wrap: anywhere;
 }
 .variant-page .data-table th {
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
   font-weight: 600;
   color: var(--muted);
 }
@@ -39,7 +39,7 @@
 }
 .variant-page .data-table details > summary {
   padding: 0;
-  font-size: 16px;
+  font-size: var(--font-size-paragraph);
 }
 .variant-page .data-table .conflict-witness,
 .variant-page .data-table .small-disclaimer {
@@ -71,7 +71,7 @@
   }
   .variant-page .data-table .data-label {
     display: block;
-    font-size: 13px;
+    font-size: var(--font-size-paragraph);
     color: var(--muted);
   }
   .variant-page .facts-table th {
