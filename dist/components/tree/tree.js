@@ -289,7 +289,7 @@
     document.addEventListener('themechange', () => {
       for (const k in tc) delete tc[k];
     });
-    // Record pages load the data only when the tree is shown (dist/record-page.js);
+    // Record pages load the data only when the tree is shown (dist/components/record-page/record-page.js);
     // the top page when a row of its list is first opened or the tree is downloaded.
     let loading = null;
     function load() {
@@ -347,7 +347,7 @@
     function members(id) {
       return load().then(() => membersOf(id));
     }
-    // Record pages start it when the visitor asks for the tree (dist/record-page.js) or when the
+    // Record pages start it when the visitor asks for the tree (dist/components/record-page/record-page.js) or when the
     // explorer shows its list beside the map (dist/components/explorer/explorer.js); the top page too, which shows
     // the Download menu without data.
     return { start, setMatch, members };

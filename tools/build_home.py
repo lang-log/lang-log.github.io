@@ -426,7 +426,6 @@ def main():
         + pwa_head("")
         + WEBSITE_JSONLD
         + stylesheets()
-        + '<link rel="stylesheet" href="record.css">'
         + script("theme-toggle")
         + '<script src="i18n.js"></script>'
         + script("language-menu")
