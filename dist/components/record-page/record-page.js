@@ -65,13 +65,14 @@
   if (hf && window.LanguageModels) {
     const node = { name: hf.dataset.name, level: hf.dataset.level, iso: hf.dataset.iso };
     const task = new URLSearchParams(location.search).get('task') || '';
-    // Its group starts hidden when the models are all it holds (tools/build_paths.py).
-    const groupOf = hf.closest('.record-group');
-    if (groupOf) groupOf.hidden = false;
+    // In the Languoid materials table the row's label is the heading.
+    const row = hf.closest('tr');
     const mount = () => {
       hf.hidden = false;
       window.LanguageModels.mount(hf, node, {
         task,
+        // The table row's label is the heading; a study tree's page keeps the section's own.
+        heading: !row,
         onTask: (t) => {
           const u = new URL(location.href);
           if (t) u.searchParams.set('task', t);

@@ -1,0 +1,74 @@
+/* Phoneme charts: the consonant table and the vowel trapezoid of a record page
+   (tools/components/ipa_chart.py). Laid out left to right in every interface language,
+   as the IPA chart is. */
+.variant-page .ipa-inventory h4 {
+  margin: 16px 0 8px;
+  font-size: 15px;
+}
+/* A wide consonant table scrolls inside its box, never the page. */
+.ipa-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}
+.ipa-consonants {
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.ipa-consonants th,
+.ipa-consonants td {
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  text-align: center;
+  vertical-align: middle;
+}
+.ipa-consonants th {
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--c-526762);
+}
+.ipa-consonants thead td {
+  border: 0;
+}
+.ipa-consonants tbody th {
+  text-align: start;
+}
+/* Voiceless before voiced in a cell, as in the IPA chart. */
+.ipa-consonants td {
+  min-width: 48px;
+}
+.ipa-consonants td > span {
+  display: inline-block;
+  min-width: 1em;
+  white-space: nowrap;
+}
+.ipa-consonants .ipa-voiceless {
+  margin-inline-end: 6px;
+}
+/* The dir attribute does not reach SVG text, whose anchors follow the CSS direction. */
+.ipa-vowels {
+  direction: ltr;
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+}
+.ipa-vowels .ipa-line {
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+.ipa-vowels .ipa-dot {
+  fill: currentColor;
+}
+.ipa-vowels .ipa-vowel {
+  fill: currentColor;
+  font-size: 16px;
+}
+.ipa-vowels .ipa-axis {
+  fill: var(--c-526762);
+  font-size: 13px;
+  font-weight: 600;
+}
+.ipa-other {
+  margin: 8px 0 0;
+}
