@@ -65,8 +65,8 @@
       "license": "CC0 1.0",
       "url": "https://www.wikidata.org/",
       "download": "https://query.wikidata.org/sparql (tools/update_wikidata_names.py: the label in each interface language of every item with a Glottocode, P1394)",
-      "note": "Languoid names in the interface languages, shown where CLDR has none (tools/build_name_translations.py).",
-      "files": ["wikidata/names.tsv"]
+      "note": "Languoid names in the interface languages, shown where CLDR has none (tools/build_name_translations.py), and the coordinates of the places Lang Log's own locations name (wikidata/places.tsv, tools/update_wikidata_places.py: P625 of each item in lang-log/locations.json).",
+      "files": ["wikidata/names.tsv", "wikidata/places.tsv"]
     },
     {
       "id": "phoible",
@@ -97,8 +97,8 @@
       "version": "1",
       "license": "All rights reserved (see LICENSE)",
       "url": "https://lang-log.com/",
-      "note": "Lang Log's own data: the feature catalogue (lang-log/features.json), Lang Log's own classification (lang-log/classification.json: historical stages as the parents of the later languages) and, later, values entered by the owner with their references.",
-      "files": ["lang-log/features.json", "lang-log/classification.json"]
+      "note": "Lang Log's own data: the feature catalogue (lang-log/features.json), Lang Log's own classification (lang-log/classification.json: historical stages as the parents of the later languages), Lang Log's own locations (lang-log/locations.json: for records Glottolog gives no point, the place one publication names, with its reference) and, later, values entered by the owner with their references.",
+      "files": ["lang-log/features.json", "lang-log/classification.json", "lang-log/locations.json"]
     }
   ]
 }

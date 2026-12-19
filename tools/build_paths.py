@@ -50,6 +50,7 @@ from components.source_credit import credit_line, source_credit
 from components.source_switch import first_by_source_order, source_switch
 from components.symbol import symbol
 from components.tree import atlas_html
+from lang_log_locations import lang_log_locations
 from locations import DIST, ROOT
 from pwa import head_tags as pwa_head
 from security_policy import HEAD as SECURITY_HEAD
@@ -198,6 +199,17 @@ with open(ROOT / "source-data" / "languages.csv", encoding="utf-8", newline="") 
         years = (row["First_Year_Of_Documentation"], row["Last_Year_Of_Documentation"])
         if any(years):
             documented[row["ID"]] = years
+# Lang Log's own points (tools/lang_log_locations.py), for records Glottolog gives none:
+# the place one publication names, kept with its reference for the Place table.
+own_locations = lang_log_locations()
+for _i, _loc in own_locations.items():
+    if _i not in nodes:
+        raise SystemExit(f"source-data/lang-log/locations.json: unknown record {_i}")
+    if _i in coords:
+        raise SystemExit(
+            f"source-data/lang-log/locations.json: Glottolog now gives {_i} a point; remove it"
+        )
+    coords[_i] = (_loc["longitude"], _loc["latitude"])
 # ISO 639-3 -> ISO 639-1, from the exact equivalences Lang Log keeps (also used by dist/hf-iso-map.js).
 iso_639_1 = {
     three: two
@@ -752,6 +764,14 @@ def place_rows(n):
     if n["id"] in coords:
         lon, lat = coords[n["id"]]
         point = f'<span dir="ltr">{lat}, {lon}</span>'
+    own = own_locations.get(n["id"])
+    if own:
+        # Lang Log's own point: the place and the publication that names it (data, not translated).
+        point += (
+            f'<br><span class="notranslate">{escape(own["place"])} · '
+            f'<a href="{escape(own["url"])}" {NEW_TAB}>'
+            f"{escape(own['reference'])}{symbol('out')}</a> · p. {escape(own['pages'])}</span>"
+        )
     return [
         ("Area", f"<span>{escape(n['area'])}</span>" if n.get("area") else ""),
         (

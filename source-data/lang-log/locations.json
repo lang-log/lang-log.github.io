@@ -1,0 +1,59 @@
+{
+ "_comment": "Lang Log's own locations (source \"lang-log\"): where a languoid was spoken, for languoids Glottolog gives no coordinates. Curated by hand, one publication for each, never a guess. Keys: Glottocode. place: the place the publication names, as it names it; item: the Wikidata item of that place, whose coordinates (source-data/wikidata/places.tsv, written by tools/update_wikidata_places.py) are the point; reference, pages, quote: the publication, the pages and its words that name the place; url: where its text can be read. Names are for reading only.",
+ "locations": {
+  "gual1239": {
+   "name": "Guale",
+   "place": "Amelia Island",
+   "item": "Q461578",
+   "reference": "Hodge, Frederick Webb (ed.). 1907. Handbook of American Indians north of Mexico, part 1 (Bureau of American Ethnology Bulletin 30). Washington: Government Printing Office.",
+   "pages": "509",
+   "quote": "Guale. The Indian name by which the Spaniards knew the present Amelia id., n. coast of Florida",
+   "url": "https://archive.org/details/handbookamindians02hodgrich"
+  },
+  "ligh1234": {
+   "name": "Light Warlpiri",
+   "place": "Lajamanu",
+   "item": "Q17984",
+   "reference": "O'Shannessy, Carmel. 2005. Light Warlpiri: a new language. Australian Journal of Linguistics 25(1). 31–57. doi:10.1080/07268600500110472",
+   "pages": "31",
+   "quote": "In the Warlpiri community of Lajamanu, in the Northern Territory of Australia, children and young adults, less than about 30 years old, speak in a way which systematically combines elements of Warlpiri (a Pama-Nyungan language), Kriol (an English-based creole) and English",
+   "url": "https://pure.mpg.de/rest/items/item_60399_2/component/file_60400/content"
+  },
+  "pamu1240": {
+   "name": "Pamunkey",
+   "place": "King William County, Virginia",
+   "item": "Q337204",
+   "reference": "Hodge, Frederick Webb (ed.). 1910. Handbook of American Indians north of Mexico, part 2 (Bureau of American Ethnology Bulletin 30). Washington: Government Printing Office.",
+   "pages": "197",
+   "quote": "referring to a tract of land in what is now King William co., Va., beginning at the junction of Pamunkey and Mattapony rs.",
+   "url": "https://archive.org/details/handbookamindians01hodgrich"
+  },
+  "paya1237": {
+   "name": "Payaya",
+   "place": "San Antonio, Texas",
+   "item": "Q975",
+   "reference": "Hodge, Frederick Webb (ed.). 1910. Handbook of American Indians north of Mexico, part 2 (Bureau of American Ethnology Bulletin 30). Washington: Government Printing Office.",
+   "pages": "217",
+   "quote": "their village, which was then apparently near the site of the present city of San Antonio",
+   "url": "https://archive.org/details/handbookamindians01hodgrich"
+  },
+  "taen1234": {
+   "name": "Taensa",
+   "place": "Lake St. Joseph, Louisiana",
+   "item": "Q35734495",
+   "reference": "Hodge, Frederick Webb (ed.). 1910. Handbook of American Indians north of Mexico, part 2 (Bureau of American Ethnology Bulletin 30). Washington: Government Printing Office.",
+   "pages": "667",
+   "quote": "They were then living on L. St Joseph, an ox-bow cut-off of the Mississippi in the present Tensas parish, La.",
+   "url": "https://archive.org/details/handbookamindians01hodgrich"
+  },
+  "yoko1234": {
+   "name": "Yokohama Pidgin",
+   "place": "Yokohama",
+   "item": "Q38283",
+   "reference": "Atkinson, Hoffman. 1879. Revised and enlarged edition of exercises in the Yokohama dialect. Yokohama.",
+   "pages": "5",
+   "quote": "the dialect actually used in Yokohama",
+   "url": "https://archive.org/details/revisedenlargede00atki"
+  }
+ }
+}
