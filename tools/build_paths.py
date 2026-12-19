@@ -989,6 +989,7 @@ def page(depth, title, body):
         + script("language-menu", up)
         + script("shortcuts", up)
         + account_menu_script(up)
+        + script("globe", up, " defer")
         + script("map", up, " defer")
         + "</head>"
         '<body class="variant-page">'

@@ -361,6 +361,7 @@ text:
     reset_view: "Przywróć widok"
     map_view: "Widok mapy"
     close_map_view: "Zamknij widok mapy"
+    globe: "Globus"
     list_view: "Widok listy"
     close_list_view: "Zamknij widok listy"
     previous_point: "Poprzedni punkt"

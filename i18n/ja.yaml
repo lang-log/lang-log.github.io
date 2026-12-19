@@ -360,6 +360,7 @@ text:
     reset_view: "元の表示に戻す"
     map_view: "マップビュー"
     close_map_view: "マップビューを閉じる"
+    globe: "地球儀"
     list_view: "リストビュー"
     close_list_view: "リストビューを閉じる"
     previous_point: "前の点"

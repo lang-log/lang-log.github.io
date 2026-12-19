@@ -361,6 +361,7 @@ text:
     reset_view: "รีเซ็ตมุมมอง"
     map_view: "มุมมองแผนที่"
     close_map_view: "ปิดมุมมองแผนที่"
+    globe: "ลูกโลก"
     list_view: "มุมมองรายการ"
     close_list_view: "ปิดมุมมองรายการ"
     previous_point: "จุดก่อนหน้า"
