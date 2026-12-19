@@ -1256,7 +1256,6 @@
     // stroke or vector-effect written on it wins over the CSS, as in the SVG. A line that does
     // not scale (fixed) is in CSS pixels; the others are in units of the map.
     function look(own, cs, d, dx, opacity) {
-      var dash = cs.strokeDasharray;
       return {
         d: d,
         dx: dx,
@@ -1264,12 +1263,6 @@
         fillOpacity: share(cs.fillOpacity),
         stroke: own.getAttribute('stroke') === 'none' ? 'none' : cs.stroke,
         width: parseFloat(cs.strokeWidth) || 0,
-        dash:
-          dash && dash !== 'none'
-            ? dash.split(/[ ,]+/).map(function (v) {
-                return parseFloat(v);
-              })
-            : [],
         fixed: (own.getAttribute('vector-effect') || cs.vectorEffect) === 'non-scaling-stroke',
         opacity: opacity,
       };
@@ -1320,11 +1313,6 @@
             if (p.stroke && p.stroke !== 'none' && p.width > 0) {
               ctx.strokeStyle = p.stroke;
               ctx.lineWidth = p.width * k;
-              ctx.setLineDash(
-                p.dash.map(function (v) {
-                  return v * k;
-                }),
-              );
               ctx.stroke(shape);
             }
           });
@@ -1374,7 +1362,6 @@
             if (p.fillOpacity !== 1) e.setAttribute('fill-opacity', p.fillOpacity);
             if (p.opacity !== 1) e.setAttribute('opacity', p.opacity);
             if (p.width > 0) e.setAttribute('stroke-width', p.width);
-            if (p.dash.length) e.setAttribute('stroke-dasharray', p.dash.join(' '));
             if (p.fixed) e.setAttribute('vector-effect', 'non-scaling-stroke');
             root.appendChild(e);
           });

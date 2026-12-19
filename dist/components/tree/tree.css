@@ -237,7 +237,7 @@
   border-radius: 4px;
 }
 .source-branch {
-  border: var(--border-width) dashed var(--muted);
+  border: var(--border-width) solid var(--muted);
   border-radius: 5px;
   padding: 4px;
   margin: 9px 0;
