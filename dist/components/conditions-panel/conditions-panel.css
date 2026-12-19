@@ -1,7 +1,7 @@
 /* The conditions panel of the explorer (tools/components/conditions_panel.py, run by
    dist/components/explorer/explorer.js). Every page loads this file (STYLES in
    tools/components/__init__.py). */
-/* The two views of the top page and the record pages, shown together (the map, then the
+/* The two views of the top page, shown together (the map, then the
    list), and their conditions (dist/components/explorer/explorer.js,
    tools/components/explorer.py). Colours are the variables at the top of style.css. */
 .explore-filter {
