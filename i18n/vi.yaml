@@ -87,9 +87,9 @@ text:
     menu: "Menu"
   map_view:
     about_this_map: "Về bản đồ này"
-    colour_by: "Tô màu theo"
+    colour: "Màu"
     none_one_colour: "Không (một màu)"
-    conditions: "Điều kiện"
+    filter: "Lọc"
     add_condition: "+ Thêm điều kiện"
     choose_a_feature: "Chọn một đặc điểm"
     remove_this_condition: "Xóa điều kiện này"

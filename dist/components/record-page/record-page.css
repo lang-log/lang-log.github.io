@@ -152,7 +152,10 @@
   margin-top: 24px;
 }
 /* The map and the tree of descendants at the top of a record page (record_views() in
-   tools/build_paths.py, run by dist/components/explorer/explorer.js). */
+   tools/build_paths.py), the tree under the map. */
+.variant-page .record-views .workspace {
+  margin-top: 16px;
+}
 /* A group of a record page (group() in tools/build_paths.py) and the parts inside it. */
 .variant-page .record-group section,
 .variant-page .record-views section {

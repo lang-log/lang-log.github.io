@@ -275,7 +275,7 @@
         w = b.w + 2 * pad,
         h = b.h + 2 * pad;
       const out = [
-        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x - pad} ${b.y - pad} ${w} ${h}"><title>Lang Log — source-conditioned branches</title><desc>Solid edges belong to the labeled source. Dashed edges attach alternative trees for navigation only; they do not assert ancestry. Repeated IDs are references to shared records. Full paper links and assertions are in the XML export.</desc><rect x="${b.x - pad}" y="${b.y - pad}" width="${w}" height="${h}" fill="${tok('bg')}"/>`,
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x - pad} ${b.y - pad} ${w} ${h}"><title>Lang Log — source-conditioned branches</title><desc>Edges in the accent colour attach alternative trees for navigation only; they do not assert ancestry. The other edges belong to the labeled source. Repeated IDs are references to shared records. Full paper links and assertions are in the XML export.</desc><rect x="${b.x - pad}" y="${b.y - pad}" width="${w}" height="${h}" fill="${tok('bg')}"/>`,
       ];
       for (const p of positions) {
         if (p.parent)
@@ -370,9 +370,10 @@
     function members(id) {
       return load().then(() => membersOf(id));
     }
-    // Record pages start it when the visitor asks for the tree (dist/components/record-page/record-page.js) or when the
-    // explorer shows its list beside the map (dist/components/explorer/explorer.js); the top page too, which shows
-    // the Download menu without data.
+    // Record pages start it as the page opens when the tree is under the map, or else when the
+    // visitor asks for the tree (dist/components/record-page/record-page.js); the top page
+    // when the explorer shows its views (dist/components/explorer/explorer.js), with the
+    // Download menu and no data.
     return { start, setMatch, members };
   }
 

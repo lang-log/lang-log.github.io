@@ -87,9 +87,9 @@ text:
     menu: "菜单"
   map_view:
     about_this_map: "关于本地图"
-    colour_by: "着色依据"
+    colour: "颜色"
     none_one_colour: "无（单色）"
-    conditions: "条件"
+    filter: "筛选"
     add_condition: "+ 添加条件"
     choose_a_feature: "选择特征"
     remove_this_condition: "删除此条件"
