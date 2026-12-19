@@ -37,8 +37,11 @@
   padding: 0;
   cursor: default;
 }
-.wm-conds-title {
-  font-size: var(--font-size-paragraph);
+/* The title of the conditions is a small heading (.claude/rules/fonts.md). Three classes, so
+   the page's own h3 rules (.home-section h3, .variant-page .record-views h3) do not change its
+   size or spacing: the panel looks the same on the top page and on a record page. */
+.explorer .wm-legend .wm-conds-title {
+  font-size: var(--font-size-subheading);
   margin: 16px 0 8px;
   padding-top: 12px;
   border-top: var(--border-width) solid var(--muted);
