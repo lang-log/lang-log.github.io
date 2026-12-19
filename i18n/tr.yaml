@@ -87,9 +87,9 @@ text:
     menu: "Menü"
   map_view:
     about_this_map: "Bu harita hakkında"
-    colour_by: "Renklendirme ölçütü"
+    colour: "Renk"
     none_one_colour: "Yok (tek renk)"
-    conditions: "Koşullar"
+    filter: "Filtrele"
     add_condition: "+ Koşul ekle"
     choose_a_feature: "Bir özellik seçin"
     remove_this_condition: "Bu koşulu kaldır"

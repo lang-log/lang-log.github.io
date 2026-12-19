@@ -72,7 +72,8 @@
     folded = null, // every language's name, folded for the Name condition
     walsTable = null; // wals.json, for "WALS values shared with a language"
   // {id, or (joined to the previous by OR), not, shown: Set of values (0 = No data),
-  //  lo, hi (a range; null = open), text, ref (Glottocode of the chosen language), calc}
+  //  lo, hi (a range; null = open), text, ref (Glottocode of the chosen language), calc,
+  //  area (the group of features open in its menu; not kept in the address)}
   var conds = [];
   var minMatch = 0; // 0: AND / OR as set
   var colourBy = '',
@@ -315,22 +316,78 @@
     return !f.type && !f.multi;
   }
 
-  function featureSelect(value, emptyLabel, only) {
-    var s = el('select', { class: 'wm-feature' }),
-      groups = {};
-    s.appendChild(el('option', { value: '' }, emptyLabel));
+  // The feature menu, in two steps instead of one long menu (the owner's request): a button
+  // per group of features (f.area), then a short menu of that group's features. `o.value`
+  // is the chosen feature, `o.area` the group open at first (else the chosen feature's),
+  // `o.only` keeps the features that may be chosen, `o.none` (the colour step) adds a first
+  // button that chooses no feature, `o.pick(id)` is called with the chosen feature ('' for
+  // none) and `o.open(area)` when a group is opened.
+  function featurePicker(o) {
+    var box = el('div', { class: 'wm-pick' }),
+      areas = el('div', { class: 'wm-areas', role: 'group', 'aria-label': 'Choose a feature' }),
+      sel = el('select', { class: 'wm-feature' }),
+      open = o.area || (o.value ? byId[o.value].area : ''),
+      buttons = [],
+      order = [],
+      inArea = {};
     F.features.forEach(function (f) {
-      if (only && !only(f)) return;
-      if (!groups[f.area]) {
-        groups[f.area] = el('optgroup', { label: f.area });
-        s.appendChild(groups[f.area]);
+      if (o.only && !o.only(f)) return;
+      if (!inArea[f.area]) {
+        inArea[f.area] = [];
+        order.push(f.area);
       }
-      // The menu shows the feature name only, without the WALS id or the number of
-      // languages (the owner's choice, 2026-11-08).
-      groups[f.area].appendChild(el('option', { value: f.id }, f.name));
+      inArea[f.area].push(f);
     });
-    s.value = value || '';
-    return s;
+    function press() {
+      buttons.forEach(function (b) {
+        var on = b.area === null ? !o.value && !open : b.area === open;
+        b.setAttribute('aria-pressed', String(on));
+      });
+    }
+    function fillMenu() {
+      sel.textContent = '';
+      sel.hidden = !open;
+      if (!open) return;
+      // The first entry asks for a feature until one of this group is chosen.
+      sel.appendChild(el('option', { value: '', disabled: '' }, 'Choose a feature'));
+      inArea[open].forEach(function (f) {
+        // The menu shows the feature name only, without the WALS id or the number of
+        // languages (the owner's choice, 2026-11-08).
+        sel.appendChild(el('option', { value: f.id }, f.name));
+      });
+      sel.value = o.value && byId[o.value].area === open ? o.value : '';
+    }
+    function button(area, label) {
+      var b = el('button', { type: 'button' }, label);
+      b.area = area;
+      b.addEventListener('click', function () {
+        if (area === null) {
+          open = '';
+          o.value = '';
+          o.pick('');
+        } else open = area;
+        if (o.open) o.open(open);
+        press();
+        fillMenu();
+        if (area !== null) sel.focus();
+      });
+      buttons.push(b);
+      areas.appendChild(b);
+    }
+    if (o.none) button(null, o.none);
+    order.forEach(function (a) {
+      button(a, a);
+    });
+    sel.addEventListener('change', function () {
+      o.value = sel.value;
+      press();
+      o.pick(sel.value);
+    });
+    press();
+    fillMenu();
+    box.appendChild(areas);
+    box.appendChild(sel);
+    return box;
   }
 
   function colours(f) {
@@ -597,7 +654,6 @@
     root.querySelectorAll('.explore-view').forEach(function (box) {
       box.hidden = false;
     });
-    root.querySelector('.explore-colour').hidden = false;
     if (window.LangLogTree) window.LangLogTree.start();
     draw();
     if (!mounted && window.LangLogMap) {
@@ -840,20 +896,25 @@
   function condBox(c, idx) {
     var box = el('section', { class: 'wm-cond' });
     var head = el('div', { class: 'wm-cond-head' });
-    var sel = featureSelect(c.id, 'Choose a feature');
-    sel.addEventListener('change', function () {
-      var id = sel.value;
-      load(id).then(function () {
-        c.id = id;
-        c.shown = new Set(id && type(id) === 'category' ? allValues(id) : []);
-        c.lo = c.hi = null;
-        c.text = c.ref = '';
-        c.calc = null;
-        renderConds();
-        update();
-      });
+    var pick = featurePicker({
+      value: c.id,
+      area: c.area,
+      open: function (area) {
+        c.area = area;
+      },
+      pick: function (id) {
+        load(id).then(function () {
+          c.id = id;
+          c.shown = new Set(id && type(id) === 'category' ? allValues(id) : []);
+          c.lo = c.hi = null;
+          c.text = c.ref = '';
+          c.calc = null;
+          renderConds();
+          update();
+        });
+      },
     });
-    head.appendChild(sel);
+    head.appendChild(pick);
     if (c.id) {
       var not = el(
         'button',
@@ -938,12 +999,42 @@
     return load(id).then(function () {
       colourBy = id;
       colour = id ? colours(byId[id]) : {};
-      $('colour').value = id;
+    });
+  }
+
+  // The step display of the conditions panel (tools/components/conditions_panel.py): one
+  // tab per step, and only the chosen step's panel is shown. The arrow keys move between the
+  // tabs, as in any tab list.
+  function steps() {
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('.wm-steps [role="tab"]'));
+    function choose(tab) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        $(t.getAttribute('aria-controls')).hidden = !on;
+      });
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () {
+        choose(t);
+      });
+      t.addEventListener('keydown', function (e) {
+        var step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (!step) return;
+        // In a right-to-left page the next step is on the left.
+        if (getComputedStyle(t).direction === 'rtl') step = -step;
+        var next = tabs[(i + step + tabs.length) % tabs.length];
+        choose(next);
+        next.focus();
+        e.preventDefault();
+      });
     });
   }
 
   // The rows open, the views show and the tree works even when the feature data cannot
   // load.
+  steps();
   outlineRows();
   showViews();
   Promise.all([
@@ -967,9 +1058,16 @@
       var s = readURL();
       conds = s.conds;
       minMatch = s.m;
-      var colourMenu = featureSelect(s.k, 'None (one colour)', colourable);
-      colourMenu.id = 'colour';
-      $('colour-slot').appendChild(colourMenu);
+      $('colour-slot').appendChild(
+        featurePicker({
+          value: s.k,
+          only: colourable,
+          none: 'None (one colour)',
+          pick: function (id) {
+            setColour(id).then(update);
+          },
+        }),
+      );
       var ids = conds
         .map(function (c) {
           return c.id;
@@ -997,9 +1095,6 @@
         });
       }
       update();
-      $('colour').addEventListener('change', function () {
-        setColour(this.value).then(update);
-      });
       $('add-condition').addEventListener('click', function () {
         conds.push({
           id: '',
@@ -1010,10 +1105,11 @@
           hi: null,
           text: '',
           ref: '',
+          area: '',
         });
         renderConds();
-        var sels = document.querySelectorAll('#conditions .wm-feature');
-        sels[sels.length - 1].focus();
+        var boxes = document.querySelectorAll('#conditions .wm-cond');
+        boxes[boxes.length - 1].querySelector('.wm-areas button').focus();
       });
       // Country names follow the interface language.
       document.addEventListener('langchange', function () {
