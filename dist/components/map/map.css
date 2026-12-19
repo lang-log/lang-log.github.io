@@ -528,6 +528,8 @@
 }
 .wm-legend select {
   font-size: var(--font-size-paragraph);
+  /* The chosen value is not bold, even inside a bold label (Colour by), like every other menu. */
+  font-weight: 400;
   padding: 8px 6px;
   min-height: 40px;
   background: var(--bg);
