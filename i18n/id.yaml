@@ -87,9 +87,9 @@ text:
     menu: "Menu"
   map_view:
     about_this_map: "Tentang peta ini"
-    colour_by: "Warnai menurut"
+    colour: "Warna"
     none_one_colour: "Tidak ada (satu warna)"
-    conditions: "Syarat"
+    filter: "Saring"
     add_condition: "+ Tambah syarat"
     choose_a_feature: "Pilih fitur"
     remove_this_condition: "Hapus syarat ini"

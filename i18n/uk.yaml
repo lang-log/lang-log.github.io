@@ -87,9 +87,9 @@ text:
     menu: "Меню"
   map_view:
     about_this_map: "Про цю мапу"
-    colour_by: "Колір за ознакою"
+    colour: "Колір"
     none_one_colour: "Немає (один колір)"
-    conditions: "Умови"
+    filter: "Фільтр"
     add_condition: "+ Додати умову"
     choose_a_feature: "Виберіть ознаку"
     remove_this_condition: "Вилучити цю умову"

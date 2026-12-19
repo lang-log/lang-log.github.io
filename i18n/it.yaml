@@ -87,9 +87,9 @@ text:
     menu: "Menu"
   map_view:
     about_this_map: "Informazioni su questa mappa"
-    colour_by: "Colora per"
+    colour: "Colore"
     none_one_colour: "Nessuno (un colore)"
-    conditions: "Condizioni"
+    filter: "Filtra"
     add_condition: "+ Aggiungi condizione"
     choose_a_feature: "Scegli un tratto"
     remove_this_condition: "Rimuovi questa condizione"

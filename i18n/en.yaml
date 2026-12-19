@@ -104,9 +104,9 @@ text:
     menu: "Menu"
   map_view:
     about_this_map: "About this map"
-    colour_by: "Colour by"
+    colour: "Colour"
     none_one_colour: "None (one colour)"
-    conditions: "Conditions"
+    filter: "Filter"
     add_condition: "+ Add condition"
     choose_a_feature: "Choose a feature"
     remove_this_condition: "Remove this condition"

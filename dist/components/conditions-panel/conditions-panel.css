@@ -1,7 +1,7 @@
 /* The conditions panel of the explorer (tools/components/conditions_panel.py, run by
    dist/components/explorer/explorer.js). Every page loads this file (STYLES in
    tools/components/__init__.py). */
-/* The two views of the top page and the record pages, shown together (the map, then the
+/* The two views of the top page, shown together (the map, then the
    list), and their conditions (dist/components/explorer/explorer.js,
    tools/components/explorer.py). Colours are the variables at the top of style.css. */
 .explore-filter {
@@ -26,25 +26,95 @@
   font-weight: 600;
   border-bottom: var(--border-width) solid var(--muted);
 }
-.wm-legend .wm-colour {
+/* The step display (step_tabs() in tools/components/conditions_panel.py): a numbered circle
+   per step with its label under it, joined by a line; the chosen step's circle is filled.
+   The numbers are a counter, so each interface language writes its own digits. */
+.wm-steps {
+  --wm-dot: 32px;
+  display: flex;
+  justify-content: center;
+  counter-reset: wm-step;
+  margin: 0 0 12px;
+  padding-bottom: 12px;
+  border-bottom: var(--border-width) solid var(--muted);
+}
+.wm-legend .wm-step {
+  position: relative;
+  flex: 0 1 220px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 5px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: var(--muted);
   font-size: var(--font-size-paragraph);
-  font-weight: 600;
-  margin: 0 0 6px;
-  padding: 0;
-  cursor: default;
+  cursor: pointer;
 }
-/* The title of the conditions is a small heading (.claude/rules/fonts.md). Three classes, so
-   the page's own h3 rules (.home-section h3, .variant-page .record-views h3) do not change its
-   size or spacing: the panel looks the same on the top page and on a record page. */
-.explorer .wm-legend .wm-conds-title {
-  font-size: var(--font-size-subheading);
-  margin: 16px 0 8px;
-  padding-top: 12px;
+.wm-step::before {
+  counter-increment: wm-step;
+  content: counter(wm-step);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--wm-dot);
+  height: var(--wm-dot);
+  border: var(--border-width) solid var(--muted);
+  border-radius: 50%;
+  background: var(--bg);
+  font-weight: 600;
+}
+.wm-steps:lang(fa) .wm-step::before {
+  content: counter(wm-step, persian);
+}
+/* The line from the previous step's circle to this one's. */
+.wm-step + .wm-step::after {
+  content: '';
+  position: absolute;
+  top: calc(4px + var(--wm-dot) / 2);
+  inset-inline-end: calc(50% + var(--wm-dot) / 2);
+  width: calc(100% - var(--wm-dot));
   border-top: var(--border-width) solid var(--muted);
+}
+.wm-legend .wm-step[aria-selected='true'] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.wm-step[aria-selected='true']::before {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+.wm-step-panel[hidden] {
+  display: none;
+}
+/* The feature menu in two steps (featurePicker() in dist/components/explorer/explorer.js):
+   a button per group of features, then a short menu of the chosen group's features. */
+.wm-pick {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.wm-areas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.wm-areas button {
+  font-size: var(--font-size-paragraph);
+  padding: 5px 10px;
+  min-height: 36px;
+}
+.wm-areas button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.wm-pick select[hidden] {
+  display: none;
 }
 .wm-empty {
   font-size: var(--font-size-paragraph);
@@ -68,11 +138,7 @@
 .wm-cond-head {
   display: flex;
   gap: 6px;
-  align-items: center;
-}
-.wm-cond-head select {
-  flex: 1;
-  min-width: 0;
+  align-items: flex-start;
 }
 .wm-remove {
   border: 0;
