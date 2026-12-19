@@ -251,6 +251,7 @@ text:
     other_direct_members: "สมาชิกโดยตรงอื่น"
     source_sample_record: "ตัวอย่าง / ระเบียนของแหล่งข้อมูล"
     codes: "รหัส"
+    other_names: "ชื่ออื่น"
     medium_and_writing: "สื่อและการเขียน"
     records_and_resources: "บันทึกและแหล่งข้อมูล"
     languoid_materials: "ทรัพยากรของ Languoid"

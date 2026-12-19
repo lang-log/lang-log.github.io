@@ -531,6 +531,59 @@ def group(title, inner):
     return f'<section class="record-group"><h2>{escape(title)}</h2>{inner}</section>'
 
 
+def names_html(n):
+    """The record's name in each source that names it (the owner's request): one source's
+    table at a time with the source switch, Glottolog first (source-order.json). Each table
+    holds the name the source uses, the other names it records (the names Lang Log takes
+    from Glottolog's names.csv carry the provider that gave them) and the source, which
+    the table names even when it is the only one, as the endangerment table does."""
+    i = n["id"]
+    panels = []
+    if i in nodes:
+        panels.append(("glottolog", [n["name"]], "glottolog"))
+    wals_names = [data["wals"][c]["name"] for c in n.get("wals") or [] if c in data["wals"]]
+    if i in extra and n["source"] == "wals":  # WALS's own families and genera
+        wals_names.append(n["name"])
+    if wals_names:
+        panels.append(("wals", wals_names, "wals other"))
+    rows = [("Name", ""), ("Other names", ""), ("Source", "")]
+    if not panels:
+        return facts_table(rows)
+
+    def table(sid, names, provider):
+        main = sorted(set(names), key=str.lower)
+        other = sorted(
+            {
+                r["text"]
+                for r in n.get("names", [])
+                if r["provider"] == provider and not r.get("placeholder")
+            }
+            - set(main),
+            key=str.lower,
+        )
+        return facts_table(
+            [
+                ("Name", f'<span class="notranslate" dir="auto">{escape(", ".join(main))}</span>'),
+                (
+                    "Other names",
+                    f'<span class="notranslate" dir="auto">{escape(", ".join(other))}</span>'
+                    if other
+                    else "",
+                ),
+                ("Source", escape(SOURCE_TITLES[sid])),
+            ]
+        )
+
+    return source_switch(
+        "names",
+        "Source",
+        [
+            (sid, SOURCE_TITLES[sid], table(sid, names, provider))
+            for sid, names, provider in first_by_source_order("names", panels, lambda p: p[0])
+        ],
+    )
+
+
 def codes_rows(n, f):
     """The record's identifiers: its Lang Log id (a Glottocode for Glottolog records) and codes."""
     i = n["id"]
@@ -783,6 +836,7 @@ def record_body(depth, i, sid):
     if the_map:
         body += record_views(depth, i, sid, the_map, langs)
     members = children_html(depth, i) + (lang_log_members(depth, i) if i in nodes else "")
+    body += group("Names", names_html(n))
     body += group("Codes", facts_table(codes_rows(n, f)))
     body += group("Medium and writing", facts_table(medium_rows(n, f)))
     body += group(

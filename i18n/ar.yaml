@@ -251,6 +251,7 @@ text:
     other_direct_members: "أعضاء مباشرون آخرون"
     source_sample_record: "عينة / سجل المصدر"
     codes: "الرموز"
+    other_names: "أسماء أخرى"
     medium_and_writing: "الوسيط والكتابة"
     records_and_resources: "السجلات والموارد"
     languoid_materials: "موارد Languoid"

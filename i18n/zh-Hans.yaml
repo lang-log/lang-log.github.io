@@ -251,6 +251,7 @@ text:
     other_direct_members: "其他直接下位"
     source_sample_record: "来源样本 / 记录"
     codes: "代码"
+    other_names: "其他名称"
     medium_and_writing: "媒介与文字"
     records_and_resources: "记录与资料"
     languoid_materials: "Languoid 资源"

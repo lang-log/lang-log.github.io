@@ -251,6 +251,7 @@ text:
     other_direct_members: "다른 직접 하위"
     source_sample_record: "원래 표본 / 기록"
     codes: "코드"
+    other_names: "다른 이름"
     medium_and_writing: "매체와 문자"
     records_and_resources: "기록과 자료"
     languoid_materials: "Languoid 자원"

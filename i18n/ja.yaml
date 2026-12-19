@@ -250,6 +250,7 @@ text:
     other_direct_members: "ほかの直接の下位"
     source_sample_record: "元の標本 / 記録"
     codes: "識別コード"
+    other_names: "別名"
     medium_and_writing: "媒体と文字"
     records_and_resources: "記録と資料"
     languoid_materials: "Languoid の資源"
