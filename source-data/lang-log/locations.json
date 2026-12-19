@@ -10,6 +10,15 @@
    "quote": "Guale. The Indian name by which the Spaniards knew the present Amelia id., n. coast of Florida",
    "url": "https://archive.org/details/handbookamindians02hodgrich"
   },
+  "kiau1234": {
+   "name": "Kiautschou Pidgin German",
+   "place": "Kiautschou",
+   "item": "Q675321",
+   "reference": "Mühlhäusler, Peter. 1983. Notes on the Pidgin German of Kiautschou. In Carrington, Lois et al. (eds.), Papers in Pidgin and Creole Linguistics No. 3 (Pacific Linguistics A-65), 139–142. Canberra: The Australian National University. doi:10.15144/PL-A65.139",
+   "pages": "139",
+   "quote": "The present paper is concerned with one such minor language, Pidgin German of the former German protectorate of Kiautschou (China).",
+   "url": "https://openresearch-repository.anu.edu.au/items/40fe5102-574f-473f-9621-e50d5065a6fc"
+  },
   "ligh1234": {
    "name": "Light Warlpiri",
    "place": "Lajamanu",
@@ -18,6 +27,15 @@
    "pages": "31",
    "quote": "In the Warlpiri community of Lajamanu, in the Northern Territory of Australia, children and young adults, less than about 30 years old, speak in a way which systematically combines elements of Warlpiri (a Pama-Nyungan language), Kriol (an English-based creole) and English",
    "url": "https://pure.mpg.de/rest/items/item_60399_2/component/file_60400/content"
+  },
+  "news1234": {
+   "name": "New South Wales Pidgin",
+   "place": "Sydney",
+   "item": "Q3130",
+   "reference": "Troy, Jakelin Fleur. 1994. Melaleuka: a history and description of New South Wales pidgin. PhD thesis, The Australian National University. doi:10.25911/5d74e7c0bcac0",
+   "pages": "3",
+   "quote": "This thesis argues (i) that NSW Pidgin had its genesis in Sydney, the earliest settlement in NSW, in the late eighteenth century",
+   "url": "https://openresearch-repository.anu.edu.au/items/5cfeb828-273a-4d5a-b9fb-56f53ae119fe"
   },
   "pamu1240": {
    "name": "Pamunkey",
@@ -28,6 +46,15 @@
    "quote": "referring to a tract of land in what is now King William co., Va., beginning at the junction of Pamunkey and Mattapony rs.",
    "url": "https://archive.org/details/handbookamindians01hodgrich"
   },
+  "papu1254": {
+   "name": "Papuan Pidgin English",
+   "place": "Papua",
+   "item": "Q530560",
+   "reference": "Mühlhäusler, Peter. 1978. Papuan Pidgin English rediscovered. In Wurm, S. A. & Lois Carrington (eds.), Second International Conference on Austronesian Linguistics: Proceedings (Pacific Linguistics C-61), 1377–1446. Canberra: The Australian National University. doi:10.15144/PL-C61.1377",
+   "pages": "1385",
+   "quote": "PPE was not restricted to a limited geographic area or a small group of speakers but was, as contemporary evidence suggests, widely spoken throughout Papua.",
+   "url": "https://openresearch-repository.anu.edu.au/items/8923e795-85e7-445a-88cf-c6a61823c7e1"
+  },
   "paya1237": {
    "name": "Payaya",
    "place": "San Antonio, Texas",
@@ -36,6 +63,24 @@
    "pages": "217",
    "quote": "their village, which was then apparently near the site of the present city of San Antonio",
    "url": "https://archive.org/details/handbookamindians01hodgrich"
+  },
+  "quee1234": {
+   "name": "Queensland Kanaka English",
+   "place": "Queensland",
+   "item": "Q36074",
+   "reference": "Dutton, Tom. 1980. Queensland canefields English of the late nineteenth century: a record of interview with two of the last surviving Kanakas in North Queensland, 1964 (Pacific Linguistics D-29). Canberra: The Australian National University. doi:10.15144/PL-D29",
+   "pages": "1",
+   "quote": "the number, nature, and history of the varieties of English used by \"kanakas\" in Queensland",
+   "url": "https://openresearch-repository.anu.edu.au/items/a9c64e32-c819-45d3-a5d9-a4f834ef1509"
+  },
+  "sout3227": {
+   "name": "South Australian Pidgin English",
+   "place": "South Australia",
+   "item": "Q35715",
+   "reference": "Foster, Robert, Paul Monaghan & Peter Mühlhäusler. 2003. Early forms of Aboriginal English in South Australia, 1840s–1920s (Pacific Linguistics 538). Canberra: The Australian National University. doi:10.15144/PL-538",
+   "pages": "xiii",
+   "quote": "The name 'South Australian Pidgin English' implies that the language in question is or was spoken in South Australia and that it is a pidginised version of English. [...] Our policy has been to collect data primarily from within the present-day borders",
+   "url": "https://openresearch-repository.anu.edu.au/items/2751dccd-7288-40ee-8ee8-d7e13a1252a9"
   },
   "taen1234": {
    "name": "Taensa",
