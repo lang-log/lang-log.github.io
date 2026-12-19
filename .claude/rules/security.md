@@ -22,6 +22,8 @@ The owner's choice: `lang-log.com` goes through the Cloudflare proxy, so the liv
 - `.github/workflows/headers.yml` (weekly, and by hand) runs `--check-live https://lang-log.com/` and fails when the site sends anything else.
 - Cloudflare settings that would inject scripts into the pages and break the policy stay off: Email Address Obfuscation, Rocket Loader, automatic Web Analytics. "Block AI bots" stays off (the pages are meant to be read by AI assistants too).
 
+- The MCP server on `mcp.lang-log.com` is a Cloudflare Worker with rules of its own (`api.md`).
+
 Not yet:
 
 - CSP reporting (`report-to`): needs an endpoint to receive the reports.

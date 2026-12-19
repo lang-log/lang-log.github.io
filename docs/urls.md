@@ -35,6 +35,7 @@ Every address of Lang Log, and every query parameter a page reads (issue #92). T
 | `/data/features/`                                     | Languages, features and values for the top page's conditions (`tools/build_wals_map.py`)       |
 | `/language-families.xml`, `/language-families.opml`   | The whole tree, for download                                                                   |
 | `/signs-and-scripts.json`, `.xml`, `.opml`            | The sign-language and writing-system data, for download                                        |
+| `/api/v1/`                                            | The read-only API (`docs/api.md`, `tools/build_api.py`)                                        |
 | `/releases.json`                                      | The releases shown on `/releases.html`                                                         |
 | `/source-paths.json`, `/random.json`                  | Paths of source-only records; the pools of the Random row                                      |
 | `/map/land.svg`, `/map/tiles/`, `/map/tiles.json`     | The land and borders behind every map (`tools/build_land.py`)                                  |
