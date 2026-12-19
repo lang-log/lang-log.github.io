@@ -249,6 +249,23 @@ def _points_under():
 points_under, unplaced_under = _points_under()
 
 
+_record_points = {}
+
+
+def record_points(i):
+    """points_under for a record of any source: a Glottolog record's own, and for a
+    source-only record (a study tree's clade, a WALS genus) the points under each of its
+    members, in order, each once. Empty when no member has a point."""
+    if i in nodes:
+        return points_under[i]
+    if i not in _record_points:
+        found = []
+        for c in rec(i)["children"]:
+            found += record_points(c)
+        _record_points[i] = list(dict.fromkeys(found))
+    return _record_points[i]
+
+
 def path_of(i):
     """URL path below the atlas root, without leading or trailing slash."""
     if i in path_cache:
@@ -777,8 +794,8 @@ def record_body(depth, i, sid):
     # as the list view behind the same switch as the top page's (owner, 2026-11-24). A
     # record with no descendants shows only the map; one with no map keeps the tree under
     # Classification.
-    the_map = map_html(depth, i) if i in nodes else ""
-    langs = languages_under(i) if the_map else []
+    the_map = map_html(depth, i)
+    langs = languages_under(i) if the_map and i in nodes else []
     tree_in_views = bool(langs)
     if the_map:
         body += record_views(depth, i, sid, the_map, langs)
@@ -857,15 +874,16 @@ def languages_under(i):
 def map_html(depth, i):
     # The same steps for every record, whatever its level (family, language, dialect): the
     # deepest points on its branches (its own point when it has none below), all drawn alike,
-    # and the rest of its parent's points as sisters.
-    n = nodes[i]
-    main_ids = points_under[i]
+    # and the rest of its parent's points as sisters. A source-only record has the points of
+    # its members (record_points()).
+    n = rec(i)
+    main_ids = record_points(i)
     main = [coords[c] for c in main_ids]
     parent = n.get("parent")
     context_ids = []
-    if parent in nodes:
+    if parent in nodes or parent in extra:
         mine = set(main_ids) | {i}
-        context_ids = [c for c in points_under[parent] if c not in mine]
+        context_ids = [c for c in record_points(parent) if c not in mine]
     context = [coords[c] for c in context_ids]
     label = f"Map: location of {n['name']}"
     svg = map_svg(
