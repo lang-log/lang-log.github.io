@@ -1,8 +1,8 @@
-// The explorer: two views of the languages, shown together (the map, then the list; owner,
-// 2026-11-28), and the conditions they share (markup from tools/components/explorer.py). It runs on the element
-// marked "explorer": data-base is the path to the site root, and data-langs (record
-// pages) the Glottocodes of the languages it narrows; without it, every language.
-// Top page (tools/build_home.py):
+// The explorer of the top page (tools/build_home.py): two views of the languages, shown
+// together (the map, then the list; owner, 2026-11-28), and the conditions they share (markup
+// from tools/components/explorer.py). Only the top page has it; record pages show their map
+// and tree without conditions (owner). It runs on the element marked "explorer": data-base is
+// the path to the site root.
 //   List  the top-level records under their continents (static; works without
 //         JavaScript). Each row opens into its members, as the outline of a record page
 //         does (dist/components/tree/tree.js, LangLogTree.members); the list and the former Tree view
@@ -10,11 +10,6 @@
 //         Conditions hide the records no matching language belongs to, and the opened
 //         members keep only the matching languages, their ancestors and their dialects.
 //   Map   every Glottolog language with a point, coloured by one feature if chosen.
-// Record pages (record_views() in tools/build_paths.py; owner, 2026-11-24):
-//   List  the tree of the record's descendants (dist/components/tree/tree.js), narrowed like the top
-//         page's opened rows.
-//   Map   the record's map (tools/build_paths.py). With a condition or a colour, its own
-//         points give way to the record's matching languages, drawn as on the top page.
 // Data: dist/data/features/ written by tools/build_wals_map.py (WALS features and
 // Lang Log's own evidence features).
 //
@@ -82,25 +77,10 @@
   var svg = root.querySelector('svg.lmap'),
     layer = $('points'),
     BASE = root.dataset.base || '',
-    // The record's languages (record pages): a Set of Glottocodes, or null for all.
-    scope = root.dataset.langs ? new Set(root.dataset.langs.split(' ')) : null,
     idx = [], // indexes of the rows of languages.json the explorer narrows
     mounted = false,
     lastMatch = '';
-  if (!svg) return;
-  // A record map keeps its own points (tools/build_paths.py) until a condition or a colour
-  // asks for the languages: they are drawn in a layer of their own, as on the top page.
-  // While they give way, they are taken out of the map, so dist/components/map/map.js sizes and steps
-  // through the drawn points only.
-  var own = layer ? [] : Array.prototype.slice.call(svg.querySelectorAll('.lmap-main, .lmap-self'));
-  if (!layer) {
-    layer = document.createElementNS(NS, 'g');
-    layer.setAttribute('class', 'explore-points');
-    (own[0] ? own[0].parentNode : svg).insertBefore(layer, own[0] || null);
-  }
-  // The radius a record map gives its points (data-r, tools/components/map.py); the top
-  // page's map has none.
-  var UNIT_R = svg.getAttribute('data-r');
+  if (!svg || !layer) return;
 
   function get(url) {
     if (!cache[url])
@@ -507,17 +487,6 @@
       frag = document.createDocumentFragment();
     var cv = colourBy ? vals[colourBy] : null,
       perValue = {};
-    // A record map shows its own points until a condition or a colour is set.
-    var ownPoints = own.length && !colourBy && !anyCondition();
-    own.forEach(function (g) {
-      if (ownPoints && !g.parentNode) layer.parentNode.insertBefore(g, layer);
-      else if (!ownPoints && g.parentNode) g.remove();
-    });
-    if (ownPoints) {
-      colourLegend(perValue);
-      if (svg.__lmap) svg.__lmap.refresh();
-      return;
-    }
     for (var x = 0; x < idx.length; x++) {
       var i = idx[x];
       // A language without coordinates has no point.
@@ -525,7 +494,6 @@
       var c = document.createElementNS(NS, 'circle');
       c.setAttribute('cx', rows[i][4]);
       c.setAttribute('cy', rows[i][5]);
-      if (UNIT_R) c.setAttribute('r', UNIT_R);
       var v = cv ? cv[i] : 0;
       c.setAttribute('fill', 'var(' + (cv ? (v ? colour[v] : NODATA) : PLAIN) + ')');
       // Its value (0: no data), for the legend entries that step through their points.
@@ -558,19 +526,14 @@
     return li;
   }
 
-  // The top page has a key of its own for the colours (#colour-legend); a record map adds the
-  // entries to its key, in place of the entries of its own points while they are hidden.
+  // The key of the colours (#colour-legend), shown while a colour feature is chosen.
   function colourLegend(perValue) {
-    var key = $('colour-legend') || svg.parentNode.querySelector('.lmap-key');
+    var key = $('colour-legend');
     if (!key) return;
     Array.prototype.forEach.call(key.querySelectorAll('.lmap-key-value'), function (li) {
       li.remove();
     });
-    if (key.id === 'colour-legend') key.hidden = !colourBy;
-    else
-      Array.prototype.forEach.call(key.children, function (li) {
-        li.hidden = !!colourBy;
-      });
+    key.hidden = !colourBy;
     if (!colourBy) return;
     var f = byId[colourBy];
     f.values.forEach(function (v) {
@@ -590,8 +553,7 @@
         }).length < 2;
   }
 
-  // Show both views: the views the markup leaves hidden without scripts (the top page's map,
-  // a record page's tree), the colouring and the area in view (the map's controls), the
+  // Show both views: the view the markup leaves hidden without scripts (the map), the colouring and the area in view (the map's controls), the
   // tree (the top page: its Download menu) and the map, mounted once its box has a size.
   function showViews() {
     root.querySelectorAll('.explore-view').forEach(function (box) {
@@ -748,20 +710,6 @@
     return lab;
   }
 
-  // The number of the record's languages with each value of a feature (0: no data).
-  function scopeCounts(id) {
-    var out = {},
-      v = vals[id],
-      multi = byId[id].multi;
-    idx.forEach(function (i) {
-      var x = v[i];
-      (multi ? (x && x.length ? x : [0]) : [x || 0]).forEach(function (n) {
-        out[n] = (out[n] || 0) + 1;
-      });
-    });
-    return out;
-  }
-
   // The values of a category condition: "Select all", one box per value and "No data".
   function valueBoxes(c, f, box) {
     var all = allValues(c.id),
@@ -805,9 +753,6 @@
       });
       box.appendChild(find);
     }
-    // The number of languages with each value: the feature's own counts, or on a record
-    // page the record's languages counted here.
-    var counts = scope ? scopeCounts(c.id) : null;
     // Country names are sorted as the page names them, in its language.
     var shown = f.values.slice();
     if (f.names === 'region')
@@ -816,7 +761,7 @@
       });
     shown.forEach(function (v) {
       var name = valueName(f, v),
-        r = checkRow(name, counts ? counts[v.n] || 0 : v.count, data);
+        r = checkRow(name, v.count, data);
       boxes.push({ cb: r.cb, n: v.n, li: r.li, name: fold(name) });
       r.cb.addEventListener('change', function () {
         if (r.cb.checked) c.shown.add(v.n);
@@ -828,7 +773,7 @@
     });
     box.appendChild(ul);
     // Only a feature some languages lack offers "No data".
-    if (counts ? counts[0] : f.languages < L.rows.length) {
+    if (f.languages < L.rows.length) {
       var rest = el('ul');
       rest.appendChild(noDataRow(c));
       box.appendChild(rest);
@@ -958,7 +903,7 @@
         return fold(r[NAME]);
       });
       L.rows.forEach(function (r, i) {
-        if (!scope || scope.has(r[0])) idx.push(i);
+        idx.push(i);
       });
       F = res[1];
       F.features.forEach(function (f) {

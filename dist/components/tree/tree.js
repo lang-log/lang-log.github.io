@@ -370,9 +370,10 @@
     function members(id) {
       return load().then(() => membersOf(id));
     }
-    // Record pages start it when the visitor asks for the tree (dist/components/record-page/record-page.js) or when the
-    // explorer shows its list beside the map (dist/components/explorer/explorer.js); the top page too, which shows
-    // the Download menu without data.
+    // Record pages start it as the page opens when the tree is under the map, or else when the
+    // visitor asks for the tree (dist/components/record-page/record-page.js); the top page
+    // when the explorer shows its views (dist/components/explorer/explorer.js), with the
+    // Download menu and no data.
     return { start, setMatch, members };
   }
 
