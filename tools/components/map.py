@@ -38,7 +38,6 @@ LAYERS = (
     ("sphere", "lmap-sphere"),
     ("land", "lmap-land"),
     ("borders", "lmap-border"),
-    ("disputed", "lmap-disputed"),
 )
 
 

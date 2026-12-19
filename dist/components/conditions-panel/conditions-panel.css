@@ -57,12 +57,10 @@
 .wm-cond.wm-or {
   border-start-start-radius: 0;
   border-start-end-radius: 0;
-  border-top-style: dashed;
 }
 .wm-cond.wm-or-next {
   border-end-start-radius: 0;
   border-end-end-radius: 0;
-  border-bottom-style: dashed;
 }
 .wm-cond-head {
   display: flex;
@@ -113,7 +111,6 @@
   margin-top: 10px;
   font-size: var(--font-size-paragraph);
   min-height: 40px;
-  border-style: dashed;
 }
 .wm-cond .wm-selectall {
   margin-top: 6px;

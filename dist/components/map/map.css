@@ -110,16 +110,11 @@
   outline: var(--focus-width) solid var(--secondary);
   outline-offset: 2px;
 }
-.lmap-border,
-.lmap-disputed {
+.lmap-border {
   stroke: var(--map-line);
   stroke-width: 0.6px;
 }
-.lmap-disputed {
-  stroke-dasharray: 3 2;
-}
-.lmap-inset .lmap-border,
-.lmap-inset .lmap-disputed {
+.lmap-inset .lmap-border {
   display: none;
 }
 .lmap-tools {
@@ -302,13 +297,8 @@
   zoom: var(--lmap-screen-grow);
 }
 /* The lines of the map in the map view: borders and the locator's frames. */
-.lmap-full .lmap-border,
-.lmap-full .lmap-disputed {
+.lmap-full .lmap-border {
   stroke-width: calc(0.6px * var(--lmap-screen-grow) * var(--lmap-screen-shrink));
-}
-.lmap-full .lmap-disputed {
-  stroke-dasharray: calc(3px * var(--lmap-screen-grow) * var(--lmap-screen-shrink))
-    calc(2px * var(--lmap-screen-grow) * var(--lmap-screen-shrink));
 }
 .lmap-full .lmap-inset .lmap-sphere {
   stroke-width: calc(1px * var(--lmap-screen-grow) * var(--lmap-screen-shrink));

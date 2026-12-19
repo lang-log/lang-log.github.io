@@ -280,7 +280,7 @@
       for (const p of positions) {
         if (p.parent)
           out.push(
-            `<path d="M${p.parent.x},${p.parent.y} L${p.x},${p.y}" fill="none" stroke="${p.attachment ? tok('secondary') : tok('muted')}" stroke-width="0.6" ${p.attachment ? 'stroke-dasharray="5 5"' : ''}/>`,
+            `<path d="M${p.parent.x},${p.parent.y} L${p.x},${p.y}" fill="none" stroke="${p.attachment ? tok('secondary') : tok('muted')}" stroke-width="0.6"/>`,
           );
         out.push(
           `<g><title>${esc(p.id)} · according to ${esc(title(p.sid))}</title><circle cx="${p.x}" cy="${p.y}" r="2" fill="${col(nodes[p.id])}"/><text x="${p.x + 5}" y="${p.y + 3}" font-family="${esc(siteFont())}" font-size="9" fill="${tok('ink')}">${esc(nodes[p.id].name)}${p.attachment ? ' [' + esc(title(p.sid)) + ']' : ''}</text></g>`,

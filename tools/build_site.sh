@@ -102,6 +102,14 @@ missing=$(find dist -name '*.html' -print0 | xargs -0 grep -L 'logo.svg#logo' ||
 text=$(find dist -name '*.html' -print0 | xargs -0 grep -il '>[[:space:]]*\(✱\|\*\|★\)\?[[:space:]]*lang log[[:space:]]*<' || true)
 [ -z "$text" ] || { echo "pages with a text logo:"; echo "$text" | head; exit 1; }
 
+# No dashed lines anywhere: borders, outlines, underlines, SVG strokes or
+# canvas drawings (.claude/rules/ui-design.md).
+echo "Check that no page, style, script or drawing has a dashed line"
+dash='(border|outline|text-decoration|column-rule)[-a-z]*:[^;{}]*\bdashed\b|dasharray|Dasharray|setLineDash'
+if find dist \( -name '*.html' -o -name '*.css' -o -name '*.js' -o -name '*.svg' \) -print0 | xargs -0 grep -nE "$dash" | head; then
+  echo "dashed lines (above)"; exit 1
+fi
+
 # Every record is a languoid (one tree, no split by kind), so no page shows a
 # kind label or a kind legend ("family", "Family / subgroup · Language ·
 # Dialect") or a toggle by kind ("Dialects"); see .claude/rules/interface-text.md.

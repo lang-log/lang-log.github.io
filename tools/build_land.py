@@ -16,10 +16,11 @@ closed along that line piece by piece (clip_poly); land Natural Earth cut at
 the 180th meridian is joined again (join_at); and no edge of a lake lies on an
 edge of the land around it.
 
-Borders: solid for international boundaries; dashed ("disputed") for
-disputed boundaries, lines of control and indefinite or unrecognised
-boundaries, following the FEATURECLA field of Natural Earth's de facto
-boundary lines. Natural Earth's lease and overlay limits are left out.
+Borders: international boundaries only, following the FEATURECLA field of
+Natural Earth's de facto boundary lines. Disputed boundaries, lines of
+control, indefinite or unrecognised boundaries, and lease and overlay limits
+are left out: Lang Log draws no dashed lines (.claude/rules/ui-design.md),
+and a solid line would show a disputed boundary as settled.
 
 Run by hand when a source or the projection changes; the output is
 committed and cached by browsers once for all pages. It needs network access
@@ -61,14 +62,7 @@ TILES_X, TILES_Y = 16, 16
 #   world on a phone is about 6 SVG units per CSS pixel.
 OVERLAP = 3
 WRAP_OVERLAP = 12
-DASHED = {
-    "Disputed (please verify)",
-    "Line of control (please verify)",
-    "Indefinite (please verify)",
-    "Indeterminant frontier",
-    "Unrecognized",
-}
-SOLID = {"International boundary (verify)"}
+BOUNDARY = "International boundary (verify)"
 
 
 def simplify(pts, tol):
@@ -142,17 +136,16 @@ def land_polygons(features, margin):
 
 
 def projected_lines(features):
-    """Border lines as (dashed, points) in SVG units."""
+    """Border lines as lists of points in SVG units."""
     out = []
     for f in features:
-        cla = f["properties"].get("FEATURECLA", "")
-        if cla not in SOLID and cla not in DASHED:
+        if f["properties"].get("FEATURECLA", "") != BOUNDARY:
             continue
         g = f["geometry"]
         lines = g["coordinates"] if g["type"] == "MultiLineString" else [g["coordinates"]]
         for line in lines:
             if len(line) > 1:
-                out.append((cla in DASHED, [project(lon, lat) for lon, lat in line]))
+                out.append([project(lon, lat) for lon, lat in line])
     return out
 
 
@@ -355,18 +348,14 @@ def sea_path():
     return f"M{-w:.1f} {-h:.1f}H{w:.1f}V{h:.1f}H{-w:.1f}z"
 
 
-def layers(sea, land, solid, dashed):
-    """The <defs> body of a map file: ids sea/sphere, land, borders, disputed.
+def layers(sea, land, borders):
+    """The <defs> body of a map file: ids sea/sphere, land, borders.
 
     vector-effect is set here because it is not inherited through <use>:
     border lines keep their width on screen at every zoom.
     """
     ve = ' vector-effect="non-scaling-stroke"'
-    return (
-        f'{sea}<path id="land" d="{land}"/>'
-        f'<path id="borders" fill="none"{ve} d="{solid}"/>'
-        f'<path id="disputed" fill="none"{ve} d="{dashed}"/>'
-    )
+    return f'{sea}<path id="land" d="{land}"/><path id="borders" fill="none"{ve} d="{borders}"/>'
 
 
 def load(name, cache):
@@ -412,7 +401,7 @@ def main():
             max(p[0] for p in line),
             max(p[1] for p in line),
         )
-        for _, line in lines
+        for line in lines
     ]
     for old in (OUT / "tiles").glob("*/*.svg"):
         old.unlink()
@@ -446,15 +435,15 @@ def main():
                 if hit(b)
                 for piece in clip_poly(g, rect_edges(x0, y0, x1, y1))
             ]
-            solid, dashed = [], []
-            for (d, line), b in zip(lines, bbox_l, strict=False):
+            borders = []
+            for line, b in zip(lines, bbox_l, strict=False):
                 if hit(b):
-                    (dashed if d else solid).extend(clip_line_rect(line, x0, y0, x1, y1))
+                    borders.extend(clip_line_rect(line, x0, y0, x1, y1))
             sea_d = f'<path id="sea" d="{path_d(sea, TILE["q"], True)}"/>'
             svg = (
                 '<svg xmlns="http://www.w3.org/2000/svg">'
                 f"<!-- Natural Earth 1:10m v5.1.2, public domain. Tile {cx}-{cy}, Web Mercator; see tools/build_land.py. -->"
-                f"<defs>{layers(sea_d, land_d(land, TILE), line_d(solid, TILE), line_d(dashed, TILE))}</defs></svg>\n"
+                f"<defs>{layers(sea_d, land_d(land, TILE), line_d(borders, TILE))}</defs></svg>\n"
             )
             (tdir / f"{cx}-{cy}.svg").write_text(svg, encoding="utf-8")
             written.append(f"{cx}-{cy}")
@@ -477,16 +466,15 @@ def world(name, src):
         WORLD,
     )
     lines = projected_lines(src["ne_50m_admin_0_boundary_lines_land.geojson"])
-    solid = line_d([line for d, line in lines if not d], WORLD)
-    dashed = line_d([line for d, line in lines if d], WORLD)
+    borders = line_d(lines, WORLD)
     h = WORLD_W
     svg = (
         '<svg xmlns="http://www.w3.org/2000/svg" '
         f'viewBox="{-WORLD_W / 2:.1f} {-h / 2:.1f} {WORLD_W:.1f} {h:.1f}">'
         "<!-- Natural Earth 1:50m land and boundary lines v5.1.2, public domain. Web Mercator; see tools/components/map.py. -->"
-        f"<defs>{layers(f'<path id="sphere" d="{sphere_path()}"/><path id="sea" d="{sea_path()}"/>', land, solid, dashed)}</defs>"
+        f"<defs>{layers(f'<path id="sphere" d="{sphere_path()}"/><path id="sea" d="{sea_path()}"/>', land, borders)}</defs>"
         '<use href="#sphere" fill="#e6eeec"/><use href="#land" fill="#cdd6cf"/>'
-        '<use href="#borders" stroke="#9fb0aa" stroke-width="0.6"/><use href="#disputed" stroke="#9fb0aa" stroke-width="0.6" stroke-dasharray="3 2"/></svg>\n'
+        '<use href="#borders" stroke="#9fb0aa" stroke-width="0.6"/></svg>\n'
     )
     OUT.mkdir(parents=True, exist_ok=True)
     out = OUT / (name + ".svg")
