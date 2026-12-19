@@ -1,12 +1,15 @@
 // Sign-in and the visitor's account, at the end of the header's .tools group. It talks to
 // the sign-in backend (lang-log/lang-log-backend), which answers on this host under /auth/.
-// - Shown only when the backend answers: on a pull request preview, in the apps (no header)
-//   or before the backend is set up, nothing is drawn, so there is never a dead button.
+// - Asks the backend only on the live site (data-site on this script's tag, written from
+//   SITE_URL by tools/components/account_menu.py), and draws only when it answers: on a
+//   pull request preview, in the apps (no header) or before the backend is set up, nothing
+//   is drawn, so there is never a dead button.
 // - Signed out: "Sign in" opens the providers the backend has set up (GET /auth/providers);
 //   each is a plain link that starts single sign-on and returns to this page.
 // - Signed in: "Account" opens "Sign out" and "Delete account"; deleting asks first in a dialog.
 // - The words are English here; language-menu.js translates them like the rest of the page.
 (function () {
+  var SITE = document.currentScript && document.currentScript.getAttribute('data-site');
   var AUTH = '/auth/';
   var PERSON =
     '<svg class="person" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>';
@@ -125,7 +128,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     var box = document.querySelector('body > header .tools');
-    if (!box || !window.fetch) return;
+    if (!box || !window.fetch || !SITE || location.origin + '/' !== SITE) return;
     Promise.all([getJson('me'), getJson('providers')])
       .then(function (r) {
         draw(box, r[0], r[1].providers || []);

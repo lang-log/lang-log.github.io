@@ -38,6 +38,7 @@ tools/build_site.sh runs them in order.
 
 from html import escape
 
+from components.account_menu import account_menu_script
 from components import asset, script, stylesheets
 from components.breadcrumb import breadcrumb
 from components.data_table import EMPTY, data_table, facts_table
@@ -954,7 +955,7 @@ def page(depth, title, body):
         + f'<script src="{up}i18n.js"></script>'
         + script("language-menu", up)
         + script("shortcuts", up)
-        + script("account-menu", up)
+        + account_menu_script(up)
         + script("map", up, " defer")
         + "</head>"
         '<body class="variant-page">'

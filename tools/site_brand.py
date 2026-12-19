@@ -141,6 +141,10 @@ def problems(text):
         out.append("does not have the current favicon links (icon_links()) exactly once")
     if text.count(SITE_NAME_META) != 1:
         out.append("does not have the og:site_name tag (SITE_NAME_META) exactly once")
+    # The account menu's script asks the sign-in backend only on SITE_URL
+    # (tools/components/account_menu.py).
+    if text.count(f'data-site="{escape(SITE_URL)}"') != 1:
+        out.append("does not have the account menu's script with data-site set to SITE_URL once")
     return out
 
 
