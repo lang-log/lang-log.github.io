@@ -1,0 +1,57 @@
+# Deploys the MCP server (mcp/worker.mjs, docs/mcp.md) to Cloudflare Workers as the Worker
+# "lang-log-mcp", when it changes on main and by hand. It uploads the one file with the Cloudflare
+# API (mcp/metadata.json gives the entry module and the compatibility date); no npm package runs.
+# The address https://mcp.lang-log.com/mcp is the Worker's custom domain, which the owner attached
+# once in the Cloudflare dashboard, so the token needs no zone permission.
+name: mcp
+on:
+  push:
+    branches: [main]
+    paths: ["mcp/**", ".github/workflows/mcp.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mcp
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: npm run test:mcp
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    # The token can change Workers, so it lives in the "mcp" environment, which only the
+    # default branch may use (Settings > Environments > mcp).
+    environment: mcp
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Upload the Worker
+        env:
+          CLOUDFLARE_WORKERS_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_WORKERS_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::The mcp environment lacks CLOUDFLARE_WORKERS_TOKEN or CLOUDFLARE_ACCOUNT_ID (docs/mcp.md)"
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error -X PUT \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/lang-log-mcp" \
+            -H "Authorization: Bearer $CLOUDFLARE_WORKERS_TOKEN" \
+            -F "metadata=@mcp/metadata.json;type=application/json" \
+            -F "worker.mjs=@mcp/worker.mjs;type=application/javascript+module" \
+            -o upload.json || { cat upload.json; exit 1; }
+          python3 -c "import json, sys; r = json.load(open('upload.json')); sys.exit(0 if r['success'] else r['errors'])"
