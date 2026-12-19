@@ -46,6 +46,7 @@ from html import escape
 import re
 import json
 
+from components.account_menu import account_menu_script
 from components import asset, script, stylesheets
 from components.big_logo import big_logo
 from components.family_list import continent_group, family_row
@@ -435,6 +436,7 @@ def main():
         + '<script src="i18n.js"></script>'
         + script("language-menu")
         + script("shortcuts")
+        + account_menu_script()
         + '<link rel="search" type="application/opensearchdescription+xml" title="Lang Log" href="opensearch.xml">'
         '</head><body class="home-page">\n' + header("./", current=True) + "\n"
         '<main class="home-main">'
