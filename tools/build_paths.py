@@ -984,6 +984,7 @@ def page(depth, title, body):
         + f'<script src="{up}i18n.js"></script>'
         + script("language-menu", up)
         + script("shortcuts", up)
+        + script("account-menu", up)
         + script("map", up, " defer")
         + "</head>"
         '<body class="variant-page">'

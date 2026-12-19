@@ -36,6 +36,7 @@ def page(title, body, up, scripts=()):
         + f'<script src="{up}i18n.js"></script>'
         + script("language-menu", up)
         + script("shortcuts", up)
+        + script("account-menu", up)
         + "".join(f'<script src="{up}{escape(s)}"></script>' for s in scripts)
         + '</head><body class="info-page">\n'
         + header(up or "./", up)
