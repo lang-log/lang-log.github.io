@@ -87,9 +87,9 @@ text:
     menu: "القائمة"
   map_view:
     about_this_map: "حول هذه الخريطة"
-    colour_by: "التلوين بحسب"
+    colour: "التلوين"
     none_one_colour: "لا شيء (لون واحد)"
-    conditions: "الشروط"
+    filter: "تصفية"
     add_condition: "+ إضافة شرط"
     choose_a_feature: "اختر سمة"
     remove_this_condition: "إزالة هذا الشرط"

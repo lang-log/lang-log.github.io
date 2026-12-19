@@ -87,9 +87,9 @@ text:
     menu: "選單"
   map_view:
     about_this_map: "關於本地圖"
-    colour_by: "著色依據"
+    colour: "顏色"
     none_one_colour: "無（單色）"
-    conditions: "條件"
+    filter: "篩選"
     add_condition: "+ 加入條件"
     choose_a_feature: "選擇特徵"
     remove_this_condition: "刪除此條件"

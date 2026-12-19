@@ -87,9 +87,9 @@ text:
     menu: "منو"
   map_view:
     about_this_map: "دربارهٔ این نقشه"
-    colour_by: "رنگ‌آمیزی بر اساس"
+    colour: "رنگ"
     none_one_colour: "هیچ (یک رنگ)"
-    conditions: "شرط‌ها"
+    filter: "فیلتر"
     add_condition: "+ افزودن شرط"
     choose_a_feature: "یک ویژگی انتخاب کنید"
     remove_this_condition: "حذف این شرط"
