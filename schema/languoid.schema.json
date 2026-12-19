@@ -137,6 +137,10 @@
         },
         "pages": {
           "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "description": "Lang Log's own locations: where the text of the reference can be read."
         }
       }
     },

@@ -769,8 +769,7 @@ def place_rows(n):
         # Lang Log's own point: the place and the publication that names it (data, not translated).
         point += (
             f'<br><span class="notranslate">{escape(own["place"])} · '
-            f'<a href="{escape(own["url"])}" {NEW_TAB}>'
-            f"{escape(own['reference'])}{symbol('out')}</a> · p. {escape(own['pages'])}</span>"
+            f"{escape(own['reference'])} · p. {escape(own['pages'])}</span>"
         )
     return [
         ("Area", f"<span>{escape(n['area'])}</span>" if n.get("area") else ""),

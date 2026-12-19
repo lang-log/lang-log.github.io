@@ -304,6 +304,7 @@ def import_lang_log_locations(records):
             "place": loc["place"],
             "reference": loc["reference"],
             "pages": loc["pages"],
+            "url": loc["url"],
         }
         n["sources"]["lang-log"] = VERSION["lang-log"]
 
