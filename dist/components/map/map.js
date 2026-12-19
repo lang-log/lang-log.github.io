@@ -829,6 +829,9 @@
         },
         ease: ease,
         reducedMotion: reducedMotion,
+        step: STEP,
+        glideMs: GLIDE_MS,
+        stepMs: STEP_MS,
         changed: function () {
           svg.classList.toggle('lmap-moved', globe.moved());
           follow();

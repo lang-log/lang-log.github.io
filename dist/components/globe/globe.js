@@ -23,6 +23,8 @@
 //   o.home()    the centre of the flat map's starting view, in its units;
 //   o.free()    true when a plain wheel may zoom (no page to scroll);
 //   o.ease, o.reducedMotion   the flat map's own easing and motion setting;
+//   o.step, o.glideMs, o.stepMs   the flat map's zoom factor of one step and the lengths of its
+//               glides (Reset and stepping, and one zoom step);
 //   o.changed() called after every drawing.
 // It returns an object whose svg goes into the page next to the flat map (map.js places it).
 (function () {
@@ -41,10 +43,6 @@
   var ARC_PIECE = Math.PI / 2;
   // Share of the radius an arrow key turns the globe.
   var KEY_TURN = 0.15;
-  // Factor of one + or - key press or double click.
-  var STEP = 1.6;
-  var GLIDE_MS = 550;
-  var STEP_MS = 220;
   var DEG = Math.PI / 180;
 
   function el(name, attrs) {
@@ -617,13 +615,13 @@
       g0 = null;
     });
     svg.addEventListener('dblclick', function (e) {
-      glideTo(lon0, lat0, zoomK * (e.shiftKey ? 1 / STEP : STEP), STEP_MS);
+      glideTo(lon0, lat0, zoomK * (e.shiftKey ? 1 / o.step : o.step), o.stepMs);
     });
     svg.addEventListener('keydown', function (e) {
       var d = KEY_TURN / zoomK,
         used = true;
-      if (e.key === '+' || e.key === '=') glideTo(lon0, lat0, zoomK * STEP, STEP_MS);
-      else if (e.key === '-' || e.key === '_') glideTo(lon0, lat0, zoomK / STEP, STEP_MS);
+      if (e.key === '+' || e.key === '=') glideTo(lon0, lat0, zoomK * o.step, o.stepMs);
+      else if (e.key === '-' || e.key === '_') glideTo(lon0, lat0, zoomK / o.step, o.stepMs);
       else if (e.key === '0') reset();
       else if (e.key === 'ArrowLeft') lon0 -= d;
       else if (e.key === 'ArrowRight') lon0 += d;
@@ -638,7 +636,7 @@
     if (window.ResizeObserver) new ResizeObserver(schedule).observe(svg);
 
     function reset() {
-      glideTo(homeLL[0], homeLL[1], 1, GLIDE_MS);
+      glideTo(homeLL[0], homeLL[1], 1, o.glideMs);
     }
 
     return {
@@ -673,7 +671,7 @@
       draw: draw,
       schedule: schedule,
       zoom: function (f) {
-        glideTo(lon0, lat0, zoomK * f, STEP_MS);
+        glideTo(lon0, lat0, zoomK * f, o.stepMs);
       },
       reset: reset,
       // Whether the view is not the starting one.
@@ -695,7 +693,7 @@
       turnTo: function (p, done) {
         var xy = o.where(p),
           ll = lonLat(xy[0], xy[1]);
-        glideTo(ll[0], ll[1], zoomK, GLIDE_MS, done);
+        glideTo(ll[0], ll[1], zoomK, o.glideMs, done);
       },
       // The view, in the units of the svg (CSS pixels).
       view: function () {
