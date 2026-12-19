@@ -87,7 +87,7 @@ window.LanguageModels = (() => {
       pending.delete(code);
     }
   }
-  // Links to the Hub end with its icon, as site_link() in tools/components/site_icon.py writes.
+  // Links to the Hub end with its icon, as siteLink() in tools/components/materials_table.mjs writes.
   function modelHTML(m) {
     const scope =
       m.languages.includes('multilingual') ||

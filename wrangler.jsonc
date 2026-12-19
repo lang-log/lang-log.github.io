@@ -1,0 +1,27 @@
+// The page server of lang-log.com (server/worker.mjs, .claude/rules/server.md): a Cloudflare
+// Worker with the built site as its static assets. pages.yml builds the site and deploys it.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lang-log-site",
+  "main": "server/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  // Every request to the site, except the sign-in backend's more specific route
+  // (lang-log/lang-log-backend, lang-log.com/auth/*), which Cloudflare matches first.
+  "routes": [{ "pattern": "lang-log.com/*", "zone_name": "lang-log.com" }],
+  "assets": {
+    // Built by tools/build_site.sh; pages.yml removes the record pages first, which this Worker
+    // writes on request (tools/server_assets.py).
+    "directory": "dist",
+    "binding": "ASSETS",
+    // /<path>/ serves <path>/index.html, and /<path> redirects to /<path>/ when that file exists,
+    // as GitHub Pages did.
+    "html_handling": "auto-trailing-slash",
+    // An address with no file runs the Worker (a record page, or the 404 page).
+    "not_found_handling": "none",
+  },
+  // No Workers Logs: the site keeps nothing about its visitors beyond what the owner chose to
+  // measure.
+  "observability": { "enabled": false },
+}

@@ -36,6 +36,9 @@ CODE = [
     "i18n/*.yaml",
     "tools/*.py",
     "tools/components/*.py",
+    "tools/components/*.mjs",
+    "tools/*.mjs",
+    "server/*.mjs",
     "tools/*.js",
     "tools/*.sh",
 ]

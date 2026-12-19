@@ -1,6 +1,9 @@
-"""Write one static page and one JSON file per Glottolog record, at a URL
-that follows the classification: dist/<family>/<subgroup>/.../<language>/
-(served as https://lang-log.com/<family>/.../<language>/).
+"""Write one JSON file per Glottolog record, at a URL that follows the
+classification: dist/<family>/<subgroup>/.../<language>/record.json (its page is
+served as https://lang-log.com/<family>/.../<language>/), and the frame every
+record page shares (build/record-frame.json). Its "page" key holds the values the
+page is filled with; tools/components/record_page.mjs fills the frame, at build time
+(tools/render_records.mjs) and on the page server (.claude/rules/server.md).
 
 Run after tools/finish_unified.py (it reads dist/data.json and dist/integrated.json);
 tools/build_site.sh runs them in order.
@@ -36,23 +39,16 @@ tools/build_site.sh runs them in order.
   the Hugging Face models (dist/components/hf-models/hf-models.js).
 """
 
-from html import escape
-
 from components import asset, script, stylesheets
-from components.breadcrumb import breadcrumb
-from components.data_table import EMPTY, data_table, facts_table
 from components.footer import footer
 from components.header import header
-from components.hf_models import hf_html
-from components.ipa_chart import consonant_table, vowel_chart
-from components.materials_table import materials_table
 from components.source_credit import credit_line, source_credit
-from components.source_switch import first_by_source_order, source_switch
+from components.source_switch import first_by_source_order
 from components.symbol import symbol
 from components.tree import atlas_html
-from locations import DIST, ROOT
+from locations import BUILD, DIST, ROOT, SOURCE_DATA
 from pwa import head_tags as pwa_head
-from security_policy import HEAD as SECURITY_HEAD
+from security_policy import HEAD as SECURITY_HEAD, LIVE_HEADERS
 from site_brand import NEW_TAB, SITE_NAME_META, TITLE_SUFFIX, icon_links
 import csv
 import json
@@ -63,10 +59,17 @@ import unicodedata
 
 from build_wals_map import condition_languages, glottolog
 from components.explorer import explore_open
-from components.map import map_svg
+from components.map import record_points
 from modality import labels, medium_words
 from record_facts import facts
 from source_versions import CLDR, GLOTTOLOG, SOURCE_TITLES
+
+# The sites with an icon in dist/site-icons/ (dist/components/site-icon/), by file name.
+SITES = {p.stem for p in (DIST / "site-icons").iterdir()}
+# The languages Universal Dependencies has a treebank for (tools/update_ud_languages.py).
+UD_CODES = set(
+    json.loads((SOURCE_DATA / "universal-dependencies.json").read_text(encoding="utf-8"))["codes"]
+)
 
 OUT = DIST
 # Top-level names in dist/ that a family or source slug must not take.
@@ -288,52 +291,51 @@ def href_source(depth, sid):
     return "../" * depth + (SOURCE_SLUG[sid] + "/" if sid in SOURCE_SLUG else "")
 
 
+def link(i):
+    """[path, name] of a record, for a link to its page. A study tree's root is shown as the
+    study itself (its page is the source's page)."""
+    name = sources[extra[i]["source"]]["title"] if i in study_root else rec(i)["name"]
+    return [path_of(i), name]
+
+
 def source_link(sid):
-    s = sources.get(sid)
-    if not s:
-        return escape(sid)
-    return f'<a href="{escape(s["url"])}" target="_blank" rel="noopener noreferrer">{escape(s["title"])}</a>'
+    """[path, title] of a source, for a link to its tree in Lang Log (Glottolog's tree is the
+    top page, path "")."""
+    return [SOURCE_SLUG.get(sid, ""), sources.get(sid, {}).get("title", sid)]
 
 
-def aliases_html(n):
-    """The other names the sources record, small and faint under the record's name, joined
-    by commas (owner)."""
-    names = sorted(
+def ext(sid):
+    """The link to a source's paper or catalog, as on the old atlas cards, or None."""
+    src = sources.get(sid)
+    if not src:
+        return None
+    return {"url": src["url"], "label": "Catalog" if src.get("kind") == "catalog" else "Paper"}
+
+
+def aliases(n):
+    """The other names the sources record, shown small and faint under the record's name."""
+    return sorted(
         {r["text"] for r in n.get("names", []) if not r.get("placeholder")} - {n["name"]},
         key=str.lower,
     )
-    if not names:
-        return ""
-    return f'<p class="aliases notranslate" dir="auto">{escape(", ".join(names))}</p>'
 
 
-def ext_link(sid):
-    """Link to a source's paper or catalog, as on the old atlas cards."""
-    src = sources.get(sid)
-    if not src:
-        return ""
-    label = "Catalog" if src.get("kind") == "catalog" else "Paper"
-    return f'<a href="{escape(src["url"])}" target="_blank" rel="noopener noreferrer">{label}{symbol("out")}</a>'
-
-
-def source_name_link(depth, sid):
-    """A source's title, linked to its tree in Lang Log (Glottolog: the top page)."""
-    return f'<a href="{escape(href_source(depth, sid))}">{escape(sources.get(sid, {}).get("title", sid))}</a>'
-
-
-def record_link(depth, i):
-    # A study tree's root is shown as the study itself (its page is the source's page).
-    name = sources[extra[i]["source"]]["title"] if i in study_root else rec(i)["name"]
-    return f'<a href="{escape(href(depth, i))}">{escape(name)}</a>'
-
-
-def classification_html(depth, i):
-    """Every source's placement of a record, with its other direct members, and
-    the other sources' trees attached below it, as tables."""
+def classification(i):
+    """Every source's placement of a record, with its other direct members, and the other
+    sources' trees attached below it."""
     n = rec(i)
     rows = []
     if i in nodes and not nodes[i].get("parent"):
-        rows.append(([source_name_link(depth, "glottolog"), "", "", "", ext_link("glottolog")], ""))
+        rows.append(
+            {
+                "source": source_link("glottolog"),
+                "parent": None,
+                "sample": "",
+                "peers": [],
+                "more": 0,
+                "ext": ext("glottolog"),
+            }
+        )
     seen = set()
     unique = []
     for e in unified["placements"].get(i, []):
@@ -348,156 +350,104 @@ def classification_html(depth, i):
         for x in by_source.get((e["source"], e["parent"]), []):
             if x["child"] != i and x["child"] not in peers:
                 peers.append(x["child"])
-        more = f' <span class="muted">and {len(peers) - 5} more</span>' if len(peers) > 5 else ""
-        peer_html = ", ".join(record_link(depth, x) for x in peers[:5]) + more if peers else ""
         rows.append(
-            (
-                [
-                    source_name_link(depth, e["source"]),
-                    record_link(depth, e["parent"]),
-                    escape(e.get("sample", "")),
-                    peer_html,
-                    ext_link(e["source"]),
-                ],
-                "",
-            )
+            {
+                "source": source_link(e["source"]),
+                "parent": link(e["parent"]),
+                "sample": e.get("sample", ""),
+                # The first five, and how many more.
+                "peers": [link(x) for x in peers[:5]],
+                "more": max(len(peers) - 5, 0),
+                "ext": ext(e["source"]),
+            }
         )
-    out = '<section class="classification"><h3>Classification by source</h3>' + data_table(
-        ["Source", "Placement", "Source sample / record", "Other direct members", "Link"], rows
-    )
     attached = unified["anchors"].get(i, []) if i in nodes else []
-    if attached:
-        out += "<h4>Other sources' trees below this record</h4>" + facts_table(
-            [
-                (
-                    f'<a href="{escape(href(depth, a["root"]))}">If following {escape(sources[a["source"]]["title"])}</a>',
-                    "catalog grouping" if a["type"] == "catalog" else "sampled study tree",
-                )
-                for a in attached
-            ],
-            header_html=True,
-        )
-    return out + "</section>"
+    return {
+        "rows": rows,
+        "attached": [
+            {
+                "path": path_of(a["root"]),
+                "title": sources[a["source"]]["title"],
+                "catalog": a["type"] == "catalog",
+            }
+            for a in attached
+        ],
+    }
 
 
-def debates_html(i):
+def debates(i):
     ids = set(lineage(i)) if i in nodes else {i}
-    out = ""
-    for d in unified.get("debates", []):
-        if not ids & set(d["appliesTo"]):
-            continue
-        rows = [
-            (
-                [
-                    escape(p["author"]),
-                    escape(p["publication"]),
-                    f'<a href="{escape(p["url"])}" target="_blank" rel="noopener noreferrer">Paper{symbol("out")}</a>',
-                ],
-                "conflict-row" if p.get("stance") == "critique" else "",
-            )
-            for p in d["positions"]
-        ]
-        out += (
-            f'<section class="debate"><h3>{escape(d["title"])}</h3>'
-            + data_table(["Source", "Publication", "Link"], rows)
-            + "</section>"
-        )
-    return out
+    return [
+        {
+            "title": d["title"],
+            "positions": [
+                {
+                    "author": p["author"],
+                    "publication": p["publication"],
+                    "url": p["url"],
+                    "critique": p.get("stance") == "critique",
+                }
+                for p in d["positions"]
+            ],
+        }
+        for d in unified.get("debates", [])
+        if ids & set(d["appliesTo"])
+    ]
 
 
-def conflicts_html(depth, i):
-    refs = unified["conflictIndex"].get(i, [])
-    if not refs:
-        return ""
+def conflicts(i):
     pairs = {}
-    for k in refs:
+    for k in unified["conflictIndex"].get(i, []):
         c = unified["conflicts"][k]
         pairs.setdefault((c["a"], c["b"]), [c, 0])[1] += 1
-
-    def title(sid):
-        return escape(sources[sid]["title"])
-
-    rows = []
-    for c, count in pairs.values():
-        a, b, d = (escape(rec(x)["name"]) for x in c["witness"])
-        rows.append(
-            (
-                [
-                    f"{title(c['a'])} vs {title(c['b'])}",
-                    f'<span class="conflict-witness">{title(c["a"])}: [{a} + {b}] before {d}.<br>{title(c["b"])}: [{b} + {d}] before {a}.</span>'
-                    f'<span class="small-disclaimer">Same {c["sharedTips"]} sampled IDs compared · {count} incompatible clade pair(s) involving this record.</span>',
-                    f"{ext_link(c['a'])} {ext_link(c['b'])}<br>"
-                    f'<a href="{escape(href(depth, c["cladeA"]))}">Clade in {title(c["a"])}</a> · '
-                    f'<a href="{escape(href(depth, c["cladeB"]))}">Clade in {title(c["b"])}</a>',
-                ],
-                "conflict-row",
-            )
-        )
-    out = (
-        f'<section class="conflicts"><h3>Incompatible study branches · {len(pairs)} source pairs</h3>'
-        + data_table(["Source", "Difference", "Link"], rows)
-    )
-    return out + "</section>"
+    return [
+        {
+            "a": sources[c["a"]]["title"],
+            "b": sources[c["b"]]["title"],
+            "witness": [rec(x)["name"] for x in c["witness"]],
+            "shared": c["sharedTips"],
+            "count": count,
+            "extA": ext(c["a"]),
+            "extB": ext(c["b"]),
+            "cladeA": path_of(c["cladeA"]),
+            "cladeB": path_of(c["cladeB"]),
+        }
+        for c, count in pairs.values()
+    ]
 
 
-def tree_html(depth, i, sid):
-    """The branch below a record, drawn by dist/components/tree/tree.js when the visitor asks for it.
-    Hidden without JavaScript; the Members list gives the same records."""
-    return (
-        '<section id="tree-section" hidden><h3>Tree</h3>'
-        '<p><button type="button" id="show-tree" class="show-tree">Show the tree of this branch</button></p>'
-        + atlas_html("../" * depth, root=i, src=sid)
-        + "</section>"
-    )
-
-
-def lineage_nav(depth, ids, sid="glottolog"):
+def breadcrumb_items(ids, sid="glottolog"):
     """Classification path from the top-level record down to (not including) this record;
-    nothing for a top-level record. The header logo leads to the top page."""
+    nothing for a top-level record. The header logo leads to the top page. `label` names
+    whose classification it follows."""
     label = (
         sources.get(sid, {}).get("title", sid).split(" ")[0]
         if sid == "glottolog"
         else sources.get(sid, {}).get("title", sid)
     )
-    items = [(href_source(depth, sid), sources[sid]["title"])] if sid != "glottolog" else []
-    items += [(href(depth, a), rec(a)["name"]) for a in ids if a not in study_root]
-    return breadcrumb(items, label)
+    items = [source_link(sid)] if sid != "glottolog" else []
+    items += [[path_of(a), rec(a)["name"]] for a in ids if a not in study_root]
+    return {"label": label, "items": items}
 
 
-def lang_log_lineage(depth, i):
-    """The record's ancestors in Lang Log's own classification (oldest first),
-    shown under Glottolog's classification path."""
+def lang_log_lineage(i):
+    """The record's ancestors in Lang Log's own classification (oldest first)."""
     up, p = [], lang_log_parent.get(i)
     while p:
         up.insert(0, p)
         p = lang_log_parent.get(p)
-    if not up:
-        return ""
-    items = "".join(
-        f'<li><a href="{escape(href(depth, a))}">{escape(nodes[a]["name"])}</a></li>' for a in up
-    )
-    return (
-        '<nav class="lineage" aria-label="Classification according to Lang Log">'
-        f'<ol class="lineage-path">{items}</ol></nav>'
-    )
+    return [[path_of(a), nodes[a]["name"]] for a in up]
 
 
-def lang_log_members(depth, i):
+def lang_log_members(i):
     """The record's children in Lang Log's own classification."""
     kids = sorted(lang_log_children.get(i, []), key=lambda c: nodes[c]["name"].lower())
-    if not kids:
-        return ""
-    rows = [
-        ([f'<a href="{escape(href(depth, c))}">{escape(nodes[c]["name"])}</a>'], "") for c in kids
-    ]
-    return (
-        f'<section class="members"><h3>Members according to Lang Log · {len(kids)}</h3>'
-        + data_table(["Name"], rows)
-        + "</section>"
-    )
+    return [[path_of(c), nodes[c]["name"]] for c in kids]
 
 
-def children_html(depth, i):
+def members(i):
+    """The record's members, by name: [path, name, the source's sample label when it differs
+    from the name]."""
     if i in nodes:
         kids = [(c, "") for c in nodes[i]["children"]]
     else:  # members in the record's own source tree, with the source's sample label
@@ -506,73 +456,8 @@ def children_html(depth, i):
             if e["child"] not in seen:
                 seen.add(e["child"])
                 kids.append((e["child"], e.get("sample", "")))
-    if not kids:
-        return ""
     kids.sort(key=lambda c: rec(c[0])["name"].lower())
-    samples = any(sm and sm != rec(c)["name"] for c, sm in kids)
-    head = ["Name", "Source sample / record"] if samples else ["Name"]
-    rows = [
-        (
-            [record_link(depth, c)]
-            + ([escape(sm) if sm and sm != rec(c)["name"] else ""] if samples else []),
-            "",
-        )
-        for c, sm in kids
-    ]
-    return (
-        f'<section class="members"><h3>Members · {len(kids)}</h3>{data_table(head, rows)}</section>'
-    )
-
-
-def group(title, inner):
-    """One group of a record page (codes, classification ...): a heading and its tables.
-    The groups and their order are the owner's. Every group and row is shown, with a hyphen
-    for a missing value (owner)."""
-    return f'<section class="record-group"><h2>{escape(title)}</h2>{inner}</section>'
-
-
-def codes_rows(n, f):
-    """The record's identifiers: its Lang Log id (a Glottocode for Glottolog records) and codes."""
-    i = n["id"]
-    rows = [("Glottocode" if i in nodes else "ID", escape(i))]
-    if i in extra:
-        rows.append(("Source", escape(sources[n["source"]]["title"])))
-    iso = n.get("iso") or ""
-    meta = f["linguameta"] or {}
-    registry = f["registry"] or {}
-    rows += [
-        ("ISO 639-3", escape(iso)),
-        ("ISO 639-1", escape(iso_639_1.get(iso, ""))),
-        ("ISO 639-2/B", escape(meta.get("iso639_2b") or "")),
-        (
-            "Language tag",
-            f'<span dir="ltr">{escape(registry["tag"])}</span>' if registry else "",
-        ),
-        (
-            "Code scope",
-            f"<span>{escape(SCOPES[registry['scope']])}</span>" if registry else "",
-        ),
-        ("Macrolanguage", escape(registry.get("macrolanguage") or "")),
-        ("Replaced by", escape(registry.get("replaced_by") or "")),
-        ("Retired tags", escape(", ".join(registry.get("retired") or []))),
-        ("WALS code", escape(", ".join(n.get("wals") or []))),
-    ]
-    return rows
-
-
-# Display names of the values the sources give (tools/record_facts.py), as interface text.
-SCOPES = {
-    "individual": "Individual language",
-    "macrolanguage": "Macrolanguage",
-    "collection": "Collection",
-    "special": "Special",
-    "private-use": "Special",
-}
-OFFICIAL = {
-    "official": "Official",
-    "de_facto_official": "Official in practice",
-    "official_regional": "Official in a region",
-}
+    return [link(c) + [sm if sm and sm != rec(c)["name"] else ""] for c, sm in kids]
 
 
 def sentence_case(value):
@@ -580,261 +465,194 @@ def sentence_case(value):
     return value[:1].upper() + value[1:]
 
 
-def scripts_html(scripts):
-    # Script codes, named by dist/components/record-page/record-page.js in the page's language (Intl.DisplayNames).
-    return ", ".join(
-        f'<span class="script" data-script="{escape(s["script"])}">{escape(s["script"])}</span>'
-        for s in scripts
-    )
+def codes(n, f):
+    """The record's identifiers: its Lang Log id (a Glottocode for Glottolog records) and codes."""
+    iso = n.get("iso") or ""
+    return {
+        "id": n["id"],
+        "glottolog": n["id"] in nodes,
+        "source": sources[n["source"]]["title"] if n["id"] in extra else "",
+        "iso": iso,
+        "iso1": iso_639_1.get(iso, ""),
+        "iso2b": (f["linguameta"] or {}).get("iso639_2b") or "",
+        "registry": f["registry"] or None,
+        "wals": n.get("wals") or [],
+    }
 
 
-def percent_html(value):
-    # A plain number here; dist/components/record-page/record-page.js writes it in the page's language.
-    return f'<span class="percent" data-percent="{value:g}" dir="ltr">{value:g}%</span>'
-
-
-def number_html(value):
-    # A plain number here; dist/components/record-page/record-page.js writes it in the page's language.
-    return f'<span class="number" data-number="{value}" dir="ltr">{value}</span>'
-
-
-def speakers_html(f):
+def speakers(f):
     meta = f["linguameta"]
-    speakers = meta["speakers"] if meta else None
-    out = facts_table([("Estimated speakers", number_html(speakers) if speakers else "")])
-    societies = [
-        (
-            [
-                f'<a class="notranslate" href="https://d-place.org/society/{escape(x["society"])}" '
-                f'target="_blank" rel="noopener noreferrer">{escape(x["name"])}{symbol("out")}</a>',
-                f'<span class="notranslate">{escape(x["region"])}</span>' if x["region"] else "",
-                f'<span dir="ltr">{x["focal_year"]}</span>' if x["focal_year"] is not None else "",
-            ],
-            "",
-        )
-        for x in f["societies"]
-    ]
-    out += data_table(["Society", "Region", "Focal year"], societies)
-    rows = [
-        ([region_html(c["country"]), percent_html(c["population_percent"])], "")
-        for c in f["speakers_by_country"]
-    ]
-    out += data_table(["Country", "Share of the population"], rows)
-    return out
+    return {
+        "speakers": str(meta["speakers"]) if meta and meta["speakers"] else "",
+        "societies": [
+            {
+                "society": x["society"],
+                "name": x["name"],
+                "region": x["region"] or "",
+                "year": str(x["focal_year"]) if x["focal_year"] is not None else "",
+            }
+            for x in f["societies"]
+        ],
+        "countries": [
+            {
+                "country": c["country"],
+                "percent": f"{c['population_percent']:g}",
+                "official": c["official_status"] or "",
+            }
+            for c in f["speakers_by_country"]
+        ],
+    }
 
 
-def society_html(f):
-    rows = [
-        (
-            [region_html(c["country"]), f"<span>{escape(OFFICIAL[c['official_status']])}</span>"],
-            "",
-        )
-        for c in f["speakers_by_country"]
-        if c["official_status"]
-    ]
-    return data_table(["Country", "Status"], rows)
-
-
-def vitality_html(f):
-    # Each source's own scale, never merged (.claude/rules/data.md): one source at a time,
-    # the most trusted first, with the source switch.
+def vitality(f):
+    """Each source's endangerment status, the most trusted source first (its own scale, never
+    merged: .claude/rules/data.md)."""
     rows = []
     if f["endangerment"]:
         rows.append((sentence_case(f["endangerment"]["value"]), "glottolog"))
     if f["linguameta"] and f["linguameta"]["endangerment"]:
         rows.append((f["linguameta"]["endangerment"], "linguameta"))
-    head = ["Endangerment", "Source"]
-    if not rows:
-        return data_table(head, [])
-    return source_switch(
-        "endangerment",
-        "Source",
-        [
-            (
-                sid,
-                SOURCE_TITLES[sid],
-                data_table(head, [([f"<span>{escape(v)}</span>", escape(SOURCE_TITLES[sid])], "")]),
-            )
-            for v, sid in first_by_source_order("endangerment", rows, lambda r: r[1])
-        ],
-    )
+    return [
+        {"value": v, "sid": sid, "title": SOURCE_TITLES[sid]}
+        for v, sid in first_by_source_order("endangerment", rows, lambda r: r[1])
+    ]
 
 
-def inventory_html(x):
-    """One phoneme inventory: its link, the consonant table, the vowel trapezoid, the tones."""
-    tones = escape(" ".join(x["tones"])) or EMPTY
-    return (
-        '<section class="ipa-inventory"><h3>'
-        f'<a class="notranslate" href="https://phoible.org/inventories/view/{escape(x["inventory"])}" '
-        f'target="_blank" rel="noopener noreferrer">{escape(x["contributor"])} {escape(x["inventory"])}{symbol("out")}</a></h3>'
-        f"<h4>Consonants</h4>{consonant_table(x['consonants']) or f'<p>{EMPTY}</p>'}"
-        f"<h4>Vowels</h4>{vowel_chart(x['vowels']) or f'<p>{EMPTY}</p>'}"
-        f'<h4>Tones</h4><p class="notranslate" dir="ltr">{tones}</p>'
-        "</section>"
-    )
-
-
-def features_html(n, f):
+def features(n, f):
     plural = f["plural_categories"]
-    words = escape(", ".join(plural["values"])) if plural else ""
-    out = facts_table(
-        [
-            (
-                "Plural categories",
-                f'<span class="notranslate" dir="ltr">{words}</span>' if words else "",
-            )
-        ]
-    )
-    # The charts are too wide for a cell of the facts table, so each gets its own heading.
-    # One inventory at a time, the most trusted source first, with the source switch.
-    if f["phonemes"]:
-        out += source_switch(
-            "phonemes",
-            "Source",
-            [
-                (x["inventory"], f"{x['contributor']} {x['inventory']}", inventory_html(x))
-                for x in first_by_source_order(
-                    "phonemes", f["phonemes"], lambda x: x["contributor"]
-                )
-            ],
-        )
-    else:
-        out += facts_table([("Consonants", ""), ("Vowels", ""), ("Tones", "")])
     seen = {}
     for w in n.get("wals") or []:
         for feature, value in wals_values.get(w, []):
             seen.setdefault(feature, value)
-    rows = [
-        ([f"<span>{escape(name)}</span>", f"<span>{escape(v)}</span>"], "")
-        for (_, name), v in sorted(seen.items())
-    ]
-    # As long as a hundred rows, so folded.
-    folded = (
-        f"<details><summary>{len(rows)}</summary>{data_table(['Feature', 'Value'], rows)}</details>"
-        if rows
-        else ""
-    )
-    return out + facts_table([("Feature values", folded)])
+    return {
+        "plural": plural["values"] if plural else [],
+        "phonemes": [
+            {k: x[k] for k in ("inventory", "contributor", "tones", "consonants", "vowels")}
+            for x in first_by_source_order("phonemes", f["phonemes"], lambda x: x["contributor"])
+        ],
+        "wals": [[name, v] for (_, name), v in sorted(seen.items())],
+    }
 
 
-def description_rows(f):
-    d = f["description"]
-    if not d:
-        return [("Most extensive description", "")]
-    value = f"<span>{escape(sentence_case(d['value']))}</span>"
-    if d.get("reference"):
-        value += f'<br><span class="notranslate">{escape(d["reference"])}</span>'
-    return [("Most extensive description", value)]
+def medium(n, f):
+    # Every languoid is labelled with its medium (tools/modality.py); records that exist only
+    # in a study tree or WALS are spoken languages.
+    return {
+        "words": medium_words(n if "modality" in n else labels(None)),
+        "main": [s["script"] for s in f["scripts"] if s["use"] == "main"],
+        "other": [s["script"] for s in f["scripts"] if s["use"] == "other"],
+    }
 
 
-def medium_rows(n, f):
-    # Every languoid is labelled with its medium (tools/modality.py); records that
-    # exist only in a study tree or WALS are spoken languages. Each word is its own
-    # element, so dist/components/language-menu/language-menu.js translates them one by one.
-    words = medium_words(n if "modality" in n else labels(None))
-    main = [s for s in f["scripts"] if s["use"] == "main"]
-    other = [s for s in f["scripts"] if s["use"] == "other"]
-    return [
-        ("Medium", " · ".join(f"<span>{escape(w)}</span>" for w in words)),
-        ("Scripts", scripts_html(main)),
-        ("Other scripts", scripts_html(other)),
-    ]
-
-
-def region_html(code):
-    # A country code, named by dist/components/record-page/record-page.js in the page's language (Intl.DisplayNames).
-    return f'<span class="region" data-region="{escape(code)}">{escape(code)}</span>'
-
-
-def place_rows(n):
-    """Area, countries (named by dist/components/record-page/record-page.js in the page's language) and the point."""
+def place(n):
+    """Area, countries and Glottolog's point."""
     point = ""
     if n["id"] in coords:
         lon, lat = coords[n["id"]]
-        point = f'<span dir="ltr">{lat}, {lon}</span>'
-    return [
-        ("Area", f"<span>{escape(n['area'])}</span>" if n.get("area") else ""),
-        (
-            "Countries",
-            ", ".join(region_html(c) for c in n["countries"].split(";"))
-            if n.get("countries")
-            else "",
-        ),
-        ("Coordinates", point),
-    ]
+        point = f"{lat}, {lon}"
+    return {
+        "area": n.get("area") or "",
+        "countries": n["countries"].split(";") if n.get("countries") else [],
+        "point": point,
+    }
 
 
-def record_body(depth, i, sid):
-    """Everything on a record page after the breadcrumb, in the owner's groups (2026-11-23):
-    codes, medium and writing, classification, place, speakers, vitality, status in
-    society, features, records and resources, links."""
-    n = rec(i)
-    place = place_rows(n)
+def records(i, f):
     years = documented.get(i)
+    d = f["description"]
+    return {
+        "years": "–".join(years) if years else "",
+        "description": (
+            {"value": sentence_case(d["value"]), "reference": d.get("reference") or ""}
+            if d
+            else None
+        ),
+    }
+
+
+def materials(n):
+    """What the materials table links by (tools/components/materials_table.mjs): the
+    record's codes, and its Universal Dependencies code when it has a treebank."""
+    iso = n.get("iso", "")
+    iso1 = iso_639_1.get(iso, "")
+    return {
+        "name": n["name"],
+        "level": n.get("level", ""),
+        "iso": iso,
+        "iso1": iso1,
+        "ud": next((c for c in (iso1, iso) if c and c in UD_CODES), ""),
+    }
+
+
+def links(i, f):
+    meta = f["linguameta"]
+    return {
+        "id": i,
+        "glottolog": i not in extra,
+        "ext": ext(rec(i).get("source")) if i in extra else None,
+        "wikidata": (meta["wikidata"] or "") if meta else "",
+    }
+
+
+def record_values(i, sid):
+    """Every value a record page shows (tools/components/record_page.mjs writes the page)."""
+    n = rec(i)
     f = facts(i if i in nodes else None, n.get("iso") or None)
-    body = f"<h1>{escape(n['name'])}</h1>" + aliases_html(n)
-    # The map comes first, right under the name, with the tree of the record's descendants
-    # as the list view behind the same switch as the top page's (owner, 2026-11-24). A
-    # record with no descendants shows only the map; one with no map keeps the tree under
-    # Classification.
-    the_map = map_html(depth, i) if i in nodes else ""
-    langs = languages_under(i) if the_map else []
-    tree_in_views = bool(langs)
-    if the_map:
-        body += record_views(depth, i, sid, the_map, langs)
-    members = children_html(depth, i) + (lang_log_members(depth, i) if i in nodes else "")
-    body += group("Codes", facts_table(codes_rows(n, f)))
-    body += group("Medium and writing", facts_table(medium_rows(n, f)))
-    body += group(
-        "Classification",
-        classification_html(depth, i)
-        + conflicts_html(depth, i)
-        + debates_html(i)
-        + members
-        + ("" if tree_in_views else tree_html(depth, i, sid)),
-    )
-    body += group("Place", facts_table(place))
-    body += group("Speakers", speakers_html(f))
-    body += group("Vitality", vitality_html(f))
-    body += group("Status in society", society_html(f))
-    body += group("Features", features_html(n, f))
-    record_rows = [("Years of documentation", escape("–".join(years)) if years else "")]
-    record_rows += description_rows(f)
-    body += group("Records and resources", facts_table(record_rows))
-    body += group("Languoid materials", materials_table(n, iso_639_1.get(n.get("iso", ""), "")))
-    if i in extra:
-        links = [ext_link(n["source"])]
-    else:
-        links = [
-            f'<a href="https://glottolog.org/resource/languoid/id/{escape(i)}" target="_blank" rel="noopener noreferrer">Glottolog record{symbol("out")}</a>'
-        ]
-    links.append(
-        f'<a href="{"../" * depth}record.html?domain=language&amp;id={escape(i)}">Full source detail</a>'
-    )
-    if f["linguameta"] and f["linguameta"]["wikidata"]:
-        q = escape(f["linguameta"]["wikidata"])
-        links.append(
-            f'<a href="https://www.wikidata.org/wiki/{q}" target="_blank" rel="noopener noreferrer">Wikidata item{symbol("out")}</a>'
-        )
-    links.append('<a href="record.json">This record as JSON</a>')
-    body += group("Links", facts_table([("Links", " · ".join(links))]))
-    return body
+    return {
+        "kind": "record",
+        "id": i,
+        "sid": sid,
+        "title": n["name"],
+        "name": n["name"],
+        "aliases": aliases(n),
+        "breadcrumb": (
+            breadcrumb_items(lineage(i)[:-1])
+            if i in nodes
+            else breadcrumb_items(extra_lineage(i)[:-1], sid)
+        ),
+        "langLogLineage": lang_log_lineage(i) if i in nodes else [],
+        "map": map_values(i) if i in nodes else None,
+        "langs": languages_under(i) if i in nodes else [],
+        "codes": codes(n, f),
+        "medium": medium(n, f),
+        "classification": classification(i),
+        "conflicts": conflicts(i),
+        "debates": debates(i),
+        "members": members(i),
+        "langLogMembers": lang_log_members(i) if i in nodes else [],
+        "place": place(n),
+        "speakers": speakers(f),
+        "vitality": vitality(f),
+        "features": features(n, f),
+        "records": records(i, f),
+        "materials": materials(n),
+        "links": links(i, f),
+    }
 
 
-def record_views(depth, i, sid, the_map, langs):
-    """The top of a record page: its map and, when it has descendants, the same explorer as
-    the top page's (tools/components/explorer.py, run by dist/components/explorer/explorer.js):
-    the conditions, which narrow both views to its languages, the map, and under it the tree
-    of its descendants (the list view), shown together (owner, 2026-11-28). Without scripts
-    only the map is shown (the tree is drawn by dist/components/tree/tree.js, so its view
-    starts hidden). `langs`: languages_under(i)."""
-    if not langs:
-        return f'<section class="record-views">{the_map}</section>'
-    return (
-        explore_open("record-views", "../" * depth, len(langs), langs)
-        + f'<div class="explore-view" data-view="map">{the_map}</div>'
-        + f'<div class="explore-view" data-view="list" hidden>{atlas_html("../" * depth, root=i, src=sid)}</div></section>'
+def source_values(sid):
+    """Top of a source's tree: what the source is, and the Glottolog records it is attached to."""
+    src = sources[sid]
+    attached = sorted(
+        {
+            g
+            for g, lst in unified["anchors"].items()
+            if g in nodes
+            for a in lst
+            if a["source"] == sid
+        },
+        key=lambda g: nodes[g]["name"].lower(),
     )
+    return {
+        "title": src["title"],
+        "catalog": src.get("kind") == "catalog",
+        "family": src.get("family") or "",
+        "license": src.get("license", ""),
+        "citation": src.get("citation") or "",
+        "ext": ext(sid),
+        "dataset": src.get("dataset") or "",
+        "attached": [link(g) for g in attached],
+    }
 
 
 def languages_under(i):
@@ -854,52 +672,25 @@ def languages_under(i):
     return sorted(found)
 
 
-def map_html(depth, i):
-    # The same steps for every record, whatever its level (family, language, dialect): the
-    # deepest points on its branches (its own point when it has none below), all drawn alike,
-    # and the rest of its parent's points as sisters.
+def map_values(i):
+    """The points of a record's map, or None when it has none. The same steps for every
+    record, whatever its level (family, language, dialect): the deepest points on its
+    branches (its own point when it has none below), all drawn alike, and the rest of its
+    parent's points as sisters. Each point is [x, y, Glottocode], projected
+    (tools/components/map.py)."""
     n = nodes[i]
     main_ids = points_under[i]
-    main = [coords[c] for c in main_ids]
+    if not main_ids:
+        return None
     parent = n.get("parent")
     context_ids = []
     if parent in nodes:
         mine = set(main_ids) | {i}
         context_ids = [c for c in points_under[parent] if c not in mine]
-    context = [coords[c] for c in context_ids]
-    label = f"Map: location of {n['name']}"
-    svg = map_svg(
-        "../" * depth + "map/",
-        main,
-        context,
-        None,
-        label,
-        main_ids=main_ids,
-        context_ids=context_ids,
+    main, context = record_points(
+        [(*coords[c], c) for c in main_ids], [(*coords[c], c) for c in context_ids]
     )
-    if not svg:
-        return ""
-    # The key: what each kind of point stands for, named by record (no kind labels).
-    # dist/components/map/map.js moves it into the map box, so the map view shows it too.
-    # data-points names the points of each entry; dist/components/map/map.js makes the entry a button
-    # that steps through them.
-    main_points = escape(".lmap-main circle, .lmap-self circle")
-    ctx_points = escape(".lmap-ctx rect")
-    key = []
-    if main_ids == [i]:
-        key.append(
-            f'<li class="lmap-key-main lname" data-points="{main_points}">{escape(n["name"])}</li>'
-        )
-    elif main:
-        key.append(
-            f'<li class="lmap-key-main" data-points="{main_points}">Members of {escape(n["name"])}</li>'
-        )
-    if context:
-        key.append(f'<li class="lmap-key-ctx" data-points="{ctx_points}">Sister languoids</li>')
-    key_html = f'<ul class="lmap-key">{"".join(key)}</ul>' if key else ""
-    # No caption under the map (owner, 2026-11-22): the sources are credited on the Sources
-    # page.
-    return f'<figure class="lmap-figure">{svg}{key_html}</figure>'
+    return {"name": n["name"], "own": main_ids == [i], "main": main, "context": context}
 
 
 # Credit for the data of the record pages: Glottolog and WALS (CC BY 4.0 requires it), the
@@ -969,13 +760,13 @@ def page_scripts(up):
     )
 
 
-def page(depth, title, body):
-    up = "../" * depth
+def page(up, title, body):
+    """A record page around `body`, `up` folders below the root ("../../"); `title` is HTML."""
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         f"{SECURITY_HEAD}"
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        f"<title>{escape(title)}{TITLE_SUFFIX}</title>"
+        f"<title>{title}{TITLE_SUFFIX}</title>"
         + icon_links(up)
         + SITE_NAME_META
         + pwa_head(up)
@@ -992,7 +783,13 @@ def page(depth, title, body):
     )
 
 
-def record_json(i):
+def record_json(i, values):
+    """The record as its page shows it: its data, and under "page" every value the page shows
+    (record_values()), from which tools/components/record_page.mjs writes the page."""
+    return record_data(i) | {"page": values}
+
+
+def record_data(i):
     if i in extra:
         n = extra[i]
         return {
@@ -1069,84 +866,63 @@ def extra_lineage(i):
     return out
 
 
-def source_page_body(sid):
-    """Top of a source's tree: what the source is, and its top-level records."""
-    src = sources[sid]
-    body = (
-        f'<h1>{escape(src["title"])}</h1><div class="meta"><span>{"catalog" if src.get("kind") == "catalog" else "study tree"}</span>'
-        + (f"<span>{escape(src['family'])}</span>" if src.get("family") else "")
-        + f"<span>{escape(src.get('license', ''))}</span></div>"
-    )
-    if src.get("citation"):
-        body += f"<p>{escape(src['citation'])}</p>"
-    links = [ext_link(sid)]
-    if src.get("dataset"):
-        links.append(
-            f'<a href="{escape(src["dataset"])}" target="_blank" rel="noopener noreferrer">Source tree &amp; data{symbol("out")}</a>'
-        )
-    body += "<p>" + " · ".join(links) + "</p>"
-    attached = sorted(
-        {
-            g
-            for g, lst in unified["anchors"].items()
-            if g in nodes
-            for a in lst
-            if a["source"] == sid
-        },
-        key=lambda g: nodes[g]["name"].lower(),
-    )
-    if attached:
-        body += (
-            '<section class="attached"><h2>Where Lang Log attaches this tree</h2><ul class="record-links">'
-            + "".join(
-                f'<li>{record_link(1, g)} <span class="muted">Glottolog</span></li>'
-                for g in attached
-            )
-            + "</ul></section>"
-        )
-    return body
-
-
-def write_page(i, body, title):
+def write_record(i, values):
     target = OUT / path_of(i)
     target.mkdir(parents=True, exist_ok=True)
-    (target / "index.html").write_text(
-        page(path_of(i).count("/") + 1, title, body), encoding="utf-8"
-    )
     (target / "record.json").write_text(
-        json.dumps(record_json(i), ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+        json.dumps(record_json(i, values), ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
     )
 
 
-def write_source_pages():
-    """One page per source-only record, under its source; returns the number written."""
-    written = 0
-    for i, n in extra.items():
-        sid = n["source"]
-        depth = path_of(i).count("/") + 1
-        if i in study_root:
-            body = source_page_body(sid) + group("Classification", children_html(depth, i))
-        else:
-            body = lineage_nav(depth, extra_lineage(i)[:-1], sid) + record_body(depth, i, sid)
-        if i in study_root:  # a record page has these in its groups
-            body += tree_html(depth, i, sid) + hf_html(n)
-            body += '<p class="muted"><a href="record.json">This record as JSON</a></p>'
-        write_page(i, body, sources[sid]["title"] if i in study_root else n["name"])
-        written += 1
-    # dist/wals/: the WALS catalog and its families.
+def study_values(i):
+    """A study tree's root: the source's own page, with the tree's top-level members."""
+    n = extra[i]
+    sid = n["source"]
+    return {
+        "kind": "study",
+        "id": i,
+        "sid": sid,
+        "title": sources[sid]["title"],
+        "name": n["name"],
+        "level": n.get("level", ""),
+        "iso": n.get("iso", ""),
+        "source": source_values(sid),
+        "members": members(i),
+    }
+
+
+def catalog_values():
+    """dist/wals/: the WALS catalog and its families."""
     fams = sorted(
         (i for i, n in extra.items() if n["source"] == "wals" and not n.get("parent")),
         key=lambda i: extra[i]["name"].lower(),
     )
-    target = OUT / SOURCE_SLUG["wals"]
-    target.mkdir(parents=True, exist_ok=True)
-    rows = "".join(f"<li>{record_link(1, f)}</li>" for f in fams)
-    body = (
-        source_page_body("wals")
-        + f'<section class="members"><h2>Families · {len(fams)}</h2><ul class="record-links">{rows}</ul></section>'
-    )
-    (target / "index.html").write_text(page(1, sources["wals"]["title"], body), encoding="utf-8")
-    return written
+    return {
+        "kind": "catalog",
+        "title": sources["wals"]["title"],
+        "source": source_values("wals"),
+        "families": [link(f) for f in fams],
+    }
+
+
+def frame():
+    """The parts of a record page that are the same on every page, with {{...}} slots that
+    tools/components/record_page.mjs fills: the page around the content, and the markup of the
+    components the Python generators share."""
+    return {
+        "page": page("{{up}}", "{{title}}", "{{main}}"),
+        "explore": explore_open("record-views", "{{up}}", "{{total}}", ["{{langs}}"]),
+        "atlas": atlas_html("{{up}}", root="{{root}}", src="{{src}}"),
+        "symbolOut": symbol("out"),
+        # The attributes of every link to another site (.claude/rules/security.md).
+        "newTab": NEW_TAB,
+        "siteIcons": sorted(SITES),
+        # The query that versions map/land.svg; tools/version_assets.py fills it in CI.
+        "landVersion": "",
+        # The response headers of every page the page server writes (server/worker.mjs).
+        "headers": LIVE_HEADERS,
+    }
 
 
 def main():
@@ -1161,24 +937,18 @@ def main():
     for name in top | src_top | OLD_DIRS:
         if (OUT / name).is_dir():
             shutil.rmtree(OUT / name)
-    written = 0
     for i in nodes:
-        p = path_of(i)
-        depth = p.count("/") + 1
-        target = OUT / p
-        target.mkdir(parents=True, exist_ok=True)
-        anc = lineage(i)[:-1]
-        body = (
-            lineage_nav(depth, anc)
-            + lang_log_lineage(depth, i)
-            + record_body(depth, i, "glottolog")
-        )
-        (target / "index.html").write_text(page(depth, nodes[i]["name"], body), encoding="utf-8")
-        (target / "record.json").write_text(
-            json.dumps(record_json(i), ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
-        )
-        written += 1
-    written_sources = write_source_pages()
+        write_record(i, record_values(i, "glottolog"))
+    for i, n in extra.items():
+        write_record(i, study_values(i) if i in study_root else record_values(i, n["source"]))
+    BUILD.mkdir(exist_ok=True)
+    (BUILD / "record-frame.json").write_text(
+        json.dumps(frame(), ensure_ascii=False), encoding="utf-8"
+    )
+    # The pages that are not a record's: the WALS catalog.
+    (BUILD / "catalog-pages.json").write_text(
+        json.dumps({SOURCE_SLUG["wals"]: catalog_values()}, ensure_ascii=False), encoding="utf-8"
+    )
     (OUT / "source-paths.json").write_text(
         json.dumps({i: path_of(i) + "/" for i in extra}, separators=(",", ":")), encoding="utf-8"
     )
@@ -1187,7 +957,7 @@ def main():
             json.dumps({i: path_of(i) + "/" for i in nodes}), encoding="utf-8"
         )
     print(
-        f"Wrote {written} Glottolog record pages and {written_sources} source-only record pages under dist/"
+        f"Wrote the values of {len(nodes)} Glottolog records and {len(extra)} source-only records under dist/"
     )
 
 

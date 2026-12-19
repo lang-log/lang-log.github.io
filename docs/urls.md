@@ -1,6 +1,6 @@
 # URLs
 
-Every address of Lang Log, and every query parameter a page reads (issue #92). The site is static files on GitHub Pages, so a path is a file or a folder with an `index.html`. A new kind of page or a new parameter is added here in the same pull request (`.claude/rules/ui-design.md`).
+Every address of Lang Log, and every query parameter a page reads (issue #92). A path is a file or a folder with an `index.html`. On the page server (`.claude/rules/server.md`) a record page's folder holds only `record.json`, and the server writes the page from it at the same path. A new kind of page or a new parameter is added here in the same pull request (`.claude/rules/ui-design.md`).
 
 ## Pages
 
@@ -28,7 +28,7 @@ Every address of Lang Log, and every query parameter a page reads (issue #92). T
 
 | Path                                                  | Contents                                                                                       |
 | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `/<record path>/record.json`                          | The record as its page shows it                                                                |
+| `/<record path>/record.json`                          | The record as its page shows it; `page` holds the values its page is filled with               |
 | `/<record path>/languoid.json`                        | Lang Log's own data for the record (shape `schema/languoid.schema.json`, served at `/schema/`) |
 | `/features/index.json`, `/features/<feature id>.json` | Lang Log features and the value of every record that has one                                   |
 | `/data/`                                              | The data the page scripts load (`dist/atlas-data.js`, `tools/split_data.py`)                   |

@@ -13,3 +13,5 @@ SOURCE_DATA = ROOT / "source-data"
 # The language menu script: its LANGS table lists the interface languages, and
 # tools/version_assets.py writes the dictionary versions into it.
 LANG_JS = DIST / "components" / "language-menu" / "language-menu.js"
+# Files the build writes for its own later steps and for the page server (not committed).
+BUILD = ROOT / "build"

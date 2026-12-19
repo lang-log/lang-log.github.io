@@ -9,7 +9,7 @@ The shared rule is `readable-code.md` in the `research-aide` repository (each va
 - Source versions: `source-data/sources.json`. Scripts import `GLOTTOLOG` and `GLOTTOLOG_VERSION` from `tools/source_versions.py`, the dictionaries write `{version}`, and browser scripts read the source titles in the data.
 - Colours: the tokens at the top of `dist/style.css`. Other CSS uses `var(--...)`; scripts read a token with `getComputedStyle`. Exceptions (files opened on their own, where the stylesheet does not apply) are listed in `tools/single-source.json`.
 - A length the CSS and a script both need (such as `--stats-duration`): a custom property in `dist/style.css`, read by the script.
-- Map sizes (`ZOOM_MIN_W`, the world box, the layers): `tools/components/map.py`, written into each map's attributes and `<use>` elements; `dist/components/map/map.js` reads them and keeps no defaults of its own.
+- Map sizes (`ZOOM_MIN_W`, the world box, the layers): `tools/components/map.mjs` (the projection scale in `tools/components/map.json`, which `tools/components/map.py` reads too), written into each map's attributes and `<use>` elements; `dist/components/map/map.js` reads them and keeps no defaults of its own.
 - The number of name files (`SHARDS`): `dist/atlas-data.js`; `tools/split_data.py` reads it.
 - Interface languages: `LANGS` in `dist/components/language-menu/language-menu.js`; `tools/build_i18n.py` reads it.
 - Interface text: `i18n/<code>.yaml`; `tools/build_i18n.py` writes the dictionaries the pages load.

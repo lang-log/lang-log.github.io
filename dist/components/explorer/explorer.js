@@ -98,7 +98,7 @@
     layer.setAttribute('class', 'explore-points');
     (own[0] ? own[0].parentNode : svg).insertBefore(layer, own[0] || null);
   }
-  // The radius a record map gives its points (data-r, tools/components/map.py); the top
+  // The radius a record map gives its points (data-r, tools/components/map.mjs); the top
   // page's map has none.
   var UNIT_R = svg.getAttribute('data-r');
 
