@@ -258,6 +258,8 @@ text:
     materials_models: "مدل‌ها"
     materials_software: "نرم‌افزار"
     wals_code: "کد WALS"
+    name_in_glottolog: "نام در Glottolog"
+    name_in_wals: "نام در WALS"
     countries: "کشورها"
     coordinates: "مختصات"
     years_of_documentation: "سال‌های مستندسازی"

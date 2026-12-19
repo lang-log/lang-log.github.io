@@ -258,6 +258,8 @@ text:
     materials_models: "모델"
     materials_software: "소프트웨어"
     wals_code: "WALS 코드"
+    name_in_glottolog: "Glottolog에서의 이름"
+    name_in_wals: "WALS에서의 이름"
     countries: "국가"
     coordinates: "좌표"
     years_of_documentation: "기록된 연대"

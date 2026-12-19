@@ -257,6 +257,8 @@ text:
     materials_models: "モデル"
     materials_software: "ソフトウェア"
     wals_code: "WALS コード"
+    name_in_glottolog: "Glottologでの名称"
+    name_in_wals: "WALSでの名称"
     countries: "国"
     coordinates: "代表地点の座標"
     years_of_documentation: "記録のある年代"

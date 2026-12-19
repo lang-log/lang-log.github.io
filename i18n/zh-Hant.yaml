@@ -258,6 +258,8 @@ text:
     materials_models: "模型"
     materials_software: "軟體"
     wals_code: "WALS 代碼"
+    name_in_glottolog: "Glottolog 中的名稱"
+    name_in_wals: "WALS 中的名稱"
     countries: "國家"
     coordinates: "代表點座標"
     years_of_documentation: "有紀錄的年代"

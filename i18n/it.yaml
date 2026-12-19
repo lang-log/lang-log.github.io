@@ -258,6 +258,8 @@ text:
     materials_models: "Modelli"
     materials_software: "Software"
     wals_code: "Codice WALS"
+    name_in_glottolog: "Nome in Glottolog"
+    name_in_wals: "Nome in WALS"
     countries: "Paesi"
     coordinates: "Coordinate"
     years_of_documentation: "Anni di documentazione"

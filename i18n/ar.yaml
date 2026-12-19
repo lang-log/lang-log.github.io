@@ -258,6 +258,8 @@ text:
     materials_models: "النماذج"
     materials_software: "البرمجيات"
     wals_code: "رمز WALS"
+    name_in_glottolog: "الاسم في Glottolog"
+    name_in_wals: "الاسم في WALS"
     countries: "البلدان"
     coordinates: "الإحداثيات"
     years_of_documentation: "سنوات التوثيق"
