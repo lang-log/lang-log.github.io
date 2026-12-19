@@ -37,6 +37,15 @@
    "quote": "This thesis argues (i) that NSW Pidgin had its genesis in Sydney, the earliest settlement in NSW, in the late eighteenth century",
    "url": "https://openresearch-repository.anu.edu.au/items/5cfeb828-273a-4d5a-b9fb-56f53ae119fe"
   },
+  "oldp1255": {
+   "name": "Old Persian",
+   "place": "Persis",
+   "item": "Q3746183",
+   "reference": "Kent, Roland G. 1950. Old Persian: grammar, texts, lexicon (American Oriental Series 33). New Haven: American Oriental Society.",
+   "pages": "5–6",
+   "quote": "it can be localized as the language of southwestern Persia, or Persis in the narrower sense, and was the vernacular speech of the Achaemenian rulers.",
+   "url": "https://archive.org/details/oldpers"
+  },
   "pamu1240": {
    "name": "Pamunkey",
    "place": "King William County, Virginia",
@@ -64,6 +73,15 @@
    "quote": "their village, which was then apparently near the site of the present city of San Antonio",
    "url": "https://archive.org/details/handbookamindians01hodgrich"
   },
+  "pidg1237": {
+   "name": "Pidgin Fijian",
+   "place": "Fiji",
+   "item": "Q712",
+   "reference": "Moag, Rodney F. 1978. Standardisation in Pidgin Fijian: implications for the theory of pidginisation. In Wurm, S. A. & Lois Carrington (eds.), Second International Conference on Austronesian Linguistics: Proceedings (Pacific Linguistics C-61), 1447–1484. Canberra: The Australian National University. doi:10.15144/PL-C61.1447",
+   "pages": "1447",
+   "quote": "The goals of this paper are: (1) to describe the sociolinguistic context in which Pidgin Fijian (PF) operates [...] 2. A sociolinguistic sketch of Fiji",
+   "url": "https://openresearch-repository.anu.edu.au/items/4aa87863-ad50-4407-9ee4-c5d20e752f4b"
+  },
   "quee1234": {
    "name": "Queensland Kanaka English",
    "place": "Queensland",
@@ -90,6 +108,15 @@
    "pages": "667",
    "quote": "They were then living on L. St Joseph, an ox-bow cut-off of the Mississippi in the present Tensas parish, La.",
    "url": "https://archive.org/details/handbookamindians01hodgrich"
+  },
+  "tasm1247": {
+   "name": "Tasmanian",
+   "place": "Tasmania",
+   "item": "Q34366",
+   "reference": "Dixon, R. M. W. & Barry J. Blake (eds.). 1979. Handbook of Australian languages, vol. 1. Canberra: Australian National University Press.",
+   "pages": "2",
+   "quote": "The languages of Tasmania ceased to be used in the 1880's.",
+   "url": "https://openresearch-repository.anu.edu.au/items/f1ee9d55-076a-4ee9-838e-823d480edb78"
   },
   "yoko1234": {
    "name": "Yokohama Pidgin",

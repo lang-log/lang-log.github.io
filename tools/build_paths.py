@@ -758,6 +758,11 @@ def region_html(code):
     return f'<span class="region" data-region="{escape(code)}">{escape(code)}</span>'
 
 
+def page_label(pages):
+    """'p. 12' for one page, 'pp. 5–6' for a range or a list."""
+    return f"{'pp.' if any(c in pages for c in '–-,') else 'p.'} {escape(pages)}"
+
+
 def place_rows(n):
     """Area, countries (named by dist/components/record-page/record-page.js in the page's language) and the point."""
     point = ""
@@ -769,7 +774,7 @@ def place_rows(n):
         # Lang Log's own point: the place and the publication that names it (data, not translated).
         point += (
             f'<br><span class="notranslate">{escape(own["place"])} · '
-            f"{escape(own['reference'])} · p. {escape(own['pages'])}</span>"
+            f"{escape(own['reference'])} · {page_label(own['pages'])}</span>"
         )
     return [
         ("Area", f"<span>{escape(n['area'])}</span>" if n.get("area") else ""),
