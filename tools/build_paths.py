@@ -895,8 +895,6 @@ def map_html(depth, i):
         main_ids=main_ids,
         context_ids=context_ids,
     )
-    if not svg:
-        return ""
     # The key: what each kind of point stands for, named by record (no kind labels).
     # dist/components/map/map.js moves it into the map box, so the map view shows it too.
     # data-points names the points of each entry; dist/components/map/map.js makes the entry a button

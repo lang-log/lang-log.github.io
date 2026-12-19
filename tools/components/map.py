@@ -157,7 +157,9 @@ def locator(land, vx, vy, vw, vh):
 def map_svg(
     map_dir, main, context=(), self_point=None, label="", main_ids=(), context_ids=(), self_id=""
 ):
-    """Return an inline <svg> map, or "" when there is nothing to place.
+    """Return an inline <svg> map. It starts on the record's own points; with none, on the
+    context points; with neither, on the whole world, with no points (owner, 2026-12-19:
+    every record page has a map).
 
     map_dir: relative URL of the map/ directory from the page, ending in "/".
     main: (lon, lat) points of the record's own members, drawn strong.
@@ -168,16 +170,26 @@ def map_svg(
     dist/components/map/map.js can show the records of a tapped point with links to their pages.
     """
     focus_ll = list(main) + ([self_point] if self_point else [])
-    if not focus_ll:
-        return ""
-    lons = unwrap([lon for lon, _ in focus_ll])
-    mid = (min(lons) + max(lons)) / 2
-    focus = [project(lon, lat) for lon, (_, lat) in zip(lons, focus_ll, strict=False)]
-    main_xy = focus[: len(main)]
-    own = focus[-1] if self_point else None
+    main_xy, own = [], None
+    if focus_ll:
+        lons = unwrap([lon for lon, _ in focus_ll])
+        mid = (min(lons) + max(lons)) / 2
+        focus = [project(lon, lat) for lon, (_, lat) in zip(lons, focus_ll, strict=False)]
+        main_xy = focus[: len(main)]
+        own = focus[-1] if self_point else None
+    elif context:
+        lons = unwrap([lon for lon, _ in context])
+        mid = (min(lons) + max(lons)) / 2
+    else:
+        mid = 0.0
     # Sister points go on the copy of the world nearest the record's own points.
     context = [project(lon - 360.0 * round((lon - mid) / 360.0), lat) for lon, lat in context]
-    vx, vy, vw, vh = _view(focus)
+    if focus_ll:
+        vx, vy, vw, vh = _view(focus)
+    elif context:
+        vx, vy, vw, vh = _view(context)
+    else:
+        vx, vy, vw, vh = world_view_box()
     # Radius of a member point in the starting view; the other points are drawn in proportion.
     # dist/components/map/map.js resizes them all to the same size on screen at every zoom (data-r).
     r = vw / 200
