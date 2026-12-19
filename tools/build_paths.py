@@ -61,8 +61,6 @@ import shutil
 import sys
 import unicodedata
 
-from build_wals_map import condition_languages, glottolog
-from components.explorer import explore_open
 from components.map import map_svg
 from modality import labels, medium_words
 from record_facts import facts
@@ -181,9 +179,6 @@ def rec(i):
     """A record of any source: a Glottolog record or a source-only record."""
     return nodes.get(i) or extra.get(i) or {"id": i, "name": i, "level": "", "children": []}
 
-
-# The Glottocodes of the languages the conditions of the explorer choose from.
-condition_ids = {r["ID"] for r in condition_languages(glottolog())}
 
 # Glottolog's representative point of each record, as (longitude, latitude), and the first
 # and last years in which it was documented, as Glottolog gives them (either may be empty).
@@ -778,10 +773,9 @@ def record_body(depth, i, sid):
     # record with no descendants shows only the map; one with no map keeps the tree under
     # Classification.
     the_map = map_html(depth, i) if i in nodes else ""
-    langs = languages_under(i) if the_map else []
-    tree_in_views = bool(langs)
+    tree_in_views = bool(the_map and n["children"])
     if the_map:
-        body += record_views(depth, i, sid, the_map, langs)
+        body += record_views(depth, i, sid, the_map, tree_in_views)
     members = children_html(depth, i) + (lang_log_members(depth, i) if i in nodes else "")
     body += group("Codes", facts_table(codes_rows(n, f)))
     body += group("Medium and writing", facts_table(medium_rows(n, f)))
@@ -821,37 +815,14 @@ def record_body(depth, i, sid):
     return body
 
 
-def record_views(depth, i, sid, the_map, langs):
-    """The top of a record page: its map and, when it has descendants, the same explorer as
-    the top page's (tools/components/explorer.py, run by dist/components/explorer/explorer.js):
-    the conditions, which narrow both views to its languages, the map, and under it the tree
-    of its descendants (the list view), shown together (owner, 2026-11-28). Without scripts
-    only the map is shown (the tree is drawn by dist/components/tree/tree.js, so its view
-    starts hidden). `langs`: languages_under(i)."""
-    if not langs:
-        return f'<section class="record-views">{the_map}</section>'
-    return (
-        explore_open("record-views", "../" * depth, len(langs), langs)
-        + f'<div class="explore-view" data-view="map">{the_map}</div>'
-        + f'<div class="explore-view" data-view="list" hidden>{atlas_html("../" * depth, root=i, src=sid)}</div></section>'
-    )
-
-
-def languages_under(i):
-    """The languages the conditions choose from (condition_languages() in
-    tools/build_wals_map.py) that are among the record's descendants, sorted; empty when
-    the record has no descendants."""
-    if not nodes[i]["children"]:
-        return []
-    found, todo = [], list(nodes[i]["children"])
-    while todo:
-        c = todo.pop()
-        if c not in nodes:
-            continue
-        if c in condition_ids:
-            found.append(c)
-        todo.extend(nodes[c]["children"])
-    return sorted(found)
+def record_views(depth, i, sid, the_map, with_tree):
+    """The top of a record page: its map and, when it has descendants (`with_tree`), under it
+    the tree of its descendants (the list view), shown together (owner, 2026-11-28). Only the
+    top page has the conditions and the colouring (owner); a record page has neither.
+    Without scripts only the map is shown: the tree is drawn by dist/components/tree/tree.js,
+    so it starts hidden, and dist/components/record-page/record-page.js starts it."""
+    tree = atlas_html("../" * depth, root=i, src=sid) if with_tree else ""
+    return f'<section class="record-views">{the_map}{tree}</section>'
 
 
 def map_html(depth, i):
@@ -950,8 +921,8 @@ SOURCE_CREDIT = source_credit(
 )
 
 
-# Scripts at the end of every record page: the branch tree, the explorer above it (the map
-# and the tree with the top page's conditions) and the Hugging Face models.
+# Scripts at the end of every record page: the branch tree, its list view and the Hugging
+# Face models.
 def page_scripts(up):
     return "".join(
         f'<script src="{up}{f}"></script>'
@@ -961,7 +932,6 @@ def page_scripts(up):
             "hf-iso-map.js",
             asset("hf-models", "js"),
             asset("tree", "js"),
-            asset("explorer", "js"),
             asset("list-view", "js"),
             asset("source-switch", "js"),
             asset("record-page", "js"),

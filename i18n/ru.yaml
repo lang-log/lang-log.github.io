@@ -87,9 +87,9 @@ text:
     menu: "Меню"
   map_view:
     about_this_map: "Об этой карте"
-    colour_by: "Цвет по признаку"
+    colour: "Цвет"
     none_one_colour: "Нет (один цвет)"
-    conditions: "Условия"
+    filter: "Фильтр"
     add_condition: "+ Добавить условие"
     choose_a_feature: "Выберите признак"
     remove_this_condition: "Удалить это условие"

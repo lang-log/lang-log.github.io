@@ -87,9 +87,9 @@ text:
     menu: "Menu"
   map_view:
     about_this_map: "Over deze kaart"
-    colour_by: "Kleuren op"
+    colour: "Kleur"
     none_one_colour: "Geen (één kleur)"
-    conditions: "Voorwaarden"
+    filter: "Filteren"
     add_condition: "+ Voorwaarde toevoegen"
     choose_a_feature: "Kies een kenmerk"
     remove_this_condition: "Deze voorwaarde verwijderen"

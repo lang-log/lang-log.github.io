@@ -87,9 +87,9 @@ text:
     menu: "메뉴"
   map_view:
     about_this_map: "이 지도에 대하여"
-    colour_by: "색 구분 특성"
+    colour: "색"
     none_one_colour: "없음(한 가지 색)"
-    conditions: "조건"
+    filter: "필터"
     add_condition: "+ 조건 추가"
     choose_a_feature: "특성 선택"
     remove_this_condition: "이 조건 삭제"

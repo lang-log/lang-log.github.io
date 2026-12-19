@@ -28,6 +28,16 @@ export default [
     },
   },
   {
+    // The MCP server, an ES module run by Cloudflare Workers (mcp/worker.mjs), and its tests,
+    // run by Node.js.
+    files: ['mcp/**/*.mjs'],
+    languageOptions: {
+      ecmaVersion: 2024,
+      sourceType: 'module',
+      globals: { ...globals.serviceworker, ...globals.node },
+    },
+  },
+  {
     files: ['*.mjs'],
     languageOptions: {
       sourceType: 'module',

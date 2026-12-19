@@ -87,9 +87,9 @@ text:
     menu: "เมนู"
   map_view:
     about_this_map: "เกี่ยวกับแผนที่นี้"
-    colour_by: "ระบายสีตาม"
+    colour: "สี"
     none_one_colour: "ไม่มี (สีเดียว)"
-    conditions: "เงื่อนไข"
+    filter: "กรอง"
     add_condition: "+ เพิ่มเงื่อนไข"
     choose_a_feature: "เลือกลักษณะ"
     remove_this_condition: "ลบเงื่อนไขนี้"

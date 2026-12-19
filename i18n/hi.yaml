@@ -87,9 +87,9 @@ text:
     menu: "मेनू"
   map_view:
     about_this_map: "इस मानचित्र के बारे में"
-    colour_by: "इसके अनुसार रंग"
+    colour: "रंग"
     none_one_colour: "कोई नहीं (एक रंग)"
-    conditions: "शर्तें"
+    filter: "फ़िल्टर"
     add_condition: "+ शर्त जोड़ें"
     choose_a_feature: "विशेषता चुनें"
     remove_this_condition: "यह शर्त हटाएँ"

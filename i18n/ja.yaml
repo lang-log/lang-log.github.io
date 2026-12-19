@@ -86,9 +86,9 @@ text:
     menu: "メニュー"
   map_view:
     about_this_map: "この地図について"
-    colour_by: "色分けする特性"
+    colour: "色を分ける"
     none_one_colour: "なし(1色)"
-    conditions: "条件"
+    filter: "絞り込む"
     add_condition: "+ 条件を追加"
     choose_a_feature: "特性を選ぶ"
     remove_this_condition: "この条件を削除"
