@@ -258,6 +258,8 @@ text:
     materials_models: "โมเดล"
     materials_software: "ซอฟต์แวร์"
     wals_code: "รหัส WALS"
+    name_in_glottolog: "ชื่อใน Glottolog"
+    name_in_wals: "ชื่อใน WALS"
     countries: "ประเทศ"
     coordinates: "พิกัด"
     years_of_documentation: "ปีที่มีการบันทึก"

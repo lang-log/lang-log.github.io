@@ -258,6 +258,8 @@ text:
     materials_models: "Modeller"
     materials_software: "Yazılım"
     wals_code: "WALS kodu"
+    name_in_glottolog: "Glottolog'daki adı"
+    name_in_wals: "WALS'taki adı"
     countries: "Ülkeler"
     coordinates: "Koordinatlar"
     years_of_documentation: "Belgelendiği yıllar"

@@ -258,6 +258,8 @@ text:
     materials_models: "Modele"
     materials_software: "Oprogramowanie"
     wals_code: "Kod WALS"
+    name_in_glottolog: "Nazwa w Glottologu"
+    name_in_wals: "Nazwa w WALS"
     countries: "Kraje"
     coordinates: "Współrzędne"
     years_of_documentation: "Lata dokumentacji"

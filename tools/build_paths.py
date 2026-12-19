@@ -535,6 +535,8 @@ def codes_rows(n, f):
     """The record's identifiers: its Lang Log id (a Glottocode for Glottolog records) and codes."""
     i = n["id"]
     rows = [("Glottocode" if i in nodes else "ID", escape(i))]
+    # The name each source uses for the record, next to its code (the owner's request).
+    rows.append(("Name in Glottolog", name_html([n["name"]] if i in nodes else [])))
     if i in extra:
         rows.append(("Source", escape(sources[n["source"]]["title"])))
     iso = n.get("iso") or ""
@@ -556,8 +558,25 @@ def codes_rows(n, f):
         ("Replaced by", escape(registry.get("replaced_by") or "")),
         ("Retired tags", escape(", ".join(registry.get("retired") or []))),
         ("WALS code", escape(", ".join(n.get("wals") or []))),
+        ("Name in WALS", name_html(wals_names(n))),
     ]
     return rows
+
+
+def wals_names(n):
+    """The names WALS gives the record: those of the WALS lects matched to it, or its own
+    for a WALS family or genus."""
+    if n["id"] in extra:
+        return [n["name"]] if n["source"] == "wals" else []
+    return [data["wals"][c]["name"] for c in n.get("wals") or [] if c in data["wals"]]
+
+
+def name_html(names):
+    """Names as a source writes them (data, not translated), joined by commas."""
+    if not names:
+        return ""
+    text = ", ".join(sorted(set(names), key=str.lower))
+    return f'<span class="notranslate" dir="auto">{escape(text)}</span>'
 
 
 # Display names of the values the sources give (tools/record_facts.py), as interface text.

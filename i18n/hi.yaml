@@ -258,6 +258,8 @@ text:
     materials_models: "मॉडल"
     materials_software: "सॉफ़्टवेयर"
     wals_code: "WALS कोड"
+    name_in_glottolog: "Glottolog में नाम"
+    name_in_wals: "WALS में नाम"
     countries: "देश"
     coordinates: "निर्देशांक"
     years_of_documentation: "प्रलेखन के वर्ष"

@@ -258,6 +258,8 @@ text:
     materials_models: "Mô hình"
     materials_software: "Phần mềm"
     wals_code: "Mã WALS"
+    name_in_glottolog: "Tên trong Glottolog"
+    name_in_wals: "Tên trong WALS"
     countries: "Quốc gia"
     coordinates: "Tọa độ"
     years_of_documentation: "Các năm được ghi chép"
