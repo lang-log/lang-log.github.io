@@ -32,6 +32,7 @@ If the shared rules are not in your context (the import above can be skipped, fo
 - `.claude/rules/code-quality.md`: Prettier, ESLint and Ruff on every pull request and before every deployment.
 - `.claude/rules/releases.md`: version tags, GitHub Releases and the Releases page.
 - `.claude/rules/pwa.md`: the web app manifest, the service worker and what works offline.
+- `.claude/rules/api.md`: the read-only API (`/api/v1/`) and the MCP server (`mcp/`, a Cloudflare Worker).
 - `.claude/rules/data.md` (`source-data/**`, `schema/**`, `tools/**`): Lang Log's own data, sources, languoids, features and classification.
 - `.claude/rules/interface-text.md` (`dist/**`, `tools/**`): interface text in every interface language, header.
 - `.claude/rules/previews.md` (`.github/**`, `tools/build_site.sh`): pull request previews here.

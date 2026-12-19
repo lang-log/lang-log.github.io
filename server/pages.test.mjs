@@ -7,7 +7,6 @@ import { pages } from './pages.mjs';
 
 const FRAME = {
   page: '<!doctype html><title>{{title}}</title><a href="{{up}}">Top</a><main>{{main}}</main>',
-  explore: '<section data-base="{{up}}" data-langs="{{langs}}">{{total}}',
   atlas: '<div data-base="{{up}}" data-root="{{root}}" data-src="{{src}}"></div>',
   symbolOut: '<span class="symbol symbol-out"></span>',
   siteIcons: ['github'],
@@ -25,11 +24,13 @@ const RECORD = {
   aliases: [],
   breadcrumb: { label: 'Glottolog', items: [['family', 'Family']] },
   langLogLineage: [],
-  map: null,
-  langs: [],
+  map: { name: 'Testish', own: true, main: [[1, 2, 'abcd1234']], context: [] },
+  treeInViews: false,
   codes: {
     id: 'abcd1234',
     glottolog: true,
+    glottologNames: ['Testish'],
+    walsNames: [],
     source: '',
     iso: '',
     iso1: '',

@@ -60,6 +60,9 @@ python3 tools/split_data.py
 # source-data/wals.csv, source-data/languages.csv, dist/data.json and
 # dist/integrated.json.
 python3 tools/build_wals_map.py
+# Writes the read-only API (dist/api/v1/, not committed; docs/api.md): the index, a file per
+# id prefix and a file per word prefix for search, read by the MCP server (mcp/worker.mjs).
+python3 tools/build_api.py
 # Writes the Releases page dist/releases.html and dist/releases.json (not
 # committed) from the GitHub Releases: from build/github-releases.json, which
 # pages.yml and site.yml fetch first with a read-only token, or from the API
@@ -91,7 +94,8 @@ for f in index.html signs-and-scripts.html record.html 404.html \
          stats/index.html sources/index.html \
          releases.html releases.json sitemap.xml robots.txt \
          afroasiatic/berber/languoid.json features/index.json \
-         features/order-of-subject-object-and-verb.json schema/languoid.schema.json; do
+         features/order-of-subject-object-and-verb.json schema/languoid.schema.json \
+         api/v1/index.json api/v1/records/62-61.json api/v1/search/62-61.json; do
   test -s "dist/$f" || { echo "missing dist/$f"; exit 1; }
 done
 

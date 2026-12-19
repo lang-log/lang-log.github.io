@@ -1,0 +1,115 @@
+/* Sign-in and the visitor's account in the header (details.account-menu) and the dialog
+   that asks before deleting the account (dialog.account-delete), both written by
+   dist/components/account-menu/account-menu.js. Every page loads this file (STYLES in
+   tools/components/__init__.py). */
+.account-menu {
+  position: relative;
+}
+header details.account-menu > summary {
+  list-style: none;
+  min-height: 0;
+  margin: 0;
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-size: var(--font-size-paragraph);
+  color: var(--ink);
+  border: var(--border-width) solid var(--muted);
+  border-radius: 999px;
+  box-sizing: border-box;
+  height: var(--ctl);
+  padding: 0 14px;
+  white-space: nowrap;
+}
+header details.account-menu > summary::-webkit-details-marker {
+  display: none;
+}
+.account-menu .panel {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 6px);
+  z-index: 50;
+  min-width: 220px;
+  list-style: none;
+  margin: 0;
+  background: var(--bg);
+  border: var(--border-width) solid var(--muted);
+  border-radius: 10px;
+  padding: 6px;
+}
+.account-menu li {
+  margin: 0;
+}
+.account-menu li a,
+.account-menu li button {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: start;
+  border: 0;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font: inherit;
+  font-size: var(--font-size-paragraph);
+  color: var(--ink);
+  background: transparent;
+  text-decoration: none;
+  white-space: nowrap;
+  min-height: 0;
+}
+dialog.account-delete {
+  color: var(--ink);
+  background: var(--bg);
+  border: var(--border-width) solid var(--muted);
+  border-radius: 10px;
+  padding: 16px 20px;
+  max-width: min(420px, calc(100vw - 32px));
+}
+dialog.account-delete p {
+  margin: 0 0 14px;
+}
+.account-delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.account-delete-actions button {
+  font: inherit;
+  font-size: var(--font-size-paragraph);
+  color: var(--ink);
+  background: transparent;
+  border: var(--border-width) solid var(--muted);
+  border-radius: 999px;
+  padding: 7px 14px;
+}
+@media (hover: hover) {
+  header details.account-menu > summary:hover,
+  .account-menu li a:hover,
+  .account-menu li button:hover,
+  .account-delete-actions button:hover {
+    outline: var(--border-width) solid var(--ink);
+    outline-offset: calc(-1 * var(--border-width));
+  }
+}
+/* The person symbol, shown instead of the words on phones. */
+.account-menu .person {
+  display: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+@media (max-width: 560px) {
+  header details.account-menu > summary {
+    padding: 0;
+    width: var(--ctl);
+    justify-content: center;
+  }
+  .account-menu .person {
+    display: block;
+  }
+  .account-menu summary .full {
+    display: none;
+  }
+}

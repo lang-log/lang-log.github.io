@@ -39,6 +39,7 @@ STYLES = [
     "search-box",
     "theme-toggle",
     "language-menu",
+    "account-menu",
     "random-row",
     "search-results",
     "page-section",

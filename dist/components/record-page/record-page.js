@@ -1,7 +1,9 @@
 'use strict';
 // Parts of a record page that need JavaScript (the page is complete without them):
 // - the Hugging Face models section, filled from the Hub when it scrolls into view;
-// - the Tree section, whose button asks dist/components/tree/tree.js to list the branch;
+// - the tree of the descendants under the map (recordViews() in tools/components/record_page.mjs), which
+//   dist/components/tree/tree.js lists as the page opens, or else the Tree section, whose
+//   button asks it to list the branch;
 // - country and script names and percentages, which the browser writes in the page's
 //   language (Intl), so no dictionary.
 (() => {
@@ -51,6 +53,8 @@
       attributeFilter: ['lang'],
     });
   }
+  if (window.LangLogTree && document.querySelector('.record-views .workspace'))
+    window.LangLogTree.start();
   const section = document.getElementById('tree-section'),
     button = document.getElementById('show-tree');
   if (section && button && window.LangLogTree) {

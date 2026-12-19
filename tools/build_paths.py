@@ -39,6 +39,7 @@ tools/build_site.sh runs them in order.
   the Hugging Face models (dist/components/hf-models/hf-models.js).
 """
 
+from components.account_menu import account_menu_script
 from components import asset, script, stylesheets
 from components.footer import footer
 from components.header import header
@@ -57,9 +58,7 @@ import shutil
 import sys
 import unicodedata
 
-from build_wals_map import condition_languages, glottolog
-from components.explorer import explore_open
-from components.map import record_points
+from components.map import project_points
 from modality import labels, medium_words
 from record_facts import facts
 from source_versions import CLDR, GLOTTOLOG, SOURCE_TITLES
@@ -185,9 +184,6 @@ def rec(i):
     return nodes.get(i) or extra.get(i) or {"id": i, "name": i, "level": "", "children": []}
 
 
-# The Glottocodes of the languages the conditions of the explorer choose from.
-condition_ids = {r["ID"] for r in condition_languages(glottolog())}
-
 # Glottolog's representative point of each record, as (longitude, latitude), and the first
 # and last years in which it was documented, as Glottolog gives them (either may be empty).
 coords = {}
@@ -250,6 +246,23 @@ def _points_under():
 
 
 points_under, unplaced_under = _points_under()
+
+
+_record_points = {}
+
+
+def record_points(i):
+    """points_under for a record of any source: a Glottolog record's own, and for a
+    source-only record (a study tree's clade, a WALS genus) the points under each of its
+    members, in order, each once. Empty when no member has a point."""
+    if i in nodes:
+        return points_under[i]
+    if i not in _record_points:
+        found = []
+        for c in rec(i)["children"]:
+            found += record_points(c)
+        _record_points[i] = list(dict.fromkeys(found))
+    return _record_points[i]
 
 
 def path_of(i):
@@ -460,6 +473,16 @@ def members(i):
     return [link(c) + [sm if sm and sm != rec(c)["name"] else ""] for c, sm in kids]
 
 
+def wals_names(n):
+    """The names WALS gives the record: those of the WALS lects matched to it, or its own
+    for a WALS family or genus, sorted."""
+    if n["id"] in extra:
+        names = [n["name"]] if n["source"] == "wals" else []
+    else:
+        names = [data["wals"][c]["name"] for c in n.get("wals") or [] if c in data["wals"]]
+    return sorted(set(names), key=str.lower)
+
+
 def sentence_case(value):
     """A source's value name ("nearly extinct") as a label ("Nearly extinct")."""
     return value[:1].upper() + value[1:]
@@ -471,6 +494,9 @@ def codes(n, f):
     return {
         "id": n["id"],
         "glottolog": n["id"] in nodes,
+        # The name each source uses for the record (the owner's request).
+        "glottologNames": [n["name"]] if n["id"] in nodes else [],
+        "walsNames": wals_names(n),
         "source": sources[n["source"]]["title"] if n["id"] in extra else "",
         "iso": iso,
         "iso1": iso_639_1.get(iso, ""),
@@ -611,8 +637,10 @@ def record_values(i, sid):
             else breadcrumb_items(extra_lineage(i)[:-1], sid)
         ),
         "langLogLineage": lang_log_lineage(i) if i in nodes else [],
-        "map": map_values(i) if i in nodes else None,
-        "langs": languages_under(i) if i in nodes else [],
+        "map": map_values(i),
+        # Every record page has a map (owner); a record with descendants shows their tree
+        # under it, and a source-only record keeps its tree under Classification.
+        "treeInViews": bool(i in nodes and n["children"]),
         "codes": codes(n, f),
         "medium": medium(n, f),
         "classification": classification(i),
@@ -655,39 +683,20 @@ def source_values(sid):
     }
 
 
-def languages_under(i):
-    """The languages the conditions choose from (condition_languages() in
-    tools/build_wals_map.py) that are among the record's descendants, sorted; empty when
-    the record has no descendants."""
-    if not nodes[i]["children"]:
-        return []
-    found, todo = [], list(nodes[i]["children"])
-    while todo:
-        c = todo.pop()
-        if c not in nodes:
-            continue
-        if c in condition_ids:
-            found.append(c)
-        todo.extend(nodes[c]["children"])
-    return sorted(found)
-
-
 def map_values(i):
-    """The points of a record's map, or None when it has none. The same steps for every
-    record, whatever its level (family, language, dialect): the deepest points on its
-    branches (its own point when it has none below), all drawn alike, and the rest of its
-    parent's points as sisters. Each point is [x, y, Glottocode], projected
-    (tools/components/map.py)."""
-    n = nodes[i]
-    main_ids = points_under[i]
-    if not main_ids:
-        return None
+    """The points of a record's map. The same steps for every record, whatever its level
+    (family, language, dialect): the deepest points on its branches (its own point when it
+    has none below), all drawn alike, and the rest of its parent's points as sisters. A
+    source-only record has the points of its members (record_points()). Each point is
+    [x, y, Glottocode], projected (tools/components/map.py)."""
+    n = rec(i)
+    main_ids = record_points(i)
     parent = n.get("parent")
     context_ids = []
-    if parent in nodes:
+    if parent in nodes or parent in extra:
         mine = set(main_ids) | {i}
-        context_ids = [c for c in points_under[parent] if c not in mine]
-    main, context = record_points(
+        context_ids = [c for c in record_points(parent) if c not in mine]
+    main, context = project_points(
         [(*coords[c], c) for c in main_ids], [(*coords[c], c) for c in context_ids]
     )
     return {"name": n["name"], "own": main_ids == [i], "main": main, "context": context}
@@ -741,8 +750,8 @@ SOURCE_CREDIT = source_credit(
 )
 
 
-# Scripts at the end of every record page: the branch tree, the explorer above it (the map
-# and the tree with the top page's conditions) and the Hugging Face models.
+# Scripts at the end of every record page: the branch tree, its list view and the Hugging
+# Face models.
 def page_scripts(up):
     return "".join(
         f'<script src="{up}{f}"></script>'
@@ -752,7 +761,6 @@ def page_scripts(up):
             "hf-iso-map.js",
             asset("hf-models", "js"),
             asset("tree", "js"),
-            asset("explorer", "js"),
             asset("list-view", "js"),
             asset("source-switch", "js"),
             asset("record-page", "js"),
@@ -775,6 +783,7 @@ def page(up, title, body):
         + f'<script src="{up}i18n.js"></script>'
         + script("language-menu", up)
         + script("shortcuts", up)
+        + account_menu_script(up)
         + script("map", up, " defer")
         + "</head>"
         '<body class="variant-page">'
@@ -912,7 +921,6 @@ def frame():
     components the Python generators share."""
     return {
         "page": page("{{up}}", "{{title}}", "{{main}}"),
-        "explore": explore_open("record-views", "{{up}}", "{{total}}", ["{{langs}}"]),
         "atlas": atlas_html("{{up}}", root="{{root}}", src="{{src}}"),
         "symbolOut": symbol("out"),
         # The attributes of every link to another site (.claude/rules/security.md).

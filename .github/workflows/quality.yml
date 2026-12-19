@@ -1,5 +1,5 @@
-# Code quality checks: Prettier, ESLint, markdownlint, html-validate, Stylelint, ShellCheck, Ruff and
-# the page server's tests (npm run check; .claude/rules/code-quality.md),
+# Code quality checks: Prettier, ESLint, markdownlint, html-validate, Stylelint, ShellCheck, Ruff, the
+# MCP server's tests and the page server's tests (npm run check; .claude/rules/code-quality.md),
 # one job per tool, so each shows as its own check and they run side by side.
 # Not triggered on its own: site.yml runs it before the build on every pull request and push to
 # main, and pages.yml runs it on the default branch before every deployment, so a failing check
@@ -120,6 +120,20 @@ jobs:
       - name: Ruff format
         if: ${{ !cancelled() }}
         run: ruff format --check .
+  mcp:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # The MCP server (mcp/worker.mjs) has no dependencies; its tests use only Node.js.
+      - run: npm run test:mcp
   # The page server's answers (server/pages.test.mjs), with a frame and a record of its own.
   server:
     runs-on: ubuntu-latest

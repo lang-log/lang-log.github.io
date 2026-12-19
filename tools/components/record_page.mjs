@@ -3,7 +3,7 @@
 // tools/build_paths.py works out every value a record page shows and writes it into the
 // record's record.json, under "page"; it also writes the frame (build/record-frame.json): the
 // page around the record's content and the markup of the components the Python generators
-// share (the explorer, the tree, the symbols), with {{...}} slots. recordPage() puts the two
+// share (the tree, the symbols), with {{...}} slots. recordPage() puts the two
 // together. The build (tools/render_records.mjs) and the page server (server/worker.mjs) both
 // call it, so a page is the same wherever it is written.
 
@@ -56,32 +56,30 @@ function mapHtml(f, up, m) {
   // button that steps through them.
   const mainPoints = escape('.lmap-main circle, .lmap-self circle');
   const ctxPoints = escape('.lmap-ctx rect');
-  const key = [
-    m.own
-      ? `<li class="lmap-key-main lname" data-points="${mainPoints}">${escape(m.name)}</li>`
-      : `<li class="lmap-key-main" data-points="${mainPoints}">Members of ${escape(m.name)}</li>`,
-  ];
+  const key = [];
+  if (m.own) {
+    key.push(`<li class="lmap-key-main lname" data-points="${mainPoints}">${escape(m.name)}</li>`);
+  } else if (m.main.length) {
+    key.push(
+      `<li class="lmap-key-main" data-points="${mainPoints}">Members of ${escape(m.name)}</li>`,
+    );
+  }
   if (m.context.length) {
     key.push(`<li class="lmap-key-ctx" data-points="${ctxPoints}">Sister languoids</li>`);
   }
+  const keyHtml = key.length ? `<ul class="lmap-key">${key.join('')}</ul>` : '';
   // No caption under the map (owner): the sources are credited on the Sources page.
-  return `<figure class="lmap-figure">${svg}<ul class="lmap-key">${key.join('')}</ul></figure>`;
+  return `<figure class="lmap-figure">${svg}${keyHtml}</figure>`;
 }
 
-// The top of a record page: its map and, when it has descendants, the same explorer as the
-// top page's, with the conditions, the map and under it the tree of its descendants (the list
-// view), shown together (owner). Without scripts only the map is shown.
-function recordViews(f, up, id, sid, theMap, langs) {
-  if (!langs.length) return `<section class="record-views">${theMap}</section>`;
-  return (
-    fill(f.explore, {
-      up: escape(up),
-      total: String(langs.length),
-      langs: escape(langs.join(' ')),
-    }) +
-    `<div class="explore-view" data-view="map">${theMap}</div>` +
-    `<div class="explore-view" data-view="list" hidden>${atlas(f, up, id, sid)}</div></section>`
-  );
+// The top of a record page: its map and, when it has descendants (`withTree`), under it the
+// tree of its descendants (the list view), shown together (owner). Only the top page has the
+// conditions and the colouring (owner). Without scripts only the map is shown: the tree is
+// drawn by dist/components/tree/tree.js, so it starts hidden, and
+// dist/components/record-page/record-page.js starts it.
+function recordViews(f, up, id, sid, theMap, withTree) {
+  const tree = withTree ? atlas(f, up, id, sid) : '';
+  return `<section class="record-views">${theMap}${tree}</section>`;
 }
 
 const atlas = (f, up, id, sid) =>
@@ -227,9 +225,15 @@ const OFFICIAL = {
   'official_regional': 'Official in a region',
 };
 
+// Names as a source writes them (data, not translated), joined by commas.
+const namesHtml = (names) =>
+  names.length ? `<span class="notranslate" dir="auto">${escape(names.join(', '))}</span>` : '';
+
 // The record's identifiers: its Lang Log id (a Glottocode for Glottolog records) and codes.
 function codesRows(c) {
   const rows = [[c.glottolog ? 'Glottocode' : 'ID', escape(c.id)]];
+  // The name each source uses for the record, next to its code (the owner's request).
+  rows.push(['Name in Glottolog', namesHtml(c.glottologNames)]);
   if (!c.glottolog) rows.push(['Source', escape(c.source)]);
   const r = c.registry;
   rows.push(
@@ -242,6 +246,7 @@ function codesRows(c) {
     ['Replaced by', escape(r ? r.replaced_by || '' : '')],
     ['Retired tags', escape((r ? r.retired || [] : []).join(', '))],
     ['WALS code', escape(c.wals.join(', '))],
+    ['Name in WALS', namesHtml(c.walsNames)],
   );
   return rows;
 }
@@ -404,11 +409,9 @@ function linksHtml(f, up, l) {
 function recordBody(f, up, v) {
   let body = `<h1>${escape(v.name)}</h1>` + aliasesHtml(v.aliases);
   // The map comes first, right under the name, with the tree of the record's descendants as the
-  // list view (owner). A record with no descendants shows only the map; one with no map keeps
-  // the tree under Classification.
-  const theMap = v.map ? mapHtml(f, up, v.map) : '';
-  const langs = theMap ? v.langs : [];
-  if (theMap) body += recordViews(f, up, v.id, v.sid, theMap, langs);
+  // list view (owner). Every record page has a map (owner). A record with no descendants shows
+  // only the map; a source-only record keeps its tree under Classification.
+  body += recordViews(f, up, v.id, v.sid, mapHtml(f, up, v.map), v.treeInViews);
   const members = childrenHtml(up, v.members) + langLogMembers(up, v.langLogMembers);
   body += group('Codes', factsTable(codesRows(v.codes)));
   body += group('Medium and writing', factsTable(mediumRows(v.medium)));
@@ -418,7 +421,7 @@ function recordBody(f, up, v) {
       conflictsHtml(f, up, v.conflicts) +
       debatesHtml(f, v.debates) +
       members +
-      (langs.length ? '' : treeHtml(f, up, v.id, v.sid)),
+      (v.treeInViews ? '' : treeHtml(f, up, v.id, v.sid)),
   );
   body += group('Place', factsTable(placeRows(v.place)));
   body += group('Speakers', speakersHtml(f, v.speakers));

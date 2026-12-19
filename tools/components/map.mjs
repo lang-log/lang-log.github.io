@@ -138,15 +138,21 @@ const POINT_SHARE = 1 / 200;
 // "/"; version: the query that versions land.svg there ("?v=<hash>", or ""). main: [x, y, Glottocode] of the record's own members, drawn strong (at least one).
 // context: the same for related records (sister languoids), drawn as grey squares.
 export function mapSvg(mapDir, version, main, context, label) {
-  const [vx, vy, vw, vh] = view(main);
+  // It starts on the record's own points; with none, on the sisters; with neither, on the
+  // whole world, with no points (owner: every record page has a map).
+  const start = main.length ? main : context;
+  const [vx, vy, vw, vh] = start.length ? view(start) : WORLD_VIEW;
   const r = vw * POINT_SHARE;
   const parts = [];
   if (context.length) parts.push(`<g class="lmap-ctx">${marks(context, r, vw, true)}</g>`);
-  parts.push(`<g class="lmap-main">${marks(main, r, vw, false)}</g>`);
+  if (main.length) parts.push(`<g class="lmap-main">${marks(main, r, vw, false)}</g>`);
   const head = `<title>${escape(label)}</title>`;
   const attrs = ` data-r="${num(r)}"`;
   return frame(mapDir, version, [vx, vy, vw, vh], label, attrs, head, parts.join(''));
 }
+
+// A view that shows the whole world once (the top page's map).
+const WORLD_VIEW = [-WORLD_W / 2, INSET_Y, WORLD_W, WORLD_W / ASPECT];
 
 // Every map's data-world (the square Web Mercator world).
 const worldBox = () => `${num(-WORLD_W / 2)} ${num(-WORLD_H / 2)} ${num(WORLD_W)} ${num(WORLD_H)}`;
@@ -168,13 +174,5 @@ function frame(mapDir, version, [vx, vy, vw, vh], label, attrs, head, body) {
 
 // The top page's map, which shows the whole world once: its frame around `body`.
 export function worldMap(label, attrs, body) {
-  return frame(
-    'map/',
-    '',
-    [-WORLD_W / 2, INSET_Y, WORLD_W, WORLD_W / ASPECT],
-    label,
-    attrs,
-    '',
-    body,
-  );
+  return frame('map/', '', WORLD_VIEW, label, attrs, '', body);
 }

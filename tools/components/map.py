@@ -58,13 +58,15 @@ def unwrap(lons):
     return [x + shift for x in out]
 
 
-def record_points(main, context):
+def project_points(main, context):
     """The points of a record's map in SVG units: `main` and `context` are
     (longitude, latitude, id) of its members and of its sister languoids. The members are
     kept together across the 180th meridian, and each sister is drawn on the copy of the
-    world nearest to them. Returns [x, y, id] lists, for map.mjs."""
+    world nearest to them (to the sisters themselves when there are no members). Returns
+    [x, y, id] lists, for map.mjs."""
     lons = unwrap([lon for lon, _, _ in main])
-    mid = (min(lons) + max(lons)) / 2
+    near = lons or unwrap([lon for lon, _, _ in context])
+    mid = (min(near) + max(near)) / 2 if near else 0.0
     return (
         [[*project(lon, lat), i] for lon, (_, lat, i) in zip(lons, main, strict=True)],
         [[*project(lon - 360.0 * round((lon - mid) / 360.0), lat), i] for lon, lat, i in context],

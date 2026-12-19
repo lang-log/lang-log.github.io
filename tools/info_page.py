@@ -8,6 +8,7 @@ dist/stats/index.html, "" for dist/releases.html), so every link stays relative.
 
 from html import escape
 
+from components.account_menu import account_menu_script
 from components import script, stylesheets
 from components.footer import footer
 from components.header import header
@@ -36,6 +37,7 @@ def page(title, body, up, scripts=()):
         + f'<script src="{up}i18n.js"></script>'
         + script("language-menu", up)
         + script("shortcuts", up)
+        + account_menu_script(up)
         + "".join(f'<script src="{up}{escape(s)}"></script>' for s in scripts)
         + '</head><body class="info-page">\n'
         + header(up or "./", up)
