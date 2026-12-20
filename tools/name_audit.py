@@ -1,0 +1,260 @@
+"""Count every English name Lang Log shows, by the categories in tools/name-audit.json.
+
+The same built data always gives the same counts: every name is read from the
+files the build writes (dist/data.json, dist/integrated.json and
+dist/signs-and-scripts.json) and the groups Lang Log leaves out of the tree
+(source-data/lang-log/not-languoids.json), and every category is a pattern or a
+computation listed in the data file. Run it after tools/build_visual.py:
+
+    python3 tools/name_audit.py            # writes dist/name-audit.json
+    python3 tools/name_audit.py --summary  # also prints the counts
+
+The output holds, for each category and each group of records, the number of
+names and every matching name, so any count can be checked by hand; the words
+of every name with their counts and categories; and, for Glottolog records, how
+the name compares with the English name of Wikidata, WALS and CLDR.
+"""
+
+import collections
+import csv
+import json
+import re
+import sys
+import unicodedata
+
+from locations import DIST, ROOT, SOURCE_DATA
+from not_languoids import NOT_LANGUOIDS
+from record_facts import cldr_code
+
+RULES = json.loads((ROOT / "tools" / "name-audit.json").read_text(encoding="utf-8"))
+LETTERS = RULES["letters"]
+GROUPS = RULES["groups"]
+CLICK_LETTERS = set("ǀǁǃǂʘ")
+PAREN = re.compile(r"\(([^)]*)\)")
+# How a name compares with another source's English name, from the closest to
+# the farthest; the first that holds is the answer.
+COMPARISONS = [
+    "same",
+    "diacritics only",
+    "case only",
+    "symbols or spaces only",
+    "without the parentheses",
+    "with language, dialect or varieties added",
+    "different name",
+]
+
+
+def read_csv(path, **kwargs):
+    with open(path, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f, **kwargs))
+
+
+def load(name):
+    return json.loads((DIST / name).read_text(encoding="utf-8"))
+
+
+def records():
+    """Return [(group, record id, English name)] for every record Lang Log names."""
+    glottolog = {r["ID"]: r for r in read_csv(SOURCE_DATA / "languages.csv")}
+    out = []
+    for rid, node in load("data.json")["nodes"].items():
+        group = "sign" if node["modality"] == "signed" else node["level"]
+        out.append((group, rid, glottolog[rid]["Name"]))
+    for ids in NOT_LANGUOIDS.values():
+        out += [("left-out group", rid, name) for rid, name in ids.items()]
+    for rid, node in load("integrated.json")["extraNodes"].items():
+        group = "typological only" if node["source"] == "wals" else "study tree"
+        out.append((group, rid, node["name"]))
+    for node in load("signs-and-scripts.json")["nodes"].values():
+        if node["domain"] == "scripts":
+            out.append(("script", node["id"], node["name"]))
+        elif node["kind"] in ("manual-alphabet sample", "sample grouping", "study clade"):
+            out.append(("manual alphabet", node["id"], node["name"]))
+    unknown = {g for g, _, _ in out} - set(GROUPS)
+    if unknown:
+        sys.exit(f"name_audit: groups missing from name-audit.json: {sorted(unknown)}")
+    return out
+
+
+def without_parentheses(name):
+    return re.sub(r"\s*\([^)]*\)", "", name).strip()
+
+
+def parenthesis_kind(inner):
+    if inner == "Retired":
+        return "retired"
+    if re.search(r"\d", inner):
+        if re.search(r"ca\.|century|BCE|B\.C\.|up to|to \d|\d{3,4}", inner):
+            return "date"
+        return "code"
+    return "other"
+
+
+def matcher(category, listed_symbols, stripped_counts):
+    """Return a function name -> bool for one category of the data file."""
+    if "pattern" in category:
+        pattern = re.compile(category["pattern"])
+        return lambda name: pattern.search(name) is not None
+    if "words" in category:
+        words = "|".join(map(re.escape, category["words"]))
+        pattern = re.compile(rf"(?<![{LETTERS}])({words})(?![{LETTERS}])")
+        ignore = re.compile(category["ignore"]) if "ignore" in category else None
+        return lambda name: pattern.search(ignore.sub(" ", name) if ignore else name) is not None
+    kind = category["kind"]
+    if kind == "parenthesis":
+        return lambda name: any(parenthesis_kind(i) == category["of"] for i in PAREN.findall(name))
+    if kind == "parenthesis-collision":
+        return lambda name: "(" in name and stripped_counts[without_parentheses(name)] > 1
+    if kind == "unlisted-symbols":
+        return lambda name: bool(unlisted_symbols(name, listed_symbols))
+    if kind == "lower-case-word":
+        # A word starts after the start of the name, a space, a hyphen or an en dash.
+        return lambda name: any(
+            unicodedata.category(w[0]) == "Ll" for w in re.split(r"[\s\-–]+", name) if w
+        )
+    if kind == "non-ascii-letters":
+        return lambda name: any(
+            ord(c) > 127 and unicodedata.category(c)[0] in "LM" and c not in CLICK_LETTERS
+            for c in name
+        )
+    raise ValueError(f"unknown kind {kind!r} in {category['id']}")
+
+
+def unlisted_symbols(name, listed):
+    """The characters of name that are not letters, marks, spaces or listed symbols."""
+    return {
+        c
+        for c in name
+        if not unicodedata.category(c).startswith(("L", "M")) and c != " " and c not in listed
+    }
+
+
+def compare(name, other):
+    def fold(s):
+        return "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
+
+    def norm(s):
+        return re.sub(r"[\W_]+", "", fold(s).lower())
+
+    if other == name:
+        return "same"
+    if fold(other) == fold(name):
+        return "diacritics only"
+    if other.lower() == name.lower():
+        return "case only"
+    if norm(other) == norm(name):
+        return "symbols or spaces only"
+    bare = without_parentheses(name)
+    if norm(other) == norm(bare):
+        return "without the parentheses"
+    trimmed = re.sub(r"\s+(languages?|language family|dialects?|varieties)$", "", other, flags=re.I)
+    if norm(trimmed) == norm(bare):
+        return "with language, dialect or varieties added"
+    return "different name"
+
+
+def other_names():
+    """{source: {Glottocode: English name}} for the sources compared with Glottolog."""
+    wikidata = {}
+    path = SOURCE_DATA / "wikidata" / "names.tsv"
+    for r in read_csv(path, delimiter="\t"):
+        item = int(r["item"][1:])
+        # The item with the lowest number wins, as in tools/build_name_translations.py.
+        if r["lang"] == "en" and (
+            r["glottocode"] not in wikidata or item < wikidata[r["glottocode"]][0]
+        ):
+            wikidata[r["glottocode"]] = (item, r["label"])
+    wals = {}
+    for r in read_csv(SOURCE_DATA / "wals.csv"):
+        if r["Glottocode"]:
+            wals.setdefault(r["Glottocode"], r["Name"])
+    cldr_path = SOURCE_DATA / "cldr" / "main" / "en" / "languages.json"
+    cldr_names = json.loads(cldr_path.read_text(encoding="utf-8"))["main"]["en"][
+        "localeDisplayNames"
+    ]["languages"]
+    cldr = {}
+    for r in read_csv(SOURCE_DATA / "languages.csv"):
+        code = r["ISO639P3code"]
+        if code and cldr_code(code) in cldr_names:
+            cldr[r["ID"]] = cldr_names[cldr_code(code)]
+    return {
+        "wikidata": {k: v for k, (_, v) in wikidata.items()},
+        "wals": wals,
+        "cldr": cldr,
+    }
+
+
+def audit(recs):
+    stripped_counts = collections.Counter(without_parentheses(n) for _, _, n in recs)
+    listed = {c for s in RULES["sections"] for cat in s["categories"] for c in cat.get("chars", [])}
+    categories = []
+    for section in RULES["sections"]:
+        tests = []
+        for cat in section["categories"]:
+            if cat.get("kind") == "none-of-section":
+                others = list(tests)
+                test = lambda name, others=others: not any(t(name) for t in others)  # noqa: E731
+            else:
+                test = matcher(cat, listed, stripped_counts)
+            tests.append(test)
+            categories.append((section["id"], cat, test))
+    result = {
+        "groups": {g: sum(1 for x, _, _ in recs if x == g) for g in GROUPS},
+        "categories": [],
+        "unlisted_symbols": {},
+        "words": {},
+        "comparisons": {},
+    }
+    for section, cat, test in categories:
+        names = {g: [] for g in GROUPS}
+        for group, _, name in recs:
+            if test(name):
+                names[group].append(name)
+        result["categories"].append(
+            {
+                "id": cat["id"],
+                "section": section,
+                "label": cat["label"],
+                "counts": {g: len(v) for g, v in names.items()},
+                "names": names,
+            }
+        )
+    symbols = collections.Counter()
+    for _, _, name in recs:
+        symbols.update(unlisted_symbols(name, listed))
+    result["unlisted_symbols"] = dict(sorted(symbols.items()))
+    wording = [(cat, test) for section, cat, test in categories if section == "wording"]
+    words = collections.Counter()
+    for _, _, name in recs:
+        words.update(set(re.findall(rf"[{LETTERS}]+", name)))
+    for word, count in sorted(words.items(), key=lambda x: (-x[1], x[0])):
+        result["words"][word] = {
+            "names": count,
+            "categories": [c["id"] for c, t in wording if c.get("kind") is None and t(word)],
+        }
+    sources = other_names()
+    for source, table in sources.items():
+        counts = {g: collections.Counter() for g in GROUPS}
+        for group, rid, name in recs:
+            if rid in table:
+                counts[group][compare(name, table[rid])] += 1
+        result["comparisons"][source] = {k: {g: counts[g][k] for g in GROUPS} for k in COMPARISONS}
+    return result
+
+
+def main():
+    result = audit(records())
+    (DIST / "name-audit.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
+    )
+    if "--summary" in sys.argv:
+        print("records", sum(result["groups"].values()), result["groups"])
+        for c in result["categories"]:
+            print(c["id"], sum(c["counts"].values()), c["label"])
+        print("unlisted symbols", result["unlisted_symbols"])
+        for source, kinds in result["comparisons"].items():
+            print(source, {k: sum(v.values()) for k, v in kinds.items()})
+
+
+if __name__ == "__main__":
+    main()

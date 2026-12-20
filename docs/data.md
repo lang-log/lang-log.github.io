@@ -25,6 +25,12 @@ Lang Log keeps its own data in one shape for every record, whatever source it co
 - `tools/build_wals_map.py` (the top page's map and its conditions, `dist/data/features/`) reads WALS's `source-data/wals/` and `source-data/wals.csv`, Glottolog's `source-data/languages.csv`, `dist/data.json` and `dist/integrated.json`. Its other conditions come from `tools/condition_features.py`, which also reads `source-data/lang-log/classification.json` and the sign language groups in `source-data/signs-and-scripts/power-languages.csv`. `tools/build_home.py` uses it for the top page, and also reads `source-data/sources-and-scope.html`.
 - Lang Log's own data (`languoid.json`, `dist/features/`) is written for download; no page generator reads it yet.
 
+## Name audit
+
+`tools/name_audit.py` counts every English name Lang Log shows, after the build has written `dist/data.json`, `dist/integrated.json` and `dist/signs-and-scripts.json`: Glottolog's name for every record in the tree and every group left out of it, the names of the feature-data and study-tree nodes, and the names of the scripts and manual-alphabet samples. Each record falls into one group of `groups` in `tools/name-audit.json`.
+
+The categories (symbols, letters and wording) are listed in `tools/name-audit.json`, each as a regular expression, a list of words or a named computation, so the same data always gives the same counts. `dist/name-audit.json` (not committed) holds, for every category and group, the count and every matching name; every word of every name with its count and categories; the symbols no category lists (a check that the list is complete); and how each Glottolog name compares with the English name of Wikidata, WALS and CLDR. `tools/test_name_audit.py` checks the categories on fixed names.
+
 ## Rebuild
 
 `tools/build_site.sh` runs `tools/build_data.py`, `tools/enrich.py`, `tools/unify.py` and `tools/finish_unified.py` on every build. They read only `source-data/` and write `dist/data.json`, `dist/integrated.json`, `dist/provenance.json`, `dist/language-families.xml` and `dist/language-families.opml`; none of these is committed.
