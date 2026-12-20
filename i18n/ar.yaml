@@ -361,6 +361,7 @@ text:
     reset_view: "إعادة العرض"
     map_view: "عرض الخريطة"
     close_map_view: "إغلاق عرض الخريطة"
+    globe: "الكرة الأرضية"
     list_view: "عرض القائمة"
     close_list_view: "إغلاق عرض القائمة"
     previous_point: "النقطة السابقة"

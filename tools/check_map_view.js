@@ -54,7 +54,8 @@ function measure() {
   const d = window.devicePixelRatio,
     host = document.querySelector('.lmap-full');
   if (!host) return null;
-  const svg = host.querySelector('svg.lmap'),
+  // The flat map (the globe of dist/components/globe/ is an svg.lmap too, without data-map).
+  const svg = host.querySelector('svg.lmap[data-map]'),
     key = host.querySelector('.lmap-key:not([hidden])'),
     button = host.querySelector('.lmap-tools .downloads summary'),
     line = svg.querySelector('.lmap-border');
@@ -82,7 +83,12 @@ function toolsOutside() {
   const out = [],
     SUBPIXEL = 0.5; // rounding of box edges, in CSS pixels
   document.querySelectorAll('.lmap-wrap').forEach((wrap) => {
-    const m = wrap.querySelector('svg.lmap').getBoundingClientRect();
+    // The map shown: the flat map, or the globe in its place.
+    const m = Array.prototype.find
+      .call(wrap.querySelectorAll('svg.lmap'), (s) =>
+        s.checkVisibility({ visibilityProperty: true }),
+      )
+      .getBoundingClientRect();
     wrap
       .querySelectorAll(
         // The bar's own controls; the Download menu's entries are inside its closed <details>.
@@ -267,7 +273,7 @@ let base = '';
         const back = await tab.evaluate(measure);
         if (back.view !== ref.view)
           failures.push(`${at}: view ${back.view} after zooming back, ${ref.view} at the start`);
-        await tab.focus('.lmap-full svg.lmap');
+        await tab.focus('.lmap-full svg.lmap[data-map]');
         for (const k of ['+', '+', '+', '-', '-', '-', '-', '+']) {
           await tab.keyboard.press(k);
           await tab.waitForTimeout(350);

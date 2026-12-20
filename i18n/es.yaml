@@ -361,6 +361,7 @@ text:
     reset_view: "Restablecer la vista"
     map_view: "Vista de mapa"
     close_map_view: "Cerrar la vista de mapa"
+    globe: "Globo terráqueo"
     list_view: "Vista de lista"
     close_list_view: "Cerrar la vista de lista"
     previous_point: "Punto anterior"

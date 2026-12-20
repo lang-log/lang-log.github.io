@@ -50,6 +50,11 @@
 //   from the same map files and the colours the page's CSS gives them: as a PNG PNG_WIDTH_PX
 //   wide whatever the size of the screen, or as an SVG.
 //
+// - Globe: where the page loads dist/components/globe/globe.js, the Globe button shows the same
+//   map on a globe in the same box, and again the flat map. Taps, hover, stepping, Reset, + and
+//   -, Download and the map view work on the globe too (they ask the globe where a point is);
+//   the map view of the globe is at #globe-view.
+//
 // Other pages can reuse it: window.LangLogMap.mount(svg) on an <svg> with the attributes
 // tools/components/map.py writes (viewBox, data-map, data-base, data-min, data-world, data-r). The
 // svg receives an "lmap:view" event, detail {k, x, y, w, h}, after every change; k is the
@@ -63,6 +68,7 @@
   var GLIDE_MS = 550; // length of the Reset animation
   var STEP_MS = 220; // length of the + / - animation
   var HASH = '#map-view'; // address of the map view
+  var GLOBE_HASH = '#globe-view'; // address of the map view showing the globe
   var TAP_PX = 14; // how far from a point (screen pixels) a tap still hits it
   var DRAG_PX = 4; // how far (screen pixels) a press may move and still be a tap
   // Radius on screen (CSS pixels) of a member point, at every zoom, on every map.
@@ -189,6 +195,12 @@
   // A back arrow that turns (↩), for Reset.
   var ICON_RESET = 'M6 3L3 6l3 3M3 6h6.5a3.5 3.5 0 0 1 0 7H6';
   var ICON_DOWNLOAD = 'M8 2v8M4.5 6.5L8 10l3.5-3.5M3 13.5h10';
+  // A globe with its equator and a meridian, for the button that shows the globe.
+  var ICON_GLOBE =
+    'M8 1.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M1.5 8h13M8 1.5c-2.6 2-2.6 11 0 13M8 1.5c2.6 2 2.6 11 0 13';
+  function viewHash(h) {
+    return h === HASH || h === GLOBE_HASH;
+  }
 
   function loadManifest(base, done) {
     if (manifest) return done(manifest);
@@ -248,6 +260,10 @@
     var view = { x: home.x, y: home.y, w: home.w, h: home.h };
     var raf = 0,
       glide = 0;
+    // The globe (dist/components/globe/globe.js), made below when the page loads its script, and
+    // whether it is shown instead of the flat map.
+    var globe = null,
+      globeOn = false;
 
     // Background: every layer three times, one world apart.
     var bg = svg.querySelector('.lmap-bg');
@@ -315,6 +331,7 @@
         c.parentNode.appendChild(c);
       }
       schedule();
+      if (globeOn) globe.schedule();
     }
     var points = null;
     function allPoints() {
@@ -418,7 +435,7 @@
         Math.abs(view.w - hv.w) > 0.01 ||
         Math.abs(view.x - hv.x) > 0.01 ||
         Math.abs(view.y - hv.y) > 0.01;
-      svg.classList.toggle('lmap-moved', moved);
+      if (!globeOn) svg.classList.toggle('lmap-moved', moved);
       svg.classList.toggle('lmap-in', e < home.w - 0.01);
       updateTiles(e);
       follow();
@@ -533,7 +550,8 @@
       schedule();
     }
     function zoomSmooth(f) {
-      glideTo(zoomed(f), STEP_MS);
+      if (globeOn) globe.zoom(f);
+      else glideTo(zoomed(f), STEP_MS);
     }
 
     function toSvg(clientX, clientY) {
@@ -550,7 +568,8 @@
     }
 
     function reset() {
-      glideTo(homeView(), GLIDE_MS);
+      if (globeOn) globe.reset();
+      else glideTo(homeView(), GLIDE_MS);
     }
 
     // Pointers: one pans (a finger too, from the start: touch-action is none on the map,
@@ -788,6 +807,72 @@
     // too (record-page.css places it over the map there).
     var key = wrap.parentNode.querySelector(':scope > .lmap-key');
     if (key) wrap.appendChild(key);
+    // The globe: the same points on a globe, in the same box, turned on and off by its button
+    // in the bar. Its svg goes before the map's, so the bar still follows the map's svg
+    // (.lmap-moved + .lmap-tools in map.css).
+    var globeBtn = null;
+    if (window.LangLogGlobe) {
+      globe = window.LangLogGlobe.create({
+        flat: svg,
+        points: allPoints,
+        where: pointXY,
+        radius: function (c, width) {
+          var n = scaledPoints().length;
+          return pointPx(width, n) * c.__share * (c === picked ? PICK_SHARE : 1);
+        },
+        home: function () {
+          var hv = homeView();
+          return [hv.x + hv.w / 2, hv.y + hv.h / 2];
+        },
+        free: function () {
+          return full;
+        },
+        ease: ease,
+        reducedMotion: reducedMotion,
+        step: STEP,
+        glideMs: GLIDE_MS,
+        stepMs: STEP_MS,
+        changed: function () {
+          svg.classList.toggle('lmap-moved', globe.moved());
+          follow();
+        },
+      });
+      wrap.insertBefore(globe.svg, svg);
+      globeBtn = toolButton(ICON_GLOBE, 'Globe', function () {
+        setGlobe(!globeOn);
+      });
+      globeBtn.className = 'lmap-globe-btn';
+      globeBtn.setAttribute('aria-pressed', 'false');
+      bar.insertBefore(globeBtn, fullBtn);
+      pointEvents(globe.svg);
+    }
+    // Show the globe (on) or the flat map. The globe starts at the centre of the flat map's view.
+    function setGlobe(on) {
+      if (!globe || on === globeOn) return;
+      stop();
+      hidePop();
+      globeOn = on;
+      wrap.classList.toggle('lmap-globe-on', on);
+      globeBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      // The keyboard shortcut that focuses the map goes to the one shown.
+      (on ? globe.svg : svg).setAttribute('data-shortcut', 'map');
+      (on ? svg : globe.svg).removeAttribute('data-shortcut');
+      if (on) globe.show(view.x + view.w / 2, view.y + view.h / 2);
+      else {
+        globe.hide();
+        draw();
+      }
+      if (full && location.hash !== (on ? GLOBE_HASH : HASH))
+        try {
+          history.replaceState(
+            history.state,
+            '',
+            location.pathname + location.search + (on ? GLOBE_HASH : HASH),
+          );
+        } catch {
+          /* keep the address as it is */
+        }
+    }
     // Each key entry that names its points becomes a button that steps through them; run
     // again by refresh() for entries a page adds later.
     function keyButtons() {
@@ -866,18 +951,20 @@
       label(true);
       resize(before);
       draw();
-      if (push && location.hash !== HASH) {
+      var hash = globeOn ? GLOBE_HASH : HASH;
+      if (push && location.hash !== hash) {
         try {
-          history.pushState({ lmap: 1 }, '', location.pathname + location.search + HASH);
+          history.pushState({ lmap: 1 }, '', location.pathname + location.search + hash);
           pushed = true;
         } catch {
           /* no history entry: Back leaves the page */
         }
       }
+      var shown = globeOn ? globe.svg : svg;
       try {
-        svg.focus({ preventScroll: true });
+        shown.focus({ preventScroll: true });
       } catch {
-        svg.focus();
+        shown.focus();
       }
       window.addEventListener('resize', onResize);
     }
@@ -897,7 +984,7 @@
       window.removeEventListener('resize', onResize);
       resize(before);
       draw();
-      if (!fromHistory && location.hash === HASH) {
+      if (!fromHistory && viewHash(location.hash)) {
         // Leave the entry the map view added, or drop the mark from an address that came with it.
         if (pushed) history.back();
         else
@@ -947,16 +1034,29 @@
       pick(null);
       if (pop) pop.hidden = true;
     }
-    // The centre of a point on screen.
+    // The centre of a point on screen, or null while it is on the far side of the globe.
     function onScreen(c) {
+      if (globeOn) return globe.place(c);
       var r = c.getBoundingClientRect();
       return [r.left + r.width / 2, r.top + r.height / 2];
     }
     function nearest(clientX, clientY) {
-      var p = toSvg(clientX, clientY),
+      var cs = svg.querySelectorAll('circle[data-g], .lmap-ctx rect[data-g]'),
         best = null,
         bd = Infinity;
-      var cs = svg.querySelectorAll('circle[data-g], .lmap-ctx rect[data-g]');
+      if (globeOn) {
+        for (var g = 0; g < cs.length; g++) {
+          var q = globe.place(cs[g]);
+          if (!q) continue;
+          var dq = Math.hypot(q[0] - clientX, q[1] - clientY);
+          if (dq <= Math.max(TAP_PX, q[2] + 4) && dq < bd) {
+            bd = dq;
+            best = cs[g];
+          }
+        }
+        return best;
+      }
+      var p = toSvg(clientX, clientY);
       for (var i = 0; i < cs.length; i++) {
         var c = cs[i],
           xy = pointXY(c),
@@ -994,7 +1094,7 @@
             pop.setAttribute('role', 'dialog');
             pop.setAttribute('aria-label', 'Records at this point');
             pop.addEventListener('pointerleave', function (e) {
-              if (!pinned && !svg.contains(e.relatedTarget)) hidePop();
+              if (!pinned && !(globeOn ? globe.svg : svg).contains(e.relatedTarget)) hidePop();
             });
             host.appendChild(pop);
           }
@@ -1042,33 +1142,50 @@
       if (!popAt) return;
       var xy = onScreen(popAt.point),
         r = svg.getBoundingClientRect(),
-        inside = xy[0] >= r.left && xy[0] <= r.right && xy[1] >= r.top && xy[1] <= r.bottom;
+        inside = !!xy && xy[0] >= r.left && xy[0] <= r.right && xy[1] >= r.top && xy[1] <= r.bottom;
       pop.style.visibility = inside ? '' : 'hidden';
       if (inside) place(xy[0], xy[1]);
     }
-    // Where the finger or pointer went down and came up decides, not the click: phone
-    // browsers move a tap's click towards the nearest element they think it meant.
-    svg.addEventListener('pointerdown', function (e) {
-      downAt = [e.clientX, e.clientY];
-      tapAt = null;
-    });
-    svg.addEventListener('pointerup', function (e) {
-      // A press that moved more than DRAG_PX was a drag, not a tap.
-      var moved = downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > DRAG_PX;
-      tapAt = downAt && !moved ? downAt : null;
-      downAt = null;
-    });
-    svg.addEventListener('click', function () {
-      var at = tapAt;
-      tapAt = null;
-      if (!at) return;
-      var c = nearest(at[0], at[1]);
-      if (c) showPop(c, true);
-      else hidePop();
-    });
-    svg.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !full) hidePop();
-    });
+    // Taps and hover work alike on the flat map and on the globe (pointEvents() below).
+    pointEvents(svg);
+    function pointEvents(surface) {
+      // Where the finger or pointer went down and came up decides, not the click: phone
+      // browsers move a tap's click towards the nearest element they think it meant.
+      surface.addEventListener('pointerdown', function (e) {
+        downAt = [e.clientX, e.clientY];
+        tapAt = null;
+      });
+      surface.addEventListener('pointerup', function (e) {
+        // A press that moved more than DRAG_PX was a drag, not a tap.
+        var moved = downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > DRAG_PX;
+        tapAt = downAt && !moved ? downAt : null;
+        downAt = null;
+      });
+      surface.addEventListener('click', function () {
+        var at = tapAt;
+        tapAt = null;
+        if (!at) return;
+        var c = nearest(at[0], at[1]);
+        if (c) showPop(c, true);
+        else hidePop();
+      });
+      surface.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !full) hidePop();
+      });
+      surface.addEventListener('pointermove', function (e) {
+        if (e.pointerType === 'touch' || e.buttons) {
+          hoverAt = null;
+          return;
+        }
+        hoverAt = [e.clientX, e.clientY];
+        // One look for the nearest point per frame, however often the pointer moves.
+        if (!hoverFrame) hoverFrame = requestAnimationFrame(hover);
+      });
+      surface.addEventListener('pointerleave', function (e) {
+        hoverAt = null;
+        if (!pinned && !(pop && pop.contains(e.relatedTarget))) hidePop();
+      });
+    }
 
     // Hover on points: with a mouse or pen, the point nearest the pointer (the same reach as a
     // tap, nearest()) shows the same box as a tap, until the pointer leaves both the point and
@@ -1090,6 +1207,7 @@
       if (!popAt || pop.hidden) return false;
       var r = pop.getBoundingClientRect(),
         xy = onScreen(popAt.point);
+      if (!xy) return false;
       return (
         clientX >= Math.min(r.left, xy[0]) - TAP_PX &&
         clientX <= Math.max(r.right, xy[0]) + TAP_PX &&
@@ -1097,19 +1215,6 @@
         clientY <= Math.max(r.bottom, xy[1]) + TAP_PX
       );
     }
-    svg.addEventListener('pointermove', function (e) {
-      if (e.pointerType === 'touch' || e.buttons) {
-        hoverAt = null;
-        return;
-      }
-      hoverAt = [e.clientX, e.clientY];
-      // One look for the nearest point per frame, however often the pointer moves.
-      if (!hoverFrame) hoverFrame = requestAnimationFrame(hover);
-    });
-    svg.addEventListener('pointerleave', function (e) {
-      hoverAt = null;
-      if (!pinned && !(pop && pop.contains(e.relatedTarget))) hidePop();
-    });
 
     // Stepping through points: group is the points the < and > buttons go through, west to
     // east (all points until a key or legend entry chooses some), at the index of the last one.
@@ -1129,6 +1234,12 @@
     }
     function focusPoint(c) {
       hidePop();
+      if (globeOn) {
+        globe.turnTo(c, function () {
+          showPop(c, true);
+        });
+        return;
+      }
       allPoints();
       var w = lim(Math.min(view.w, W / FOCUS_SHARE)),
         x0 = c.__x0 === undefined ? pointXY(c)[0] : c.__x0,
@@ -1181,7 +1292,14 @@
     // shape drawn (land and borders from the map files, then the points), each with the
     // colours, lines and opacity its CSS gives it. The box, and so the mark of its point, is
     // left out.
+    // On the globe: its sea, land and borders, in the pixels of the globe's svg.
     function scene() {
+      if (globeOn)
+        return Promise.resolve(
+          globe.layers().map(function (p) {
+            return look(p, getComputedStyle(p), p.getAttribute('d') || '', 0, 1);
+          }),
+        ).then(withPoints);
       var uses = Array.prototype.filter.call(svg.querySelectorAll('.lmap-bg use'), function (u) {
         return getComputedStyle(u).display !== 'none' && !u.closest('[style*="display: none"]');
       });
@@ -1189,68 +1307,66 @@
         uses.map(function (u) {
           return mapFile(u.getAttribute('href').split('#')[0]);
         }),
-      ).then(function (docs) {
-        var shapes = [];
-        uses.forEach(function (u, i) {
-          var own = docs[i].getElementById(u.getAttribute('href').split('#')[1]);
-          if (!own || !own.getAttribute('d')) return;
-          shapes.push(
-            look(
-              own,
-              getComputedStyle(u),
-              own.getAttribute('d'),
-              parseFloat(u.getAttribute('x')) || 0,
-              1,
-            ),
-          );
-        });
-        var was = picked;
-        pick(null);
-        draw();
-        Array.prototype.forEach.call(svg.querySelectorAll(POINTS), function (c) {
-          if (c.closest('.lmap-inset')) return;
-          var cs = getComputedStyle(c);
-          if (cs.display === 'none') return;
-          var xy = pointXY(c),
-            r = pointR(c),
-            d = isSquare(c)
-              ? 'M' +
-                (xy[0] - r) +
-                ' ' +
-                (xy[1] - r) +
-                'h' +
-                2 * r +
-                'v' +
-                2 * r +
-                'h' +
-                -2 * r +
-                'Z'
-              : 'M' +
-                (xy[0] - r) +
-                ' ' +
-                xy[1] +
-                'a' +
-                r +
-                ' ' +
-                r +
-                ' 0 1 0 ' +
-                2 * r +
-                ' 0' +
-                'a' +
-                r +
-                ' ' +
-                r +
-                ' 0 1 0 ' +
-                -2 * r +
-                ' 0Z';
-          shapes.push(look(c, cs, d, 0, share(cs.opacity)));
-        });
-        if (was && was.isConnected) {
-          pick(was);
-          draw();
-        }
-        return { background: getComputedStyle(svg).backgroundColor, shapes: shapes };
+      )
+        .then(function (docs) {
+          var shapes = [];
+          uses.forEach(function (u, i) {
+            var own = docs[i].getElementById(u.getAttribute('href').split('#')[1]);
+            if (!own || !own.getAttribute('d')) return;
+            shapes.push(
+              look(
+                own,
+                getComputedStyle(u),
+                own.getAttribute('d'),
+                parseFloat(u.getAttribute('x')) || 0,
+                1,
+              ),
+            );
+          });
+          return shapes;
+        })
+        .then(withPoints);
+    }
+    // The points as drawn, without the mark of the point whose box is open.
+    function withPoints(shapes) {
+      var shown = globeOn ? globe.svg : svg;
+      var redraw = globeOn ? globe.draw : draw;
+      var was = picked;
+      pick(null);
+      redraw();
+      Array.prototype.forEach.call(shown.querySelectorAll(POINTS), function (c) {
+        if (c.closest('.lmap-inset')) return;
+        var cs = getComputedStyle(c);
+        if (cs.display === 'none') return;
+        var xy = pointXY(c),
+          r = pointR(c),
+          d = isSquare(c)
+            ? 'M' + (xy[0] - r) + ' ' + (xy[1] - r) + 'h' + 2 * r + 'v' + 2 * r + 'h' + -2 * r + 'Z'
+            : 'M' +
+              (xy[0] - r) +
+              ' ' +
+              xy[1] +
+              'a' +
+              r +
+              ' ' +
+              r +
+              ' 0 1 0 ' +
+              2 * r +
+              ' 0' +
+              'a' +
+              r +
+              ' ' +
+              r +
+              ' 0 1 0 ' +
+              -2 * r +
+              ' 0Z';
+        shapes.push(look(c, cs, d, 0, share(cs.opacity)));
       });
+      if (was && was.isConnected) {
+        pick(was);
+        redraw();
+      }
+      return { background: getComputedStyle(shown).backgroundColor, shapes: shapes };
     }
     // One shape of scene(): own is the drawn element (a map file's path or a point); a fill,
     // stroke or vector-effect written on it wins over the CSS, as in the SVG. A line that does
@@ -1272,6 +1388,10 @@
       var box = svg.getBoundingClientRect();
       return box.width && box.height ? box : null;
     }
+    // The view of the map shown: the flat map's, or the globe's.
+    function shownView() {
+      return globeOn ? globe.view() : view;
+    }
     function save(blob, ext) {
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
@@ -1291,6 +1411,7 @@
       canvas.width = PNG_WIDTH_PX;
       canvas.height = Math.round(box.height * px);
       var ctx = canvas.getContext('2d');
+      var view = shownView();
       // preserveAspectRatio meet: the view, centred, as large as fits.
       var s = Math.min(canvas.width / view.w, canvas.height / view.h),
         ox = (canvas.width - view.w * s) / 2 - view.x * s,
@@ -1327,6 +1448,7 @@
     function exportSVG() {
       var box = screenBox();
       if (!box) return;
+      var view = shownView();
       scene()
         .then(function (m) {
           var NS = 'http://www.w3.org/2000/svg';
@@ -1375,7 +1497,9 @@
       svg: svg,
       zoom: zoom,
       reset: reset,
-      open: function () {
+      // globe: show the globe (true) or the flat map (false) as the view opens.
+      open: function (asGlobe) {
+        if (asGlobe !== undefined) setGlobe(asGlobe);
         openView(true);
       },
       close: close,
@@ -1392,6 +1516,7 @@
         keyButtons();
         at = -1;
         schedule();
+        if (globeOn) globe.refresh();
       },
       showGroup: showGroup,
       view: function () {
@@ -1402,17 +1527,20 @@
     // The size of the points depends on the width of the map on screen (pointPx()).
     window.addEventListener('resize', schedule);
     schedule();
-    // An address with #map-view opens the first map in the map view.
-    if (location.hash === HASH && !opened) openView(false);
+    // An address with #map-view opens the first map in the map view, with #globe-view as a globe.
+    if (viewHash(location.hash) && !opened) {
+      if (location.hash === GLOBE_HASH) setGlobe(true);
+      openView(false);
+    }
     return api;
   }
 
   // Back and Forward move between the page and its map view.
   window.addEventListener('popstate', function () {
-    if (location.hash === HASH) {
+    if (viewHash(location.hash)) {
       if (!opened) {
-        var s = document.querySelector('svg.lmap');
-        if (s && s.__lmap) s.__lmap.open();
+        var s = document.querySelector('svg.lmap[data-map]');
+        if (s && s.__lmap) s.__lmap.open(location.hash === GLOBE_HASH);
       }
     } else if (opened) opened.close(true);
   });

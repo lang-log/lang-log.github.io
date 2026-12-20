@@ -361,6 +361,7 @@ text:
     reset_view: "Скинути вигляд"
     map_view: "Режим мапи"
     close_map_view: "Закрити режим мапи"
+    globe: "Глобус"
     list_view: "Режим списку"
     close_list_view: "Закрити режим списку"
     previous_point: "Попередня точка"

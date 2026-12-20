@@ -361,6 +361,7 @@ text:
     reset_view: "Görünümü sıfırla"
     map_view: "Harita görünümü"
     close_map_view: "Harita görünümünü kapat"
+    globe: "Küre"
     list_view: "Liste görünümü"
     close_list_view: "Liste görünümünü kapat"
     previous_point: "Önceki nokta"
