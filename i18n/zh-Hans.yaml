@@ -361,6 +361,7 @@ text:
     reset_view: "恢复原始视图"
     map_view: "地图视图"
     close_map_view: "关闭地图视图"
+    globe: "地球仪"
     list_view: "列表视图"
     close_list_view: "关闭列表视图"
     previous_point: "上一个点"

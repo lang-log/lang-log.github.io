@@ -21,6 +21,9 @@ Sources read here, each converted by its own function:
   and feature values, mapped to Lang Log features by the catalogue.
 - Lang Log (source-data/lang-log/classification.json): Lang Log's own
   parents, such as a historical stage as the parent of the later language.
+- Lang Log (source-data/lang-log/locations.json, through
+  tools/lang_log_locations.py): the location of a record Glottolog gives no
+  point, from the place one publication names, with that reference.
 - Glottolog's values (values.csv), the IANA Language Subtag Registry,
   Unicode CLDR, LinguaMeta, PHOIBLE and D-PLACE: endangerment, the most
   extensive description, the language tag, scripts, speakers, phoneme
@@ -42,6 +45,7 @@ import re
 import shutil
 
 import build_paths  # path rules: build_paths.path_of
+from lang_log_locations import lang_log_locations
 from locations import DIST, ROOT, SOURCE_DATA
 from not_languoids import NOT_LANGUOIDS, lift
 from record_facts import facts
@@ -287,6 +291,24 @@ def import_lang_log(records):
             i = parents[i]
 
 
+def import_lang_log_locations(records):
+    """Lang Log's own locations, for records Glottolog gives no point."""
+    for i, loc in lang_log_locations().items():
+        n = records[i]
+        if n["location"]:
+            raise SystemExit(f"source-data/lang-log/locations.json: {i} already has a location")
+        n["location"] = {
+            "latitude": loc["latitude"],
+            "longitude": loc["longitude"],
+            "source": "lang-log",
+            "place": loc["place"],
+            "reference": loc["reference"],
+            "pages": loc["pages"],
+            "url": loc["url"],
+        }
+        n["sources"]["lang-log"] = VERSION["lang-log"]
+
+
 def import_facts(records):
     """The facts of tools/record_facts.py, by Glottocode and ISO 639-3 code."""
     for n in records.values():
@@ -377,6 +399,7 @@ def main():
         raise SystemExit("Glottolog import has other records than dist/data.json")
     catalogue = import_wals(records)
     import_lang_log(records)
+    import_lang_log_locations(records)
     import_facts(records)
     choose_values(records)
 

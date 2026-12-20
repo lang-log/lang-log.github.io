@@ -361,6 +361,7 @@ text:
     reset_view: "दृश्य रीसेट करें"
     map_view: "मानचित्र दृश्य"
     close_map_view: "मानचित्र दृश्य बंद करें"
+    globe: "ग्लोब"
     list_view: "सूची दृश्य"
     close_list_view: "सूची दृश्य बंद करें"
     previous_point: "पिछला बिंदु"

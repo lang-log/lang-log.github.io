@@ -361,6 +361,7 @@ text:
     reset_view: "Redefinir a vista"
     map_view: "Vista de mapa"
     close_map_view: "Fechar a vista de mapa"
+    globe: "Globo"
     list_view: "Vista de lista"
     close_list_view: "Fechar a vista de lista"
     previous_point: "Ponto anterior"

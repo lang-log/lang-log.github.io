@@ -47,6 +47,7 @@ from components.source_credit import credit_line, source_credit
 from components.source_switch import first_by_source_order
 from components.symbol import symbol
 from components.tree import atlas_html
+from lang_log_locations import lang_log_locations
 from locations import BUILD, DIST, ROOT, SOURCE_DATA
 from pwa import head_tags as pwa_head
 from security_policy import HEAD as SECURITY_HEAD, LIVE_HEADERS
@@ -197,6 +198,17 @@ with open(ROOT / "source-data" / "languages.csv", encoding="utf-8", newline="") 
         years = (row["First_Year_Of_Documentation"], row["Last_Year_Of_Documentation"])
         if any(years):
             documented[row["ID"]] = years
+# Lang Log's own points (tools/lang_log_locations.py), for records Glottolog gives none:
+# the place one publication names, kept with its reference for the Place table.
+own_locations = lang_log_locations()
+for _i, _loc in own_locations.items():
+    if _i not in nodes:
+        raise SystemExit(f"source-data/lang-log/locations.json: unknown record {_i}")
+    if _i in coords:
+        raise SystemExit(
+            f"source-data/lang-log/locations.json: Glottolog now gives {_i} a point; remove it"
+        )
+    coords[_i] = (_loc["longitude"], _loc["latitude"])
 # ISO 639-3 -> ISO 639-1, from the exact equivalences Lang Log keeps (also used by dist/hf-iso-map.js).
 iso_639_1 = {
     three: two
@@ -571,15 +583,18 @@ def medium(n, f):
 
 
 def place(n):
-    """Area, countries and Glottolog's point."""
+    """Area, countries and the point: Glottolog's, or Lang Log's own with the place and the
+    publication that names it (data, not translated)."""
     point = ""
     if n["id"] in coords:
         lon, lat = coords[n["id"]]
         point = f"{lat}, {lon}"
+    own = own_locations.get(n["id"])
     return {
         "area": n.get("area") or "",
         "countries": n["countries"].split(";") if n.get("countries") else [],
         "point": point,
+        "own": ({k: own[k] for k in ("place", "reference", "pages")} if own else None),
     }
 
 
@@ -784,6 +799,7 @@ def page(up, title, body):
         + script("language-menu", up)
         + script("shortcuts", up)
         + account_menu_script(up)
+        + script("globe", up, " defer")
         + script("map", up, " defer")
         + "</head>"
         '<body class="variant-page">'

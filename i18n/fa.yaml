@@ -361,6 +361,7 @@ text:
     reset_view: "بازنشانی نما"
     map_view: "نمای نقشه"
     close_map_view: "بستن نمای نقشه"
+    globe: "کره زمین"
     list_view: "نمای فهرست"
     close_list_view: "بستن نمای فهرست"
     previous_point: "نقطهٔ قبلی"

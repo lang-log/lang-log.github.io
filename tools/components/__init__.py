@@ -49,6 +49,7 @@ STYLES = [
     "release-list",
     "source-credit",
     "map",
+    "globe",
     "data-table",
     "ipa-chart",
     "source-switch",

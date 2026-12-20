@@ -450,6 +450,7 @@ def main():
         + script("random-row")
         + script("search-box")
         + '<script src="atlas-data.js"></script><script src="lineage-paths.js"></script>'
+        + script("globe")
         + script("map")
         + script("tree")
         + script("explorer")

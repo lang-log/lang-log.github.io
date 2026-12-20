@@ -273,13 +273,23 @@ function mediumRows(m) {
   ];
 }
 
+// 'p. 12' for one page, 'pp. 5–6' for a range or a list.
+const pageLabel = (pages) => `${/[–\-,]/.test(pages) ? 'pp.' : 'p.'} ${escape(pages)}`;
+
 // Area, countries (named by dist/components/record-page/record-page.js in the page's language)
-// and the point.
+// and the point. Lang Log's own point also names the place and the publication that gives it
+// (data, not translated).
 function placeRows(p) {
+  let point = p.point ? `<span dir="ltr">${p.point}</span>` : '';
+  if (p.own) {
+    point +=
+      `<br><span class="notranslate">${escape(p.own.place)} · ` +
+      `${escape(p.own.reference)} · ${pageLabel(p.own.pages)}</span>`;
+  }
   return [
     ['Area', p.area ? `<span>${escape(p.area)}</span>` : ''],
     ['Countries', p.countries.map(regionHtml).join(', ')],
-    ['Coordinates', p.point ? `<span dir="ltr">${p.point}</span>` : ''],
+    ['Coordinates', point],
   ];
 }
 

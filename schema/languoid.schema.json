@@ -126,6 +126,21 @@
         },
         "source": {
           "type": "string"
+        },
+        "place": {
+          "type": "string",
+          "description": "Lang Log's own locations: the place the reference names; the point is that place's."
+        },
+        "reference": {
+          "type": "string",
+          "description": "Lang Log's own locations: the publication that names the place."
+        },
+        "pages": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "description": "Lang Log's own locations: where the text of the reference can be read."
         }
       }
     },
