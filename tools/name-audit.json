@@ -1,5 +1,5 @@
 {
-  "_comment": "How tools/name_audit.py sorts every English name Lang Log shows. Each category matches a name by one of: 'pattern' (a Python regular expression searched in the name), 'words' (whole words; 'ignore' is a pattern removed from the name first) or 'kind' (a computation written in tools/name_audit.py). A 'chars' list marks the symbols a category covers, so 'unlisted-symbols' counts every other symbol. 'none-of-section' counts names that no category of that section matches.",
+  "_comment": "How tools/name_audit.py sorts every English name Lang Log shows. Each category matches a name by one of: 'pattern' (a Python regular expression searched in the name), 'words' (whole words; 'ignore' is a pattern removed from the name first) or 'kind' (a computation written in tools/name_audit.py). A 'chars' list marks the symbols a category covers, so 'unlisted-symbols' counts every other symbol. 'none-of-section' counts names that no category of that section matches. The 'hierarchy' and 'formation' sections also read where each record sits in the tree (dist/data.json): a dialect's language is its nearest ancestor that is a language, and the words of a name are its letters outside parentheses, compared without case and without the words in 'language_word_ignore'.",
   "letters": "A-Za-zÀ-ɏḀ-ỿ",
   "groups": [
     "family",
@@ -678,6 +678,164 @@
           "kind": "none-of-section"
         }
       ]
+    },
+    {
+      "id": "hierarchy",
+      "label": "Dialect levels",
+      "categories": [
+        {
+          "id": "H01",
+          "label": "Dialect whose parent is a dialect",
+          "kind": "dialect-under-dialect"
+        },
+        {
+          "id": "H02",
+          "label": "Dialect three or more levels below its language",
+          "kind": "dialect-depth",
+          "min": 3
+        },
+        {
+          "id": "H03",
+          "label": "Dialect with dialects under it",
+          "kind": "dialect-with-dialects"
+        },
+        {
+          "id": "H04",
+          "label": "Language whose dialects sit at different levels",
+          "kind": "language-mixed-depths"
+        },
+        {
+          "id": "H05",
+          "label": "Language where some dialect names hold its name and some do not",
+          "kind": "language-mixed-naming"
+        }
+      ]
+    },
+    {
+      "id": "formation",
+      "label": "How names are formed",
+      "categories": [
+        {
+          "id": "F01",
+          "label": "Dialect name without any word of its language's name",
+          "kind": "dialect-without-language-word"
+        },
+        {
+          "id": "F02",
+          "label": "Dialect name of one word without its language's name",
+          "kind": "dialect-without-language-word",
+          "max_words": 1
+        },
+        {
+          "id": "F03",
+          "label": "Sino-Tibetan name with a pinyin word ending in hua, yu or fangyan",
+          "kind": "pinyin"
+        },
+        {
+          "id": "F04",
+          "label": "Another language's word for language or speech",
+          "words": ["Boli", "Bhasha", "Bahasa", "Zaban", "Lengua", "Lingua", "Patois"]
+        },
+        {
+          "id": "F05",
+          "label": "Same name as another record",
+          "kind": "same-name"
+        },
+        {
+          "id": "F06",
+          "label": "Differs from another record's name only in accents, case, symbols or spaces",
+          "kind": "near-name"
+        }
+      ]
     }
-  ]
+  ],
+  "language_word_ignore": [
+    "language",
+    "languages",
+    "dialect",
+    "dialects",
+    "sign",
+    "old",
+    "new",
+    "modern",
+    "standard",
+    "proto",
+    "north",
+    "south",
+    "east",
+    "west",
+    "northern",
+    "southern",
+    "eastern",
+    "western",
+    "central",
+    "middle",
+    "upper",
+    "lower"
+  ],
+  "pinyin": {
+    "_comment": "Syllables are any initial (or none) followed by any final; 'endings' are the last syllable or word that marks a name as a Chinese word for 'speech' (hua), 'language' (yu) or 'dialect' (fangyan).",
+    "root": "sino1245",
+    "initials": [
+      "b",
+      "p",
+      "m",
+      "f",
+      "d",
+      "t",
+      "n",
+      "l",
+      "g",
+      "k",
+      "h",
+      "j",
+      "q",
+      "x",
+      "zh",
+      "ch",
+      "sh",
+      "r",
+      "z",
+      "c",
+      "s",
+      "y",
+      "w"
+    ],
+    "finals": [
+      "a",
+      "o",
+      "e",
+      "i",
+      "u",
+      "v",
+      "ai",
+      "ei",
+      "ao",
+      "ou",
+      "an",
+      "en",
+      "ang",
+      "eng",
+      "ong",
+      "er",
+      "ia",
+      "ie",
+      "iao",
+      "iu",
+      "ian",
+      "in",
+      "iang",
+      "ing",
+      "iong",
+      "ua",
+      "uo",
+      "uai",
+      "ui",
+      "uan",
+      "un",
+      "uang",
+      "ue"
+    ],
+    "endings": ["hua", "yu", "fangyan"]
+  }
 }

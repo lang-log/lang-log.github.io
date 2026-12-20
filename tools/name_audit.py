@@ -12,7 +12,9 @@ computation listed in the data file. Run it after tools/build_visual.py:
 The output holds, for each category and each group of records, the number of
 names and every matching name, so any count can be checked by hand; the words
 of every name with their counts and categories; and, for Glottolog records, how
-the name compares with the English name of Wikidata, WALS and CLDR.
+the name compares with the English name of Wikidata, WALS and CLDR. The
+categories of dialect levels and of how names are formed also read where each
+record sits in the tree of dist/data.json (tree()).
 
 dist/name-audit-1.csv, name-audit-2.csv and so on list the same in full, one row
 per name and category, so a spreadsheet can count it with its own formulas: the
@@ -91,6 +93,119 @@ def records():
     return out
 
 
+def tree():
+    """{record id: (parent id, level, root id)} for every record in the tree."""
+    return {
+        rid: (node["parent"], node["level"], node["root"])
+        for rid, node in load("data.json")["nodes"].items()
+    }
+
+
+class Context:
+    """What the record categories need to know about all records at once."""
+
+    def __init__(self, recs, places):
+        self.places = places
+        self.names = {rid: name for _, rid, name in recs}
+        self.children = collections.defaultdict(list)
+        for rid, (parent, _, _) in places.items():
+            if parent:
+                self.children[parent].append(rid)
+        self.exact = collections.Counter(name for _, _, name in recs)
+        folded = collections.defaultdict(set)
+        for _, _, name in recs:
+            folded[loose(name)].add(name)
+        self.folded = folded
+        self.language = {}
+        self.depth = {}
+        for rid, (parent, level, _) in places.items():
+            if level != "dialect":
+                continue
+            depth = 1
+            while parent and places[parent][1] == "dialect":
+                parent = places[parent][0]
+                depth += 1
+            if parent and places[parent][1] == "language":
+                self.language[rid] = parent
+                self.depth[rid] = depth
+        self.dialects = collections.defaultdict(list)
+        for rid, language in self.language.items():
+            self.dialects[language].append(rid)
+
+    def level(self, rid):
+        return self.places[rid][1] if rid in self.places else None
+
+    def holds_language_word(self, rid):
+        """Whether the dialect's name shares a word with its language's name."""
+        ignore = set(RULES["language_word_ignore"])
+        language = name_words(self.names[self.language[rid]]) - ignore
+        return bool(language & name_words(self.names[rid]))
+
+
+def name_words(name):
+    return {w.lower() for w in re.findall(rf"[{LETTERS}]+", without_parentheses(name))}
+
+
+def loose(name):
+    """name without accents, case, symbols or spaces."""
+    bare = "".join(c for c in unicodedata.normalize("NFD", name) if not unicodedata.combining(c))
+    return re.sub(r"[\W_]+", "", bare.lower())
+
+
+def pinyin_word():
+    rule = RULES["pinyin"]
+    syllable = "(?:{})?(?:{})".format(
+        "|".join(sorted(rule["initials"], key=len, reverse=True)),
+        "|".join(sorted(rule["finals"], key=len, reverse=True)),
+    )
+    endings = "|".join(rule["endings"])
+    return re.compile(rf"^(?:{syllable})*(?:{endings})$")
+
+
+def record_matcher(category, ctx):
+    """Return a function (record id, name) -> bool for a category that needs the tree."""
+    kind = category["kind"]
+    if kind == "dialect-under-dialect":
+        return lambda rid, _: (
+            ctx.level(rid) == "dialect" and ctx.level(ctx.places[rid][0]) == "dialect"
+        )
+    if kind == "dialect-depth":
+        return lambda rid, _: ctx.depth.get(rid, 0) >= category["min"]
+    if kind == "dialect-with-dialects":
+        return lambda rid, _: (
+            ctx.level(rid) == "dialect"
+            and any(ctx.level(c) == "dialect" for c in ctx.children[rid])
+        )
+    if kind == "language-mixed-depths":
+        return lambda rid, _: len({ctx.depth[d] for d in ctx.dialects.get(rid, [])}) > 1
+    if kind == "language-mixed-naming":
+        return lambda rid, _: (
+            len({ctx.holds_language_word(d) for d in ctx.dialects.get(rid, [])}) > 1
+        )
+    if kind == "dialect-without-language-word":
+        most = category.get("max_words")
+        return lambda rid, name: (
+            rid in ctx.language
+            and not ctx.holds_language_word(rid)
+            and (
+                most is None or len(re.findall(rf"[{LETTERS}]+", without_parentheses(name))) <= most
+            )
+        )
+    if kind == "pinyin":
+        word = pinyin_word()
+        root = RULES["pinyin"]["root"]
+        return lambda rid, name: (
+            rid in ctx.places
+            and ctx.places[rid][2] == root
+            and any(word.match(w) for w in name_words(name))
+        )
+    if kind == "same-name":
+        return lambda _, name: ctx.exact[name] > 1
+    if kind == "near-name":
+        return lambda _, name: len(ctx.folded[loose(name)]) > 1
+    return None
+
+
 def without_parentheses(name):
     return re.sub(r"\s*\([^)]*\)", "", name).strip()
 
@@ -148,8 +263,7 @@ def compare(name, other):
     def fold(s):
         return "".join(c for c in unicodedata.normalize("NFD", s) if not unicodedata.combining(c))
 
-    def norm(s):
-        return re.sub(r"[\W_]+", "", fold(s).lower())
+    norm = loose
 
     if other == name:
         return "same"
@@ -203,9 +317,11 @@ def comparison_id(source, kind):
     return f"X{SOURCES.index(source) + 1}{'abcdefg'[COMPARISONS.index(kind)]}"
 
 
-def audit(recs, rows=None):
+def audit(recs, rows=None, places=None):
     """Count the names of recs. When rows is a list, also add one CSV row (CSV_HEADER)
-    for every name in every category and every comparison."""
+    for every name in every category and every comparison. places is tree(): without
+    it, no record is in the tree."""
+    ctx = Context(recs, places or {})
     stripped_counts = collections.Counter(without_parentheses(n) for _, _, n in recs)
     listed = {c for s in RULES["sections"] for cat in s["categories"] for c in cat.get("chars", [])}
     categories = []
@@ -214,11 +330,17 @@ def audit(recs, rows=None):
         for cat in section["categories"]:
             if cat.get("kind") == "none-of-section":
                 others = list(tests)
-                test = lambda name, others=others: not any(t(name) for t in others)  # noqa: E731
+                test = lambda name, others=others: not any(t(name) for t in others if t)  # noqa: E731
             else:
-                test = matcher(cat, listed, stripped_counts)
+                test = record_matcher(cat, ctx) if "kind" in cat else None
+                if test is None:
+                    test = matcher(cat, listed, stripped_counts)
+                else:
+                    tests.append(None)
+                    categories.append((section["id"], cat, test, True))
+                    continue
             tests.append(test)
-            categories.append((section["id"], cat, test))
+            categories.append((section["id"], cat, test, False))
     result = {
         "groups": {g: sum(1 for x, _, _ in recs if x == g) for g in GROUPS},
         "categories": [],
@@ -226,10 +348,10 @@ def audit(recs, rows=None):
         "words": {},
         "comparisons": {},
     }
-    for section, cat, test in categories:
+    for section, cat, test, by_record in categories:
         names = {g: [] for g in GROUPS}
         for group, rid, name in recs:
-            if test(name):
+            if test(rid, name) if by_record else test(name):
                 names[group].append(name)
                 if rows is not None:
                     rows.append([cat["id"], group, rid, name, ""])
@@ -246,7 +368,7 @@ def audit(recs, rows=None):
     for _, _, name in recs:
         symbols.update(unlisted_symbols(name, listed))
     result["unlisted_symbols"] = dict(sorted(symbols.items()))
-    wording = [(cat, test) for section, cat, test in categories if section == "wording"]
+    wording = [(cat, test) for section, cat, test, _ in categories if section == "wording"]
     words = collections.Counter()
     for _, _, name in recs:
         words.update(set(re.findall(rf"[{LETTERS}]+", name)))
@@ -271,7 +393,7 @@ def audit(recs, rows=None):
 
 def main():
     rows = []
-    result = audit(records(), rows)
+    result = audit(records(), rows, tree())
     (DIST / "name-audit.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
     )

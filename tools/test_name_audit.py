@@ -101,6 +101,61 @@ class NameAuditTest(unittest.TestCase):
         self.assertEqual(again, self.result)
 
 
+# A small tree: family f1 > language l1 > dialects d1, d2 (> d3 > d4), and
+# family sino1245 > language l2 (Pinghua) > dialect d5.
+TREE_RECORDS = [
+    ("family", "f1", "Kyoto-Osaka"),
+    ("language", "l1", "Kansai Japanese"),
+    ("dialect", "d1", "Kyoto Kansai"),
+    ("dialect", "d2", "Banshu"),
+    ("dialect", "d3", "Tajima Kansai"),
+    ("dialect", "d4", "Mikata"),
+    ("family", "sino1245", "Sino-Tibetan"),
+    ("language", "l2", "Northern Pinghua"),
+    ("dialect", "d5", "Kyoto Kansai"),
+    ("dialect", "d6", "Kyóto kansai"),
+]
+PLACES = {
+    "f1": (None, "family", "f1"),
+    "l1": ("f1", "language", "f1"),
+    "d1": ("l1", "dialect", "f1"),
+    "d2": ("l1", "dialect", "f1"),
+    "d3": ("d2", "dialect", "f1"),
+    "d4": ("d3", "dialect", "f1"),
+    "sino1245": (None, "family", "sino1245"),
+    "l2": ("sino1245", "language", "sino1245"),
+    "d5": ("l2", "dialect", "sino1245"),
+    "d6": ("l2", "dialect", "sino1245"),
+}
+# Category -> the record ids it must hold, exactly.
+TREE_CASES = {
+    "H01": {"d3", "d4"},
+    "H02": {"d4"},
+    "H03": {"d2", "d3"},
+    "H04": {"l1"},
+    "H05": {"l1"},
+    "F01": {"d2", "d4", "d5", "d6"},
+    "F02": {"d2", "d4"},
+    "F03": {"l2"},
+    "F05": {"d1", "d5"},
+    "F06": {"d1", "d5", "d6"},
+}
+
+
+class TreeTest(unittest.TestCase):
+    def test_tree_categories(self):
+        rows = []
+        audit(TREE_RECORDS, rows, PLACES)
+        for cat, expected in TREE_CASES.items():
+            with self.subTest(category=cat):
+                self.assertEqual({r[2] for r in rows if r[0] == cat}, expected)
+
+    def test_no_tree(self):
+        rows = []
+        audit(TREE_RECORDS, rows)
+        self.assertFalse([r for r in rows if r[0][0] == "H"])
+
+
 class CompareTest(unittest.TestCase):
     def test_kinds(self):
         cases = [
