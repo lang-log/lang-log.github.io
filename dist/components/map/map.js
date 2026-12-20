@@ -35,8 +35,9 @@
 //   screen, opens a drawer at the bottom of the window with its records: each record's name
 //   linked to its page, its own name, its top-level family and its ISO 639-3 code. Names and
 //   addresses come from dist/atlas-data.js and dist/lineage-paths.js, loaded on the first
-//   tap. The drawer has three heights (DRAWER_STOPS), set by tapping or dragging its grip;
-//   when it covers the point, the page scrolls or the map view glides to show the point.
+//   tap. The drawer rises from the bottom edge of the map, as tall as what it holds, up to
+//   half the map; a tap on its grip lets it take the whole map, a drag down closes it. When
+//   it covers the point, the flat map glides to show the point.
 //   Every map that mounts this script opens the same drawer. While it is open, its point is
 //   drawn larger, over the others and with a ring (.lmap-picked), so it stands out among
 //   crowded points; the PNG leaves the mark out. Hover outlines a point but opens nothing.
@@ -92,9 +93,8 @@
   // the ring of .lmap-picked (dist/components/record-page/record-page.css), so it can be told apart among crowded points.
   var PICK_SHARE = 1.8;
   var PICKED = 'lmap-picked';
-  // Heights of the drawer of a point's records, as shares of the window's height: low, half
-  // (where it opens) and high. A tap on its grip goes to the next one.
-  var DRAWER_STOPS = [0.3, 0.5, 0.88];
+  // The class of the drawer of a point's records while it takes the whole map.
+  var DRAWER_TALL = 'lmap-drawer-tall';
   // Width of the PNG in pixels, on every screen (the owner's request, 2026-11-28: a phone gave
   // 759 x 379); the height follows the map's shape on screen.
   var PNG_WIDTH_PX = 3000;
@@ -1061,7 +1061,7 @@
 
     // Taps on points: a tap (or click) that did not end a drag picks the nearest circle with
     // data-g within TAP_PX on screen (points are only a few pixels wide) and opens the drawer of
-    // its records at the bottom of the window (the owner's choice, in place of a box next to
+    // its records at the bottom edge of the map (the owner's choice, in place of a box next to
     // the point). A tap elsewhere, the close button, Escape, dragging the drawer down, closing
     // the map view or new points (refresh()) close it. The same on the record maps and the top
     // page's map view. When the drawer covers the point, the flat map glides so the point sits
@@ -1070,7 +1070,6 @@
     var pop = null,
       popBody = null,
       popFor = null,
-      popStop = 1,
       downAt = null,
       tapAt = null;
     // Each drawer gets a number; records whose names arrive after a newer tap or after
@@ -1082,6 +1081,7 @@
       pick(null);
       if (pop && !pop.hidden) {
         pop.hidden = true;
+        pop.classList.remove(DRAWER_TALL);
         window.removeEventListener('keydown', drawerKey, true);
       }
     }
@@ -1092,15 +1092,6 @@
       e.stopPropagation();
       hidePop();
       svg.focus();
-    }
-    // The drawer's height for each stop, in pixels, and the shift that shows only that much.
-    function stopPx(i) {
-      return window.innerHeight * DRAWER_STOPS[i];
-    }
-    function setStop(i) {
-      popStop = i;
-      pop.style.transform = 'translateY(' + (stopPx(DRAWER_STOPS.length - 1) - stopPx(i)) + 'px)';
-      if (popFor) uncover(popFor);
     }
     function makeDrawer() {
       pop = document.createElement('section');
@@ -1125,67 +1116,50 @@
       pop.appendChild(grip);
       pop.appendChild(x);
       pop.appendChild(popBody);
-      document.body.appendChild(pop);
-      // The grip: a tap steps through the heights, a drag sets one (the nearest stop), and a
-      // drag below the lowest stop closes the drawer.
+      wrap.appendChild(pop);
+      // The grip: a tap lets the drawer take the whole map or gives it back its own height;
+      // a drag up does the first, a drag down the second, and a drag down from its own height
+      // closes it.
       var from = null,
-        base0 = 0,
         dragged = false;
       grip.addEventListener('pointerdown', function (e) {
         from = e.clientY;
-        base0 = stopPx(DRAWER_STOPS.length - 1) - stopPx(popStop);
         dragged = false;
-        pop.classList.add('lmap-drawer-drag');
         grip.setPointerCapture(e.pointerId);
       });
       grip.addEventListener('pointermove', function (e) {
         if (from === null) return;
         var d = e.clientY - from;
         if (Math.abs(d) > DRAG_PX) dragged = true;
-        pop.style.transform = 'translateY(' + Math.max(0, base0 + d) + 'px)';
+        pop.style.transform = d > 0 ? 'translateY(' + d + 'px)' : '';
       });
       function release(e) {
         if (from === null) return;
-        var d = e.clientY - from;
+        var d = e.clientY - from,
+          tall = pop.classList.contains(DRAWER_TALL);
         from = null;
-        pop.classList.remove('lmap-drawer-drag');
-        if (!dragged) {
-          setStop((popStop + 1) % DRAWER_STOPS.length);
-          return;
-        }
-        var shown = stopPx(DRAWER_STOPS.length - 1) - Math.max(0, base0 + d),
-          best = 0;
-        if (shown < stopPx(0) / 2) {
+        pop.style.transform = '';
+        if (!dragged) pop.classList.toggle(DRAWER_TALL);
+        else if (d < 0) pop.classList.add(DRAWER_TALL);
+        else if (tall) pop.classList.remove(DRAWER_TALL);
+        else {
           hidePop();
           return;
         }
-        for (var i = 1; i < DRAWER_STOPS.length; i++)
-          if (Math.abs(stopPx(i) - shown) < Math.abs(stopPx(best) - shown)) best = i;
-        setStop(best);
+        if (popFor) uncover(popFor);
       }
       grip.addEventListener('pointerup', release);
       grip.addEventListener('pointercancel', release);
     }
-    // When the drawer covers the point: on the page, the page scrolls so the point is in the
-    // middle of the window above the drawer; in the map view, the flat map glides so the point
-    // is in the middle of the part of the map the drawer leaves free. The globe stays as it is.
+    // When the drawer covers the point, the flat map glides so the point is in the middle of
+    // the part of the map the drawer leaves free. The globe stays as it is.
     function uncover(c) {
-      if (!pop || pop.hidden) return;
+      if (globeOn || !pop || pop.hidden) return;
       var xy = onScreen(c),
-        top = window.innerHeight - stopPx(popStop);
-      if (!xy || xy[1] < top - TAP_PX) return;
-      if (!full) {
-        window.scrollBy({
-          top: xy[1] - top / 2,
-          behavior: reducedMotion() ? 'auto' : 'smooth',
-        });
-        return;
-      }
-      if (globeOn) return;
-      var r = svg.getBoundingClientRect(),
-        free = Math.min(r.bottom, top);
-      if (free - r.top < 2 * TAP_PX) return;
-      var dy = ((xy[1] - (r.top + free) / 2) * view.w) / r.width;
+        r = svg.getBoundingClientRect(),
+        top = pop.getBoundingClientRect().top;
+      if (!xy || xy[1] < top - TAP_PX || top - r.top < 2 * TAP_PX) return;
+      var dy = ((xy[1] - (r.top + top) / 2) * view.w) / r.width;
       glideTo({ x: view.x, y: view.y + dy, w: view.w }, GLIDE_MS);
     }
     // The centre of a point on screen, or null while it is on the far side of the globe.
@@ -1243,16 +1217,11 @@
           });
           popBody.scrollTop = 0;
           pick(c);
-          var opening = pop.hidden;
-          if (opening) {
-            pop.style.height = stopPx(DRAWER_STOPS.length - 1) + 'px';
-            pop.style.transform = 'translateY(100%)';
+          if (pop.hidden) {
             pop.hidden = false;
             window.addEventListener('keydown', drawerKey, true);
-            // Read the layout once, so the drawer slides up from below.
-            void pop.offsetHeight;
           }
-          setStop(opening ? (rs.length > 1 ? 1 : 0) : popStop);
+          uncover(c);
         },
         function () {},
       );
