@@ -31,6 +31,10 @@ Lang Log keeps its own data in one shape for every record, whatever source it co
 
 The categories (symbols, letters and wording) are listed in `tools/name-audit.json`, each as a regular expression, a list of words or a named computation, so the same data always gives the same counts. `dist/name-audit.json` (not committed) holds, for every category and group, the count and every matching name; every word of every name with its count and categories; the symbols no category lists (a check that the list is complete); and how each Glottolog name compares with the English name of Wikidata, WALS and CLDR. `tools/test_name_audit.py` checks the categories on fixed names.
 
+## Source audit
+
+`tools/source_audit.py` compares `source-data/` with its registers: the `files` of each source in `source-data/sources.json`, the `urls` of `source-data/signs-and-scripts/input-provenance.json`, `source-data/phlorest/manifest.json` and the `files` of `dist/signs-and-scripts.json`. `dist/source-audit.json` (not committed) lists the files no register names, the registered files that are missing, the registered files no script in `tools/`, `dist/` or `mcp/` names by path or file name (some are read by a pattern, so these are checked by hand), and the sources of `dist/signs-and-scripts.json` that no node, assertion, usage row or study cites. It only reports; `tools/test_source_audit.py` checks it on a small folder.
+
 ## Rebuild
 
 `tools/build_site.sh` runs `tools/build_data.py`, `tools/enrich.py`, `tools/unify.py` and `tools/finish_unified.py` on every build. They read only `source-data/` and write `dist/data.json`, `dist/integrated.json`, `dist/provenance.json`, `dist/language-families.xml` and `dist/language-families.opml`; none of these is committed.

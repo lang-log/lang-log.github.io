@@ -17,6 +17,8 @@ node_modules/
 /dist/random.json
 # The count of every English name by category (tools/name_audit.py).
 /dist/name-audit.json
+# Source files no register lists, and sources no record cites (tools/source_audit.py).
+/dist/source-audit.json
 # The Releases page and its data (tools/build_releases.py), and the API answer it
 # is built from.
 /dist/releases.html

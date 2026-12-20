@@ -33,6 +33,10 @@ python3 tools/validate_visual.py
 # of the tree) by the categories of tools/name-audit.json, and writes
 # dist/name-audit.json (not committed). Its tests run with the others below.
 python3 tools/name_audit.py
+# Lists the files in source-data/ that no source register names, registered
+# files that are missing, and listed sources no record cites; writes
+# dist/source-audit.json (not committed). It only reports.
+python3 tools/source_audit.py
 # Writes the top page dist/index.html (the top-level families in a list,
 # a map and a tree), dist/random.json (the records its Random buttons draw
 # from) and the pages linked under the Random row: dist/stats/ and
