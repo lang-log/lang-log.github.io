@@ -6,13 +6,19 @@ dist/signs-and-scripts.json) and the groups Lang Log leaves out of the tree
 (source-data/lang-log/not-languoids.json), and every category is a pattern or a
 computation listed in the data file. Run it after tools/build_visual.py:
 
-    python3 tools/name_audit.py            # writes dist/name-audit.json
+    python3 tools/name_audit.py            # writes dist/name-audit.json and .csv
     python3 tools/name_audit.py --summary  # also prints the counts
 
 The output holds, for each category and each group of records, the number of
 names and every matching name, so any count can be checked by hand; the words
 of every name with their counts and categories; and, for Glottolog records, how
 the name compares with the English name of Wikidata, WALS and CLDR.
+
+dist/name-audit.csv lists the same in full, one row per name and category, so a
+spreadsheet can count it with its own formulas: the category, the group, the
+record id, the name and, for a comparison, the other source's name. A
+comparison's category is X, the source's number in SOURCES and the letter of
+its kind in COMPARISONS (X1a: the Wikidata name is the same).
 """
 
 import collections
@@ -42,6 +48,10 @@ COMPARISONS = [
     "with language, dialect or varieties added",
     "different name",
 ]
+# The sources whose English names are compared with Glottolog's, in the order
+# of their comparison categories (X1, X2, X3).
+SOURCES = ["wikidata", "wals", "cldr"]
+CSV_HEADER = ["category", "group", "id", "name", "other name"]
 
 
 def read_csv(path, **kwargs):
@@ -184,7 +194,13 @@ def other_names():
     }
 
 
-def audit(recs):
+def comparison_id(source, kind):
+    return f"X{SOURCES.index(source) + 1}{'abcdefg'[COMPARISONS.index(kind)]}"
+
+
+def audit(recs, rows=None):
+    """Count the names of recs. When rows is a list, also add one CSV row (CSV_HEADER)
+    for every name in every category and every comparison."""
     stripped_counts = collections.Counter(without_parentheses(n) for _, _, n in recs)
     listed = {c for s in RULES["sections"] for cat in s["categories"] for c in cat.get("chars", [])}
     categories = []
@@ -207,9 +223,11 @@ def audit(recs):
     }
     for section, cat, test in categories:
         names = {g: [] for g in GROUPS}
-        for group, _, name in recs:
+        for group, rid, name in recs:
             if test(name):
                 names[group].append(name)
+                if rows is not None:
+                    rows.append([cat["id"], group, rid, name, ""])
         result["categories"].append(
             {
                 "id": cat["id"],
@@ -233,20 +251,29 @@ def audit(recs):
             "categories": [c["id"] for c, t in wording if c.get("kind") is None and t(word)],
         }
     sources = other_names()
-    for source, table in sources.items():
+    for source in SOURCES:
+        table = sources[source]
         counts = {g: collections.Counter() for g in GROUPS}
         for group, rid, name in recs:
             if rid in table:
-                counts[group][compare(name, table[rid])] += 1
+                kind = compare(name, table[rid])
+                counts[group][kind] += 1
+                if rows is not None:
+                    rows.append([comparison_id(source, kind), group, rid, name, table[rid]])
         result["comparisons"][source] = {k: {g: counts[g][k] for g in GROUPS} for k in COMPARISONS}
     return result
 
 
 def main():
-    result = audit(records())
+    rows = []
+    result = audit(records(), rows)
     (DIST / "name-audit.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
     )
+    with (DIST / "name-audit.csv").open("w", encoding="utf-8", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(CSV_HEADER)
+        writer.writerows(rows)
     if "--summary" in sys.argv:
         print("records", sum(result["groups"].values()), result["groups"])
         for c in result["categories"]:

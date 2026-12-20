@@ -3,7 +3,17 @@ the same way every time, and counts every name exactly once per category."""
 
 import unittest
 
-from name_audit import COMPARISONS, GROUPS, RULES, audit, compare, without_parentheses
+from name_audit import (
+    COMPARISONS,
+    CSV_HEADER,
+    GROUPS,
+    RULES,
+    SOURCES,
+    audit,
+    compare,
+    comparison_id,
+    without_parentheses,
+)
 
 ALL_IDS = [c["id"] for s in RULES["sections"] for c in s["categories"]]
 
@@ -68,6 +78,23 @@ class NameAuditTest(unittest.TestCase):
             hits = [i for i in wording[:-1] if name in self.by_id[i]["names"][group]]
             with self.subTest(name=name):
                 self.assertEqual(name in self.by_id[last]["names"][group], not hits)
+
+    def test_rows_match_counts(self):
+        rows = []
+        result = audit([(g, rid, name) for g, rid, name, _ in CASES], rows)
+        self.assertTrue(all(len(r) == len(CSV_HEADER) for r in rows))
+        for c in result["categories"]:
+            for g in GROUPS:
+                listed = [r[3] for r in rows if r[0] == c["id"] and r[1] == g]
+                self.assertEqual(listed, c["names"][g])
+        ids = {rid: name for _, rid, name, _ in CASES}
+        self.assertTrue(all(ids[r[2]] == r[3] for r in rows))
+
+    def test_comparison_ids(self):
+        ids = [comparison_id(s, k) for s in SOURCES for k in COMPARISONS]
+        self.assertEqual(ids[0], "X1a")
+        self.assertEqual(ids[-1], f"X{len(SOURCES)}{'abcdefg'[len(COMPARISONS) - 1]}")
+        self.assertEqual(len(ids), len(set(ids)))
 
     def test_same_result_twice(self):
         again = audit([(g, rid, name) for g, rid, name, _ in CASES])
