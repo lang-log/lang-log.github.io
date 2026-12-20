@@ -37,8 +37,8 @@
     },
     {
       "pattern": "\\b973\\.9\\b|\\b1947\\.8\\b",
-      "source": "tools/components/map.py",
-      "why": "the size of the world map; tools/build_home.py writes it into the top page's map view"
+      "source": "tools/components/map.mjs",
+      "why": "the size of the world map, worked out from the scale in tools/components/map.json; map.mjs writes it into every map"
     },
     {
       "pattern": "--stats-duration\\s*:",

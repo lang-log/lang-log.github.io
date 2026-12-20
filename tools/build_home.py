@@ -61,7 +61,7 @@ from locations import DIST
 import build_paths as bp
 from components.explorer import explore_open
 from build_wals_map import condition_languages, glottolog
-from components.map import frame, world_view_box
+from components.map import world_map
 import info_page
 from pwa import head_tags as pwa_head
 from security_policy import HEAD as SECURITY_HEAD
@@ -181,12 +181,10 @@ def families_html():
     return (
         explore_open("home-section home-views", "", total, section_id="families")
         + '<div class="explore-view" data-view="map" hidden><div class="wm-map lmap-host">'
-        + frame(
-            "map/",
-            world_view_box(),
+        + world_map(
             "World map of the languages that match the conditions",
-            attrs=' id="map"',
-            body='<g id="points"></g>',
+            ' id="map"',
+            '<g id="points"></g>',
         )
         # The key of the colours, filled by dist/components/explorer/explorer.js: the same key as under a record's
         # map (tools/build_paths.py), which dist/components/map/map.js moves into the map box.

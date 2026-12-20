@@ -1,7 +1,7 @@
 {
   "name": "lang-log",
   "private": true,
-  "description": "Code quality tools for Lang Log (formatting and linting only; the site needs no Node.js packages).",
+  "description": "Code quality tools for Lang Log, and Wrangler, which deploys the page server (the site's pages need no Node.js packages).",
   "license": "UNLICENSED",
   "engines": {
     "node": ">=22.13.0"
@@ -13,11 +13,12 @@
     "lint:python": "ruff check .",
     "format:python": "ruff format .",
     "format:python:check": "ruff format --check .",
-    "check": "npm run format:check && npm run lint:js && npm run lint:md && npm run lint:html && npm run lint:css && npm run lint:python && npm run format:python:check && npm run test:mcp",
+    "check": "npm run format:check && npm run lint:js && npm run lint:md && npm run lint:html && npm run lint:css && npm run lint:python && npm run format:python:check && npm run test:mcp && npm run test:server",
     "test:mcp": "node --test mcp/worker.test.mjs",
     "lint:md": "markdownlint-cli2 \"**/*.md\"",
     "lint:html": "html-validate \"dist/*.html\"",
-    "lint:css": "stylelint \"dist/*.css\" \"dist/components/*/*.css\""
+    "lint:css": "stylelint \"dist/*.css\" \"dist/components/*/*.css\"",
+    "test:server": "node --test server/*.test.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -28,7 +29,8 @@
     "markdownlint-cli2": "0.24.2",
     "playwright": "1.65.2",
     "prettier": "3.10.2",
-    "stylelint": "18.2.0"
+    "stylelint": "18.2.0",
+    "wrangler": "4.176.0"
   },
   "overrides": {
     "minimatch": "11.0.3",

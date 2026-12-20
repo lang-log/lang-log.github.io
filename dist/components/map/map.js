@@ -1,4 +1,4 @@
-// Zoom and pan for the maps drawn by tools/components/map.py (svg.lmap on the record pages)
+// Zoom and pan for the maps drawn by tools/components/map.mjs (svg.lmap on the record pages)
 // and for the map view of the top page (dist/components/explorer/explorer.js). Without JavaScript the map is a still picture; this
 // script only adds movement.
 //
@@ -13,10 +13,10 @@
 // - Points keep one size on screen at every zoom and in the map view, by one rule on every
 //   map (pointPx()): a member point has radius POINT_PX in CSS pixels, smaller on a narrow
 //   map and when many points are shown. The other points keep their size relative to it
-//   (data-r on the svg is the member radius tools/components/map.py wrote; without it, as on the top
+//   (data-r on the svg is the member radius tools/components/map.mjs wrote; without it, as on the top
 //   page, every point is a member point). Border lines keep their width (vector-effect in
 //   the map files), so nothing grows blurry or blobby.
-// - The locator (tools/components/map.py) shows the whole world in the corner while the view is
+// - The locator (tools/components/map.mjs) shows the whole world in the corner while the view is
 //   narrower than half the world, on every map.
 // - Once the view is narrower than TILE_BELOW, the 1:10m tiles in map/tiles/<name>/ for the
 //   part in view are drawn over the 1:50m world map (see tools/build_land.py).
@@ -31,7 +31,7 @@
 //   when it opens and closes, and takes the shape of the window. The address gets
 //   #map-view (one history entry), so a shared link opens the map view at once.
 // - Points: a tap (or click) near a point (circle or square) with data-g (Glottocodes, written by
-//   tools/components/map.py, and by dist/components/explorer/explorer.js on the top page's map view), within TAP_PX on
+//   tools/components/map.mjs, and by dist/components/explorer/explorer.js on the top page's map view), within TAP_PX on
 //   screen, shows a box with the names of its records, each a link to the record's page.
 //   Names and addresses come from dist/atlas-data.js and dist/lineage-paths.js, loaded on
 //   the first tap. The box moves with its point when the view moves, and is out of sight
@@ -56,7 +56,7 @@
 //   the map view of the globe is at #globe-view.
 //
 // Other pages can reuse it: window.LangLogMap.mount(svg) on an <svg> with the attributes
-// tools/components/map.py writes (viewBox, data-map, data-base, data-min, data-world, data-r). The
+// tools/components/map.mjs writes (viewBox, data-map, data-base, data-min, data-world, data-r). The
 // svg receives an "lmap:view" event, detail {k, x, y, w, h}, after every change; k is the
 // view width divided by the starting width. A page that adds or replaces points, or the
 // entries of its key, after mounting calls refresh() on the object mount returns; this
@@ -97,7 +97,7 @@
   var PNG_WIDTH_PX = 3000;
   var FILE_NAME = 'lang-log-map';
   // Points are circles, or squares (<rect>) for the other members of a record's parent
-  // (tools/components/map.py). These read and change a point's centre and its radius (half the
+  // (tools/components/map.mjs). These read and change a point's centre and its radius (half the
   // side of a square), whichever shape it has.
   function isSquare(p) {
     return p.tagName.toLowerCase() === 'rect';
@@ -125,7 +125,7 @@
     if (isSquare(p)) p.setAttribute('x', +(x - pointR(p)).toFixed(2));
     else p.setAttribute('cx', x);
   }
-  // Every point a page draws: the circles, and the squares of tools/components/map.py.
+  // Every point a page draws: the circles, and the squares of tools/components/map.mjs.
   var POINTS = 'circle, .lmap-ctx rect';
 
   var manifest = null,
@@ -246,7 +246,7 @@
     var full = false,
       px = 1,
       pageW = 0;
-    // Sizes come only from the attributes tools/components/map.py writes; a map without them is not mounted.
+    // Sizes come only from the attributes tools/components/map.mjs writes; a map without them is not mounted.
     var name = svg.getAttribute('data-map');
     var base = svg.getAttribute('data-base');
     var minW = parseFloat(svg.getAttribute('data-min'));
@@ -271,7 +271,7 @@
       bg = el('g', { 'class': 'lmap-bg' });
       svg.insertBefore(bg, svg.querySelector(':scope > use'));
     }
-    // The layers, in the order the page draws them (LAYERS in tools/components/map.py): each <use>
+    // The layers, in the order the page draws them (LAYERS in tools/components/map.mjs): each <use>
     // names its file, its layer (#sphere, #land, ...) and its class. Copies of a layer share a class.
     var layers = [],
       seen = {};

@@ -38,10 +38,19 @@ export default [
     },
   },
   {
-    files: ['*.mjs'],
+    // ES modules run with Node.js: the build's markup (tools/components/*.mjs, also bundled
+    // into the page server), its scripts and the page server's tests.
+    files: ['*.mjs', 'tools/**/*.mjs', 'server/**/*.mjs'],
     languageOptions: {
       sourceType: 'module',
       globals: { ...globals.node },
+    },
+  },
+  {
+    // The page server, a Cloudflare Worker.
+    files: ['server/**/*.mjs'],
+    languageOptions: {
+      globals: { ...globals.serviceworker },
     },
   },
 ];

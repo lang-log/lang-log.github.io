@@ -2,7 +2,8 @@
 
 A component's look and behaviour live in dist/components/<name>/: <name>.css, and
 <name>.js when it has a script. When the build writes its markup, the function that
-writes it is in tools/components/<name>.py. Pages and generators only call them; a
+writes it is in tools/components/<name>.py, or <name>.mjs for the parts of
+record pages (tools/components/record_page.mjs). Pages and generators only call them; a
 change to a component is made there once and reaches every page
 (.claude/rules/ui-design.md, docs/components.md).
 

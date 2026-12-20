@@ -38,6 +38,10 @@ python3 tools/build_home.py
 # dist/<source>/.../ with dist/source-paths.json (not committed; built
 # here).
 python3 tools/build_paths.py
+# Writes every record page (dist/<path>/index.html) and the WALS catalog page from those
+# values and the frame build/record-frame.json (tools/components/record_page.mjs, the same
+# code the page server runs).
+node tools/render_records.mjs
 # Converts the sources into Lang Log's own data shape (schema/): one
 # languoid.json next to every record page, dist/features/ (the feature
 # catalogue and one file per feature) and dist/schema/ (not committed;
@@ -144,10 +148,15 @@ python3 - <<'PY'
 import ast, sys
 tree = ast.parse(open("tools/build_paths.py", encoding="utf-8").read())
 for f in tree.body:
-    if isinstance(f, ast.FunctionDef) and f.name in ("_points_under", "map_html"):
+    if isinstance(f, ast.FunctionDef) and f.name in ("_points_under", "map_values"):
         for node in ast.walk(f):
             if isinstance(node, ast.Constant) and node.value in ("level", "kind", "isolate", "family", "language", "dialect"):
                 sys.exit(f"tools/build_paths.py:{node.lineno}: {f.name} reads the record's kind ({node.value!r})")
+# mapSvg() in tools/components/map.mjs draws the points it is given and never asks for a kind.
+import re
+for n, line in enumerate(open("tools/components/map.mjs", encoding="utf-8"), 1):
+    if re.search(r"""\.(level|kind)\b|['"](level|kind|isolate|family|language|dialect)['"]""", line):
+        sys.exit(f"tools/components/map.mjs:{n} reads the record's kind")
 PY
 
 # Every component lives in dist/components/<name>/ and every page loads the

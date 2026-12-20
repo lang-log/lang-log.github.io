@@ -95,6 +95,7 @@ def markup_sources():
         pages()
         + sorted((ROOT / "tools").glob("*.py"))
         + sorted((ROOT / "tools" / "components").glob("*.py"))
+        + sorted((ROOT / "tools" / "components").glob("*.mjs"))
         + sorted(DIST.glob("*.js"))
         + sorted(COMPONENTS.glob("*/*.js"))
     )

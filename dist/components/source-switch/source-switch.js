@@ -1,5 +1,5 @@
 'use strict';
-// The source switch (tools/components/source_switch.py): shows the table of one source at a
+// The source switch (tools/components/source_switch.mjs): shows the table of one source at a
 // time, the first by default or the one named in the query string (?<name>=<key>), and
 // keeps the choice there so the address can be shared (docs/urls.md).
 (() => {

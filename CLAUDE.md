@@ -13,7 +13,7 @@ If the shared rules are not in your context (the import above can be skipped, fo
 - **Only what was asked.** Do what the owner asked and nothing else (`only-what-was-asked.md` in `research-aide`). Never add page or interface text, descriptions, "coming soon" placeholders or features the owner did not ask for; when asked to explain or investigate, answer and stop, with no pull request.
 - **Show the sources.** Every classification says which source it follows; alternative hypotheses are shown side by side, not merged away.
 - **No source names in the interface.** Wording never names a data source such as WALS, Glottolog or PHOIBLE; sources are named only where they are credited or cited (`interface-text.md`).
-- **Static pages for now.** The site is plain files on GitHub Pages, with no server or database; it may change later.
+- **One frame, filled with values.** Every record page is one frame filled with that record's values, with no framework; the same code fills it at build time and on the page server, so every page is whole HTML for search engines and AI assistants (`server.md`). No database for the site's own data.
 - **A progressive web app.** Lang Log is to become a progressive web app (PWA).
 - **Simple and loosely coupled.** Always keep the structure as simple and as loosely coupled as possible (`simple-structure.md` in `research-aide`). Behaviour needed on several pages, such as the maps, is written once and shared, not rewritten per page.
 - **Fix things once, at the source.** Page generators in `tools/`, each UI component in its own directory (`dist/components/<name>/` for its style and script, `tools/components/` for its markup), which pages only call; never patch one generated page.
@@ -23,6 +23,7 @@ If the shared rules are not in your context (the import above can be skipped, fo
 ## Where the rules are
 
 - `.claude/rules/titles.md`: the ` by yoshi` title and the profile link, as used here.
+- `.claude/rules/server.md`: how a record page is filled, the page server on Cloudflare Workers, its deployment.
 - `.claude/rules/security.md`: the Content-Security-Policy and referrer policy on every page, and the headers GitHub Pages cannot send.
 - `.claude/rules/license.md`: all rights reserved for the owner's work; third-party data keeps its own license.
 - `.claude/rules/fonts.md`: one font stack for every page, modal and popup, per interface language; check the font whenever adding one.
