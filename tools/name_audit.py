@@ -6,7 +6,7 @@ dist/signs-and-scripts.json) and the groups Lang Log leaves out of the tree
 (source-data/lang-log/not-languoids.json), and every category is a pattern or a
 computation listed in the data file. Run it after tools/build_visual.py:
 
-    python3 tools/name_audit.py            # writes dist/name-audit.json and .csv
+    python3 tools/name_audit.py            # writes dist/name-audit.json and name-audit-<n>.csv
     python3 tools/name_audit.py --summary  # also prints the counts
 
 The output holds, for each category and each group of records, the number of
@@ -14,9 +14,11 @@ names and every matching name, so any count can be checked by hand; the words
 of every name with their counts and categories; and, for Glottolog records, how
 the name compares with the English name of Wikidata, WALS and CLDR.
 
-dist/name-audit.csv lists the same in full, one row per name and category, so a
-spreadsheet can count it with its own formulas: the category, the group, the
-record id, the name and, for a comparison, the other source's name. A
+dist/name-audit-1.csv, name-audit-2.csv and so on list the same in full, one row
+per name and category, so a spreadsheet can count it with its own formulas: the
+category, the group, the record id, the name and, for a comparison, the other
+source's name (CSV_HEADER, not written in the files). Each file holds at most
+PART_ROWS rows, because a spreadsheet's import refuses a larger file. A
 comparison's category is X, the source's number in SOURCES and the letter of
 its kind in COMPARISONS (X1a: the Wikidata name is the same).
 """
@@ -52,6 +54,9 @@ COMPARISONS = [
 # of their comparison categories (X1, X2, X3).
 SOURCES = ["wikidata", "wals", "cldr"]
 CSV_HEADER = ["category", "group", "id", "name", "other name"]
+# Rows per CSV file: Google Sheets' IMPORTDATA refused the whole list (about 3 MB)
+# as too large; 10,000 rows are well under 1 MB.
+PART_ROWS = 10_000
 
 
 def read_csv(path, **kwargs):
@@ -270,10 +275,12 @@ def main():
     (DIST / "name-audit.json").write_text(
         json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
     )
-    with (DIST / "name-audit.csv").open("w", encoding="utf-8", newline="") as f:
-        writer = csv.writer(f)
-        writer.writerow(CSV_HEADER)
-        writer.writerows(rows)
+    for old in DIST.glob("name-audit-*.csv"):
+        old.unlink()
+    for start in range(0, len(rows), PART_ROWS):
+        part = DIST / f"name-audit-{start // PART_ROWS + 1}.csv"
+        with part.open("w", encoding="utf-8", newline="") as f:
+            csv.writer(f).writerows(rows[start : start + PART_ROWS])
     if "--summary" in sys.argv:
         print("records", sum(result["groups"].values()), result["groups"])
         for c in result["categories"]:
