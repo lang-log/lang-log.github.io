@@ -393,47 +393,99 @@
 .lmap-full .lmap-key > li {
   zoom: var(--lmap-screen-grow);
 }
-/* The records of a tapped or hovered point, each linked to its page. */
-.lmap-pop {
-  position: absolute;
-  z-index: 2;
-  width: max-content;
-  max-width: min(290px, calc(100% - 16px));
-  max-height: min(320px, calc(100% - 16px));
-  overflow: auto;
-  padding-block: 10px;
-  padding-inline: 14px 40px;
+/* The drawer of a tapped point's records, at the bottom of the window over the page and the
+   map view (dist/components/map/map.js sets its height and how far it is pulled up). */
+.lmap-drawer {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 1001;
+  max-width: 720px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
   background: var(--bg);
   border: var(--border-width) solid var(--muted);
-  border-radius: 6px;
+  border-bottom: 0;
+  border-radius: 12px 12px 0 0;
   font-size: var(--font-size-paragraph);
   line-height: 1.5;
 }
-.lmap-pop ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+.lmap-drawer[hidden] {
+  display: none;
 }
-.lmap-pop li {
-  padding: 3px 0;
-  overflow-wrap: anywhere;
+@media (prefers-reduced-motion: no-preference) {
+  .lmap-drawer {
+    transition: transform 0.3s ease-out;
+  }
+  .lmap-drawer.lmap-drawer-drag {
+    transition: none;
+  }
 }
-.lmap-pop a {
-  font-weight: 600;
+.lmap-drawer-grip {
+  flex: none;
+  height: 44px;
+  margin-inline-end: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
 }
-.lmap-pop-close {
+.lmap-drawer-grip::before {
+  content: '';
+  width: 44px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--muted);
+}
+.lmap-drawer-close {
   position: absolute;
-  top: 4px;
-  inset-inline-end: 4px;
+  top: 0;
+  inset-inline-end: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   background: none;
   color: var(--ink);
+}
+.lmap-drawer-body {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 16px 16px;
+}
+.lmap-drawer-record + .lmap-drawer-record {
+  border-top: var(--border-width) solid var(--muted);
+}
+.lmap-drawer-record {
+  padding-block: 8px;
+  overflow-wrap: anywhere;
+}
+/* Two classes, so the page frame's own h2 and p (such as .variant-page h2) do not reach in. */
+.lmap-drawer .lmap-drawer-record h2 {
+  margin: 0;
+  font: 700 var(--font-size-subheading) / 1.4 var(--font);
+}
+.lmap-drawer .lmap-drawer-record p {
+  margin: 4px 0 0;
+}
+.lmap-drawer-record table {
+  margin-top: 4px;
+  border-collapse: collapse;
+}
+.lmap-drawer-record th {
+  padding: 0;
+  padding-inline-end: 16px;
+  font-weight: 400;
+  text-align: start;
+}
+.lmap-drawer-record td {
+  padding: 0;
 }
 /* The map's frame, points and key are the record maps' (dist/components/record-page/record-page.css); this box only holds
    the map for the map view. */

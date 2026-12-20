@@ -32,16 +32,16 @@
 //   #map-view (one history entry), so a shared link opens the map view at once.
 // - Points: a tap (or click) near a point (circle or square) with data-g (Glottocodes, written by
 //   tools/components/map.mjs, and by dist/components/explorer/explorer.js on the top page's map view), within TAP_PX on
-//   screen, shows a box with the names of its records, each a link to the record's page.
-//   Names and addresses come from dist/atlas-data.js and dist/lineage-paths.js, loaded on
-//   the first tap. The box moves with its point when the view moves, and is out of sight
-//   while the point is outside the map. Every map that mounts this script shows the same box.
-//   While the box is open, its point is drawn larger, over the others and with a ring
-//   (.lmap-picked), so it stands out among crowded points; the PNG leaves the mark out.
-//   With a mouse or pen, the point under the pointer (the same reach) shows the same box
-//   until the pointer moves away from the point and the box; a click keeps it open.
+//   screen, opens a drawer at the bottom of the window with its records: each record's name
+//   linked to its page, its own name, its top-level family and its ISO 639-3 code. Names and
+//   addresses come from dist/atlas-data.js and dist/lineage-paths.js, loaded on the first
+//   tap. The drawer has three heights (DRAWER_STOPS), set by tapping or dragging its grip;
+//   when it covers the point, the page scrolls or the map view glides to show the point.
+//   Every map that mounts this script opens the same drawer. While it is open, its point is
+//   drawn larger, over the others and with a ring (.lmap-picked), so it stands out among
+//   crowded points; the PNG leaves the mark out. Hover outlines a point but opens nothing.
 // - Stepping through points (issue #94): the < and > buttons glide to the previous or next
-//   point, west to east, and show its box. A key entry under the map (data-points, a
+//   point, west to east, and open its drawer. A key entry under the map (data-points, a
 //   selector written by build_paths.py) or a legend entry of the top page's map
 //   (showGroup(), called by dist/components/explorer/explorer.js) makes its points the ones stepped through, and
 //   goes to the first of them.
@@ -51,7 +51,7 @@
 //   wide whatever the size of the screen, or as an SVG.
 //
 // - Globe: where the page loads dist/components/globe/globe.js, the Globe button shows the same
-//   map on a globe in the same box, and again the flat map. Taps, hover, stepping, Reset, + and
+//   map on a globe in the same box, and again the flat map. Taps, stepping, Reset, + and
 //   -, Download and the map view work on the globe too (they ask the globe where a point is);
 //   the map view of the globe is at #globe-view.
 //
@@ -88,10 +88,13 @@
   // A point stepped to is shown in a view at most 1/FOCUS_SHARE of the world wide, so the
   // glide to it is visible even from the whole world.
   var FOCUS_SHARE = 4;
-  // The point whose box is open is drawn PICK_SHARE times its size, on top of the others, with
+  // The point whose drawer is open is drawn PICK_SHARE times its size, on top of the others, with
   // the ring of .lmap-picked (dist/components/record-page/record-page.css), so it can be told apart among crowded points.
   var PICK_SHARE = 1.8;
   var PICKED = 'lmap-picked';
+  // Heights of the drawer of a point's records, as shares of the window's height: low, half
+  // (where it opens) and high. A tap on its grip goes to the next one.
+  var DRAWER_STOPS = [0.3, 0.5, 0.88];
   // Width of the PNG in pixels, on every screen (the owner's request, 2026-11-28: a phone gave
   // 759 x 379); the height follows the map's shape on screen.
   var PNG_WIDTH_PX = 3000;
@@ -157,10 +160,59 @@
     }
     return atlas.then(function (nodes) {
       return ids.map(function (id) {
-        var n = nodes[id];
-        return { id: id, name: n ? n.name : id, url: n ? root + P.url(id) : '' };
+        var n = nodes[id],
+          top = n && n.root !== id ? nodes[n.root] : null;
+        return {
+          id: id,
+          name: n ? n.name : id,
+          url: n ? root + P.url(id) : '',
+          native: n && n.nativeNames.length ? n.nativeNames[0].text : '',
+          family: top ? { name: top.name, url: root + P.url(top.id) } : null,
+          iso: n ? n.iso : '',
+        };
       });
     });
+  }
+
+  // One record in the drawer: its name linked to its page, its own name for itself, the
+  // top-level family it belongs to and its ISO 639-3 code, each only where the data has it.
+  // Its place is left out: the map already shows it (the owner's choice).
+  function link(text, url) {
+    var a = document.createElement(url ? 'a' : 'span');
+    a.className = 'lname';
+    a.textContent = text;
+    if (url) a.href = url;
+    return a;
+  }
+  function recordEntry(r) {
+    var item = document.createElement('article');
+    item.className = 'lmap-drawer-record';
+    var h = document.createElement('h2');
+    h.appendChild(link(r.name, r.url));
+    item.appendChild(h);
+    if (r.native) {
+      var own = document.createElement('p');
+      own.className = 'notranslate';
+      own.dir = 'auto';
+      own.textContent = r.native;
+      item.appendChild(own);
+    }
+    if (r.family) {
+      var fam = document.createElement('p');
+      fam.appendChild(link(r.family.name, r.family.url));
+      item.appendChild(fam);
+    }
+    if (r.iso) {
+      var table = document.createElement('table'),
+        row = table.insertRow(),
+        th = document.createElement('th');
+      th.scope = 'row';
+      th.textContent = 'ISO 639-3';
+      row.appendChild(th);
+      row.insertCell().textContent = r.iso;
+      item.appendChild(table);
+    }
+    return item;
   }
 
   function icon(d) {
@@ -319,7 +371,7 @@
         });
       return scaled;
     }
-    // The point whose box is open (PICK_SHARE), or null. It is moved to the end of its group so
+    // The point whose drawer is open (PICK_SHARE), or null. It is moved to the end of its group so
     // that it is drawn over its neighbours.
     var picked = null;
     function pick(c) {
@@ -438,7 +490,6 @@
       if (!globeOn) svg.classList.toggle('lmap-moved', moved);
       svg.classList.toggle('lmap-in', e < home.w - 0.01);
       updateTiles(e);
-      follow();
       svg.dispatchEvent(
         new CustomEvent('lmap:view', {
           detail: { k: k, x: view.x, y: view.y, w: view.w, h: view.h },
@@ -834,7 +885,6 @@
         stepMs: STEP_MS,
         changed: function () {
           svg.classList.toggle('lmap-moved', globe.moved());
-          follow();
         },
       });
       wrap.insertBefore(globe.svg, svg);
@@ -1010,29 +1060,133 @@
     });
 
     // Taps on points: a tap (or click) that did not end a drag picks the nearest circle with
-    // data-g within TAP_PX on screen (points are only a few pixels wide) and keeps the box
-    // of its records open next to the point (pinned); a tap elsewhere, the close button,
-    // Escape, closing the map view or new points (refresh()) hide it. The same on the record
-    // maps and the top page's map view. While it is open, the box moves with its point
-    // whenever the view changes (follow()), and is out of sight while the point is outside
-    // the map.
+    // data-g within TAP_PX on screen (points are only a few pixels wide) and opens the drawer of
+    // its records at the bottom of the window (the owner's choice, in place of a box next to
+    // the point). A tap elsewhere, the close button, Escape, dragging the drawer down, closing
+    // the map view or new points (refresh()) close it. The same on the record maps and the top
+    // page's map view. When the drawer covers the point, the flat map glides so the point sits
+    // in the part of the map left free (uncover()).
     var root = base.replace(/map\/$/, '');
     var pop = null,
+      popBody = null,
       popFor = null,
-      popAt = null,
-      pinned = false,
+      popStop = 1,
       downAt = null,
       tapAt = null;
-    // Each box gets a number; a box whose names arrive after a newer one or after hidePop()
-    // is dropped.
+    // Each drawer gets a number; records whose names arrive after a newer tap or after
+    // hidePop() are dropped.
     var popTap = 0;
     function hidePop() {
       popTap++;
       popFor = null;
-      popAt = null;
-      pinned = false;
       pick(null);
-      if (pop) pop.hidden = true;
+      if (pop && !pop.hidden) {
+        pop.hidden = true;
+        window.removeEventListener('keydown', drawerKey, true);
+      }
+    }
+    // Escape closes the drawer before anything else (the map view keeps its own Escape).
+    function drawerKey(e) {
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      hidePop();
+      svg.focus();
+    }
+    // The drawer's height for each stop, in pixels, and the shift that shows only that much.
+    function stopPx(i) {
+      return window.innerHeight * DRAWER_STOPS[i];
+    }
+    function setStop(i) {
+      popStop = i;
+      pop.style.transform = 'translateY(' + (stopPx(DRAWER_STOPS.length - 1) - stopPx(i)) + 'px)';
+      if (popFor) uncover(popFor);
+    }
+    function makeDrawer() {
+      pop = document.createElement('section');
+      pop.className = 'lmap-drawer';
+      pop.hidden = true;
+      pop.setAttribute('role', 'dialog');
+      pop.setAttribute('aria-label', 'Records at this point');
+      var grip = document.createElement('div');
+      grip.className = 'lmap-drawer-grip';
+      grip.setAttribute('aria-hidden', 'true');
+      var x = document.createElement('button');
+      x.type = 'button';
+      x.className = 'lmap-drawer-close';
+      x.setAttribute('aria-label', 'Close');
+      x.appendChild(icon(ICON_CLOSE));
+      x.addEventListener('click', function () {
+        hidePop();
+        svg.focus();
+      });
+      popBody = document.createElement('div');
+      popBody.className = 'lmap-drawer-body';
+      pop.appendChild(grip);
+      pop.appendChild(x);
+      pop.appendChild(popBody);
+      document.body.appendChild(pop);
+      // The grip: a tap steps through the heights, a drag sets one (the nearest stop), and a
+      // drag below the lowest stop closes the drawer.
+      var from = null,
+        base0 = 0,
+        dragged = false;
+      grip.addEventListener('pointerdown', function (e) {
+        from = e.clientY;
+        base0 = stopPx(DRAWER_STOPS.length - 1) - stopPx(popStop);
+        dragged = false;
+        pop.classList.add('lmap-drawer-drag');
+        grip.setPointerCapture(e.pointerId);
+      });
+      grip.addEventListener('pointermove', function (e) {
+        if (from === null) return;
+        var d = e.clientY - from;
+        if (Math.abs(d) > DRAG_PX) dragged = true;
+        pop.style.transform = 'translateY(' + Math.max(0, base0 + d) + 'px)';
+      });
+      function release(e) {
+        if (from === null) return;
+        var d = e.clientY - from;
+        from = null;
+        pop.classList.remove('lmap-drawer-drag');
+        if (!dragged) {
+          setStop((popStop + 1) % DRAWER_STOPS.length);
+          return;
+        }
+        var shown = stopPx(DRAWER_STOPS.length - 1) - Math.max(0, base0 + d),
+          best = 0;
+        if (shown < stopPx(0) / 2) {
+          hidePop();
+          return;
+        }
+        for (var i = 1; i < DRAWER_STOPS.length; i++)
+          if (Math.abs(stopPx(i) - shown) < Math.abs(stopPx(best) - shown)) best = i;
+        setStop(best);
+      }
+      grip.addEventListener('pointerup', release);
+      grip.addEventListener('pointercancel', release);
+    }
+    // When the drawer covers the point: on the page, the page scrolls so the point is in the
+    // middle of the window above the drawer; in the map view, the flat map glides so the point
+    // is in the middle of the part of the map the drawer leaves free. The globe stays as it is.
+    function uncover(c) {
+      if (!pop || pop.hidden) return;
+      var xy = onScreen(c),
+        top = window.innerHeight - stopPx(popStop);
+      if (!xy || xy[1] < top - TAP_PX) return;
+      if (!full) {
+        window.scrollBy({
+          top: xy[1] - top / 2,
+          behavior: reducedMotion() ? 'auto' : 'smooth',
+        });
+        return;
+      }
+      if (globeOn) return;
+      var r = svg.getBoundingClientRect(),
+        free = Math.min(r.bottom, top);
+      if (free - r.top < 2 * TAP_PX) return;
+      var dy = ((xy[1] - (r.top + free) / 2) * view.w) / r.width;
+      glideTo({ x: view.x, y: view.y + dy, w: view.w }, GLIDE_MS);
     }
     // The centre of a point on screen, or null while it is on the far side of the globe.
     function onScreen(c) {
@@ -1071,82 +1225,39 @@
       }
       return best;
     }
-    // The box opens only once the records' names have loaded (records() fetches the atlas
+    // The drawer opens only once the records' names have loaded (records() fetches the atlas
     // data on the first tap), so it never shows the bare ids of data-g in the meantime.
-    // pin: the box stays open when the pointer leaves (a tap or click); otherwise it is the
-    // box of the point under the mouse, and a click on that point pins it.
-    function showPop(c, pin) {
-      if (c === popFor) {
-        if (pin) pinned = true;
-        return;
-      }
+    function showPop(c) {
+      if (c === popFor) return;
       var ids = c.getAttribute('data-g').split(' ').filter(Boolean);
       hidePop();
       popFor = c;
-      pinned = pin;
       var tap = popTap;
       records(ids, root).then(
         function (rs) {
           if (tap !== popTap) return;
-          if (!pop) {
-            pop = document.createElement('div');
-            pop.className = 'lmap-pop';
-            pop.setAttribute('role', 'dialog');
-            pop.setAttribute('aria-label', 'Records at this point');
-            pop.addEventListener('pointerleave', function (e) {
-              if (!pinned && !(globeOn ? globe.svg : svg).contains(e.relatedTarget)) hidePop();
-            });
-            host.appendChild(pop);
-          }
-          pop.textContent = '';
-          var list = document.createElement('ul');
+          if (!pop) makeDrawer();
+          popBody.textContent = '';
           rs.forEach(function (r) {
-            var li = document.createElement('li');
-            var a = document.createElement(r.url ? 'a' : 'span');
-            a.className = 'lname';
-            a.textContent = r.name;
-            if (r.url) a.href = r.url;
-            li.appendChild(a);
-            list.appendChild(li);
+            popBody.appendChild(recordEntry(r));
           });
-          pop.appendChild(list);
-          var x = document.createElement('button');
-          x.type = 'button';
-          x.className = 'lmap-pop-close';
-          x.setAttribute('aria-label', 'Close');
-          x.appendChild(icon(ICON_CLOSE));
-          x.addEventListener('click', function () {
-            hidePop();
-            svg.focus();
-          });
-          pop.appendChild(x);
-          pop.hidden = false;
+          popBody.scrollTop = 0;
           pick(c);
-          popAt = { point: c };
-          follow();
+          var opening = pop.hidden;
+          if (opening) {
+            pop.style.height = stopPx(DRAWER_STOPS.length - 1) + 'px';
+            pop.style.transform = 'translateY(100%)';
+            pop.hidden = false;
+            window.addEventListener('keydown', drawerKey, true);
+            // Read the layout once, so the drawer slides up from below.
+            void pop.offsetHeight;
+          }
+          setStop(opening ? (rs.length > 1 ? 1 : 0) : popStop);
         },
         function () {},
       );
     }
-
-    function place(clientX, clientY) {
-      var b = host.getBoundingClientRect();
-      var x = Math.min(clientX - b.left + 10, b.width - pop.offsetWidth - 8);
-      var y = Math.min(clientY - b.top + 10, b.height - pop.offsetHeight - 8);
-      pop.style.left = Math.max(8, x) + 'px';
-      pop.style.top = Math.max(8, y) + 'px';
-    }
-    // Runs after every change of the view (draw()): the open box goes next to its point
-    // again, which draw() may have moved to another copy of the world.
-    function follow() {
-      if (!popAt) return;
-      var xy = onScreen(popAt.point),
-        r = svg.getBoundingClientRect(),
-        inside = !!xy && xy[0] >= r.left && xy[0] <= r.right && xy[1] >= r.top && xy[1] <= r.bottom;
-      pop.style.visibility = inside ? '' : 'hidden';
-      if (inside) place(xy[0], xy[1]);
-    }
-    // Taps and hover work alike on the flat map and on the globe (pointEvents() below).
+    // Taps work alike on the flat map and on the globe (pointEvents() below).
     pointEvents(svg);
     function pointEvents(surface) {
       // Where the finger or pointer went down and came up decides, not the click: phone
@@ -1166,54 +1277,9 @@
         tapAt = null;
         if (!at) return;
         var c = nearest(at[0], at[1]);
-        if (c) showPop(c, true);
+        if (c) showPop(c);
         else hidePop();
       });
-      surface.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && !full) hidePop();
-      });
-      surface.addEventListener('pointermove', function (e) {
-        if (e.pointerType === 'touch' || e.buttons) {
-          hoverAt = null;
-          return;
-        }
-        hoverAt = [e.clientX, e.clientY];
-        // One look for the nearest point per frame, however often the pointer moves.
-        if (!hoverFrame) hoverFrame = requestAnimationFrame(hover);
-      });
-      surface.addEventListener('pointerleave', function (e) {
-        hoverAt = null;
-        if (!pinned && !(pop && pop.contains(e.relatedTarget))) hidePop();
-      });
-    }
-
-    // Hover on points: with a mouse or pen, the point nearest the pointer (the same reach as a
-    // tap, nearest()) shows the same box as a tap, until the pointer leaves both the point and
-    // the box (so its links can be reached); a click pins it. While a box is pinned, hovering
-    // other points does not replace it. Touch has no hover, so taps work as before.
-    var hoverFrame = 0,
-      hoverAt = null;
-    function hover() {
-      hoverFrame = 0;
-      if (pinned) return;
-      var c = hoverAt && nearest(hoverAt[0], hoverAt[1]);
-      if (c) showPop(c, false);
-      else if (!(hoverAt && towardPop(hoverAt[0], hoverAt[1]))) hidePop();
-    }
-    // Whether the pointer is on its way from the open box's point to the box: inside the
-    // rectangle that holds both, widened by the reach of a tap, so the box stays while the
-    // pointer crosses the gap between them.
-    function towardPop(clientX, clientY) {
-      if (!popAt || pop.hidden) return false;
-      var r = pop.getBoundingClientRect(),
-        xy = onScreen(popAt.point);
-      if (!xy) return false;
-      return (
-        clientX >= Math.min(r.left, xy[0]) - TAP_PX &&
-        clientX <= Math.max(r.right, xy[0]) + TAP_PX &&
-        clientY >= Math.min(r.top, xy[1]) - TAP_PX &&
-        clientY <= Math.max(r.bottom, xy[1]) + TAP_PX
-      );
     }
 
     // Stepping through points: group is the points the < and > buttons go through, west to
@@ -1236,7 +1302,7 @@
       hidePop();
       if (globeOn) {
         globe.turnTo(c, function () {
-          showPop(c, true);
+          showPop(c);
         });
         return;
       }
@@ -1247,7 +1313,7 @@
         x = x0 + W * Math.round((cx - x0) / W),
         y = pointXY(c)[1];
       glideTo({ x: x - w / 2, y: y - w / aspect / 2, w: w }, GLIDE_MS, function () {
-        showPop(c, true);
+        showPop(c);
       });
     }
     function step(d) {
@@ -1290,7 +1356,7 @@
     }
     // The map as it is on screen, in the units of the map: the background colour and every
     // shape drawn (land and borders from the map files, then the points), each with the
-    // colours, lines and opacity its CSS gives it. The box, and so the mark of its point, is
+    // colours, lines and opacity its CSS gives it. The drawer, and so the mark of its point, is
     // left out.
     // On the globe: its sea, land and borders, in the pixels of the globe's svg.
     function scene() {
@@ -1507,7 +1573,7 @@
         return full;
       },
       refresh: function () {
-        // The points changed: a box for a point that may be gone is closed, and stepping
+        // The points changed: a drawer for a point that may be gone is closed, and stepping
         // starts again from all points.
         hidePop();
         points = null;
