@@ -19,7 +19,7 @@ Lang Log's data can be read by programs as static JSON files under `https://lang
 - Text is folded before it is compared: Unicode NFKD, combining marks removed, lower case. A word is a run of letters and digits.
 - `<key>` is the first two characters (`key_chars` in the index) of a folded id or word, each written as its hexadecimal code point, joined by `-`: `ja` is `6a-61`, `日本` is `65e5-672c`.
 - To find a record by id, read `records/<key of the id>.json`. To search, read `search/<key of the first word>.json` and keep the rows where every word of the query starts a word of `text`. An ISO 639-3 code is found the same way, by search (there is no file keyed by ISO codes: their terms do not allow a product to redistribute the code set, `.claude/rules/license.md`).
-- `tools/build_api.py` and `mcp/worker.mjs` follow the same rules; `mcp/fold-cases.json` holds the cases both are tested against.
+- `tools/build_api.py` and `mcp/langlog.mjs` follow the same rules; `mcp/fold-cases.json` holds the cases both are tested against.
 
 ## Versions
 
