@@ -36,6 +36,8 @@ text:
     source_tagged_placements: "تصنيفات موثقة بمصدر"
     conflicting_clade_pairs_between_studies: "أزواج فروع متعارضة بين الدراسات"
     stats_lang_log_by_yoshi: "الإحصاءات · Lang Log by yoshi"
+    all_languoids: "جميع Languoids"
+    all_languoids_lang_log_by_yoshi: "جميع Languoids · Lang Log by yoshi"
   releases:
     releases: "الإصدارات"
     releases_lang_log_by_yoshi: "الإصدارات · Lang Log by yoshi"

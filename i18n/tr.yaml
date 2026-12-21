@@ -36,6 +36,8 @@ text:
     source_tagged_placements: "Kaynaklı yerleştirmeler"
     conflicting_clade_pairs_between_studies: "Çalışmalar arasında çelişen dal çiftleri"
     stats_lang_log_by_yoshi: "İstatistikler · Lang Log by yoshi"
+    all_languoids: "Tüm languoid'ler"
+    all_languoids_lang_log_by_yoshi: "Tüm languoid'ler · Lang Log by yoshi"
   releases:
     releases: "Sürümler"
     releases_lang_log_by_yoshi: "Sürümler · Lang Log by yoshi"

@@ -1,0 +1,54 @@
+/* The list under a map (dist/components/point-list/point-list.js): the records of the tapped
+   point, framed, then on the top page the languages that match the conditions. Every page
+   loads this file (STYLES in tools/components/__init__.py). */
+.point-list {
+  margin-top: 12px;
+  font-size: var(--font-size-paragraph);
+  line-height: 1.5;
+}
+.point-list[hidden],
+.point-list ul[hidden] {
+  display: none;
+}
+.point-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.point-list-picked {
+  border: var(--border-width) solid var(--primary);
+  border-radius: 4px;
+}
+.point-list-picked + .point-list-rest:not(:empty) {
+  margin-top: 12px;
+}
+.point-list-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 16px;
+  min-width: 0;
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+}
+.point-list-row + .point-list-row {
+  border-top: var(--border-width) solid var(--muted);
+}
+.point-list-code {
+  display: inline-flex;
+  gap: 8px;
+}
+/* In the map view the list takes the lower part of the window and scrolls on its own; the
+   map takes the rest (dist/components/map/map.css). */
+.lmap-full .point-list {
+  flex: none;
+  max-height: 40%;
+  margin: 0;
+  padding: 0 12px 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-top: var(--border-width) solid var(--muted);
+}
+.lmap-full .point-list-picked {
+  margin-top: 12px;
+}

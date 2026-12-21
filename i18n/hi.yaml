@@ -36,6 +36,8 @@ text:
     source_tagged_placements: "स्रोत सहित वर्गीकरण"
     conflicting_clade_pairs_between_studies: "अध्ययनों के बीच परस्पर विरोधी शाखा-जोड़े"
     stats_lang_log_by_yoshi: "आँकड़े · Lang Log by yoshi"
+    all_languoids: "सभी Languoids"
+    all_languoids_lang_log_by_yoshi: "सभी Languoids · Lang Log by yoshi"
   releases:
     releases: "रिलीज़"
     releases_lang_log_by_yoshi: "रिलीज़ · Lang Log by yoshi"

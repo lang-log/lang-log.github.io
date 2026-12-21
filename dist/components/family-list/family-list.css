@@ -1,7 +1,7 @@
-/* The List view of the top page: the top-level records under their continents
-   (tools/components/family_list.py). Every page loads this file (STYLES in
-   tools/components/__init__.py). */
-.home-section .record-links {
+/* The All languoids page: the top-level records under their continents
+   (tools/components/family_list.py, dist/components/family-list/family-list.js). Every page
+   loads this file (STYLES in tools/components/__init__.py). */
+.family-list .record-links {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
   align-items: start;
@@ -9,7 +9,7 @@
   padding: 0;
   list-style: none;
 }
-.home-section .record-links > li {
+.family-list .record-links > li {
   padding: 12px;
   border: var(--border-width) solid var(--muted);
   border-radius: 4px;
@@ -17,47 +17,48 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.home-section .record-links > li > a:first-child {
+.family-list .record-links > li > a:first-child {
   display: block;
 }
-/* A row of the top-page list as an outline row (dist/components/explorer/explorer.js, issue #93): the
+/* A row of the list as an outline row (dist/components/family-list/family-list.js, issue #93): the
    card's content becomes the summary of a .tree-node that opens into its members, or the
    .tree-row of a .tree-leaf when it has none. An opened row grows
    down inside its own cell, so the grid keeps its columns and no row is added; the other
    cards of its row keep their own height (align-items). */
-.home-section .record-links > li.outline-row {
+.family-list .record-links > li.outline-row {
   padding: 0;
 }
 /* Hover and keyboard focus are drawn on the card's own frame: a closed card itself carries
    the mark, and an opened row's summary, the top of the card, carries it drawn inside the
    card's border. */
 @media (hover: hover) {
-  .home-section .record-links > li.openable:has(> .tree-node:not([open]) > summary:hover) {
+  .family-list .record-links > li.openable:has(> .tree-node:not([open]) > summary:hover) {
     outline: var(--border-width) solid var(--ink);
     outline-offset: calc(-1 * var(--border-width));
   }
-  .home-section .record-links > li.openable > .tree-node:not([open]) > summary:hover {
+  .family-list .record-links > li.openable > .tree-node:not([open]) > summary:hover {
     background: none;
   }
 }
-.home-section .record-links > li.openable:has(> .tree-node:not([open]) > summary:focus-visible) {
+.family-list .record-links > li.openable:has(> .tree-node:not([open]) > summary:focus-visible) {
   outline: var(--focus-width) solid var(--secondary);
   outline-offset: calc(-1 * var(--focus-width));
 }
-.home-section .record-links > li.openable > .tree-node:not([open]) > summary:focus-visible {
+.family-list .record-links > li.openable > .tree-node:not([open]) > summary:focus-visible {
   outline: none;
 }
-.home-section .record-links > li.openable > .tree-node[open] > summary {
+.family-list .record-links > li.openable > .tree-node[open] > summary {
   border-radius: 3px 3px 0 0;
 }
-.home-section .record-links > li.openable > .tree-node[open] > summary:focus-visible {
+.family-list .record-links > li.openable > .tree-node[open] > summary:focus-visible {
   outline-offset: calc(-1 * var(--focus-width));
 }
 @media (max-width: 700px) {
-  .home-section .record-links {
+  .family-list .record-links {
     grid-template-columns: 1fr;
   }
 }
-.explore-view .continent h3 {
+.family-list .continent h3,
+.family-list .outgroups h3 {
   margin-top: 18px;
 }

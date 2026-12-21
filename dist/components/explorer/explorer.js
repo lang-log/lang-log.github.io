@@ -1,15 +1,11 @@
-// The explorer of the top page (tools/build_home.py): two views of the languages, shown
-// together (the map, then the list; owner, 2026-11-28), and the conditions they share (markup
-// from tools/components/explorer.py). Only the top page has it; record pages show their map
-// and tree without conditions (owner). It runs on the element marked "explorer": data-base is
-// the path to the site root.
-//   List  the top-level records under their continents (static; works without
-//         JavaScript). Each row opens into its members, as the outline of a record page
-//         does (dist/components/tree/tree.js, LangLogTree.members); the list and the former Tree view
-//         are one (owner, issue #93), and the tree's Download menu sits above the list.
-//         Conditions hide the records no matching language belongs to, and the opened
-//         members keep only the matching languages, their ancestors and their dialects.
+// The explorer of the top page (tools/build_home.py): the map of the languages and the
+// conditions that narrow it (markup from tools/components/explorer.py). Only the top page has
+// it; record pages show their map without conditions (owner). It runs on the element marked
+// "explorer": data-base is the path to the site root.
 //   Map   every Glottolog language with a point, coloured by one feature if chosen.
+//   List  under the map (dist/components/point-list/point-list.js): the languages that match
+//         the conditions, which this script sends with langlog:match. The whole list of
+//         top-level records is on the All languoids page (dist/components/family-list/).
 // Data: dist/data/features/ written by tools/build_wals_map.py (WALS features and
 // Lang Log's own evidence features).
 //
@@ -57,7 +53,6 @@
   // Kilometres in the Earth's mean radius, for the distance between two points.
   var EARTH_KM = 6371;
   var L = null,
-    ROOT = -1, // index of the "root" field in the rows of languages.json
     NAME = -1, // index of the "name" field
     F = null,
     byId = {},
@@ -502,37 +497,28 @@
     c.calc = out;
   }
 
-  // Apply the conditions to every view: the count, the list (with its opened rows) and the
-  // map.
+  // Apply the conditions: the count, the list under the map and the map.
   function apply() {
     var rows = L.rows,
       n = 0,
-      roots = new Set(),
       ids = [];
     idx.forEach(function (j) {
       if (passes(j)) {
         n++;
-        roots.add(rows[j][ROOT]);
         ids.push(rows[j][0]);
       }
     });
     $('count').textContent = 'Showing ' + n + ' of ' + idx.length + ' languages';
     var on = anyCondition();
-    root.querySelectorAll('.explore-view li[data-root]').forEach(function (li) {
-      li.hidden = on && !roots.has(li.dataset.root);
-    });
-    root.querySelectorAll('.explore-view .continent').forEach(function (box) {
-      box.hidden = !box.querySelector('li[data-root]:not([hidden])');
-    });
-    var outgroups = root.querySelector('.outgroups');
-    if (outgroups) outgroups.hidden = on;
-    // Colouring alone changes nothing in the list: only a new set of languages
-    // redraws the tree and closes the opened rows.
+    // Colouring alone changes nothing in the list: only a new set of languages is sent to the
+    // list under the map (dist/components/point-list/point-list.js) and to the Random row
+    // (dist/components/random-row/random-row.js), as null while no condition is set.
     var match = on ? ids.join(',') : '';
     if (match !== lastMatch) {
       lastMatch = match;
-      if (window.LangLogTree) window.LangLogTree.setMatch(on ? ids : null);
-      closeRows(on);
+      root.dispatchEvent(
+        new CustomEvent('langlog:match', { bubbles: true, detail: { ids: on ? ids : null } }),
+      );
     }
     draw();
   }
@@ -556,8 +542,8 @@
       // Its value (0: no data), for the legend entries that step through their points.
       if (cv) c.setAttribute('data-v', v);
       if (cv) perValue[v] = (perValue[v] || 0) + 1;
-      // Its Glottocode: dist/components/map/map.js shows the record box of a tapped dot, as on
-      // the record maps.
+      // Its Glottocode: a tapped dot's records go to the list under the map
+      // (dist/components/point-list/), as on the record maps.
       c.setAttribute('data-g', rows[i][0]);
       // Dots with no colour value go underneath.
       if (cv && !v) frag.insertBefore(c, frag.firstChild);
@@ -610,87 +596,17 @@
         }).length < 2;
   }
 
-  // Show both views: the view the markup leaves hidden without scripts (the map), the colouring and the area in view (the map's controls), the
-  // tree (the top page: its Download menu) and the map, mounted once its box has a size.
+  // Show the map, which the markup leaves hidden without scripts, with the colouring and the
+  // area in view (the map's controls), mounted once its box has a size.
   function showViews() {
     root.querySelectorAll('.explore-view').forEach(function (box) {
       box.hidden = false;
     });
-    if (window.LangLogTree) window.LangLogTree.start();
     draw();
     if (!mounted && window.LangLogMap) {
       mounted = true;
       window.LangLogMap.mount(svg);
     }
-  }
-
-  // Each row of the list opens into its members (issue #93) when it has any to show; a row
-  // without them is a plain outline row with nothing to open, as in the tree (owner,
-  // 2026-12-13). data-opens (family_row() in tools/components/family_list.py) says what a row
-  // opens into: "members" (its Glottolog members) or "trees" (only other sources' trees,
-  // which dist/components/tree/tree.js leaves out while conditions are set). The static row
-  // (its link, native names and notes) becomes the summary of a <details>; the members are
-  // drawn by dist/components/tree/tree.js the first time it opens, so the data loads only
-  // when a row is opened.
-  var rows = [];
-  function outlineRows() {
-    if (!window.LangLogTree) return;
-    root.querySelectorAll('.explore-view li[data-root]').forEach(function (li) {
-      var row = { li: li, id: li.dataset.root, opens: li.dataset.opens, box: null, drawn: null };
-      li.classList.add('outline-row');
-      shape(row, opensWith(row, false));
-      rows.push(row);
-    });
-  }
-  // Whether a row has members to show, with conditions set (on) or not.
-  function opensWith(row, on) {
-    return row.opens === 'members' || (row.opens === 'trees' && !on);
-  }
-  // Draw a row as one that opens (a <details>) or as a plain row, keeping its content.
-  function shape(row, openable) {
-    var box = el(openable ? 'details' : 'div', {
-        class: openable ? 'tree-node' : 'tree-node tree-leaf',
-      }),
-      line = openable ? el('summary') : el('div', { class: 'tree-row' }),
-      from = row.box ? row.box.firstChild : row.li;
-    while (from.firstChild) line.appendChild(from.firstChild);
-    box.appendChild(line);
-    if (row.box) row.box.replaceWith(box);
-    else row.li.appendChild(box);
-    row.box = box;
-    row.drawn = null;
-    if (openable)
-      box.addEventListener('toggle', function () {
-        if (box.open && !row.drawn) fill(row);
-      });
-  }
-  function fill(row) {
-    var drawn = window.LangLogTree.members(row.id).then(function (kids) {
-      // A change of conditions while the data loaded closed the row: draw nothing.
-      if (row.drawn !== drawn) return;
-      row.box.appendChild(kids);
-    });
-    row.drawn = drawn;
-    drawn.catch(function (e) {
-      if (row.drawn === drawn) row.drawn = null;
-      console.error(e);
-    });
-  }
-  // Conditions changed (on: some are set): close every opened row, so it is drawn again with
-  // the new ones, and let only the rows with members to show open.
-  function closeRows(on) {
-    rows.forEach(function (row) {
-      var openable = opensWith(row, on);
-      if (openable !== (row.box.tagName === 'DETAILS')) {
-        shape(row, openable);
-        return;
-      }
-      if (!row.drawn) return;
-      row.drawn = null;
-      row.box.open = false;
-      var kids = row.box.querySelector(':scope > .node-children');
-      if (kids) kids.remove();
-    });
   }
 
   // A checkbox row: a label with the box, the text and a count (or none).
@@ -977,10 +893,8 @@
     });
   }
 
-  // The rows open, the views show and the tree works even when the feature data cannot
-  // load.
+  // The map shows even when the feature data cannot load.
   steps();
-  outlineRows();
   showViews();
   Promise.all([
     get(BASE + 'data/features/languages.json'),
@@ -988,7 +902,6 @@
   ])
     .then(function (res) {
       L = res[0];
-      ROOT = L.fields.indexOf('root');
       NAME = L.fields.indexOf('name');
       folded = L.rows.map(function (r) {
         return fold(r[NAME]);

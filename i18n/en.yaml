@@ -53,6 +53,8 @@ text:
     source_tagged_placements: "Source-tagged placements"
     conflicting_clade_pairs_between_studies: "Conflicting clade pairs between studies"
     stats_lang_log_by_yoshi: "Stats · Lang Log by yoshi"
+    all_languoids: "All languoids"
+    all_languoids_lang_log_by_yoshi: "All languoids · Lang Log by yoshi"
   releases:
     releases: "Releases"
     releases_lang_log_by_yoshi: "Releases · Lang Log by yoshi"

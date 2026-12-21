@@ -36,6 +36,8 @@ text:
     source_tagged_placements: "Classements avec source"
     conflicting_clade_pairs_between_studies: "Paires de clades en conflit entre études"
     stats_lang_log_by_yoshi: "Statistiques · Lang Log by yoshi"
+    all_languoids: "Tous les languoids"
+    all_languoids_lang_log_by_yoshi: "Tous les languoids · Lang Log by yoshi"
   releases:
     releases: "Versions"
     releases_lang_log_by_yoshi: "Versions · Lang Log by yoshi"

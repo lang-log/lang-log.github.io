@@ -23,7 +23,8 @@ from site_brand import (
 
 def page(title, body, up, scripts=()):
     """The whole HTML of an information page. `body` is already escaped HTML; `scripts`
-    are extra files from dist/ loaded in <head> after the language menu's script."""
+    are extra files from dist/ loaded in <head> after the language menu's script, deferred
+    so they run in order once the page is parsed."""
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         + SECURITY_HEAD
@@ -38,7 +39,7 @@ def page(title, body, up, scripts=()):
         + script("language-menu", up)
         + script("shortcuts", up)
         + account_menu_script(up)
-        + "".join(f'<script src="{up}{escape(s)}"></script>' for s in scripts)
+        + "".join(f'<script src="{up}{escape(s)}" defer></script>' for s in scripts)
         + '</head><body class="info-page">\n'
         + header(up or "./", up)
         + "\n"
