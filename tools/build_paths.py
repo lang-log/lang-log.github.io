@@ -769,7 +769,7 @@ SOURCE_CREDIT = source_credit(
 # Face models.
 def page_scripts(up):
     return "".join(
-        f'<script src="{up}{f}"></script>'
+        f'<script src="{up}{f}" defer></script>'
         for f in [
             "atlas-data.js",
             "lineage-paths.js",
@@ -794,13 +794,13 @@ def page(up, title, body):
         + SITE_NAME_META
         + pwa_head(up)
         + stylesheets(up)
-        + script("theme-toggle", up)
-        + f'<script src="{up}i18n.js"></script>'
+        + script("theme-toggle", up, defer=False)
+        + f'<script src="{up}i18n.js" defer></script>'
         + script("language-menu", up)
         + script("shortcuts", up)
         + account_menu_script(up)
-        + script("globe", up, " defer")
-        + script("map", up, " defer")
+        + script("globe", up)
+        + script("map", up)
         + "</head>"
         '<body class="variant-page">'
         + header(up, up)

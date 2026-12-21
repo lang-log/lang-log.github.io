@@ -40,7 +40,7 @@ def head_tags(up):
     """The <head> tags of a page `up` levels below dist/ ("", "../", or "/" for 404.html)."""
     return (
         f'<link rel="manifest" href="{up}{MANIFEST.name}">'
-        f'<script src="{up}{REGISTER_SCRIPT}"></script>'
+        f'<script src="{up}{REGISTER_SCRIPT}" defer></script>'
     )
 
 
@@ -80,7 +80,7 @@ def problems(page, text):
         out.append("does not link the manifest")
     # tools/version_assets.py adds ?v=<hash> to the script link after the pages are written.
     script = re.compile(
-        rf'<script src="{re.escape(up + REGISTER_SCRIPT)}(\?v=[0-9a-f]+)?"></script>'
+        rf'<script src="{re.escape(up + REGISTER_SCRIPT)}(\?v=[0-9a-f]+)?" defer></script>'
     )
     if not script.search(text):
         out.append(f"does not load {REGISTER_SCRIPT}")

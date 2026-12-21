@@ -33,12 +33,12 @@ def page(title, body, up, scripts=()):
         + SITE_NAME_META
         + pwa_head(up)
         + stylesheets(up)
-        + script("theme-toggle", up)
-        + f'<script src="{up}i18n.js"></script>'
+        + script("theme-toggle", up, defer=False)
+        + f'<script src="{up}i18n.js" defer></script>'
         + script("language-menu", up)
         + script("shortcuts", up)
         + account_menu_script(up)
-        + "".join(f'<script src="{up}{escape(s)}"></script>' for s in scripts)
+        + "".join(f'<script src="{up}{escape(s)}" defer></script>' for s in scripts)
         + '</head><body class="info-page">\n'
         + header(up or "./", up)
         + "\n"

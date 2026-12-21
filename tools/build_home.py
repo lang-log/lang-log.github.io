@@ -430,8 +430,8 @@ def main():
         + pwa_head("")
         + WEBSITE_JSONLD
         + stylesheets()
-        + script("theme-toggle")
-        + '<script src="i18n.js"></script>'
+        + script("theme-toggle", defer=False)
+        + '<script src="i18n.js" defer></script>'
         + script("language-menu")
         + script("shortcuts")
         + account_menu_script()
@@ -449,7 +449,7 @@ def main():
         + "\n"
         + script("random-row")
         + script("search-box")
-        + '<script src="atlas-data.js"></script><script src="lineage-paths.js"></script>'
+        + '<script src="atlas-data.js" defer></script><script src="lineage-paths.js" defer></script>'
         + script("globe")
         + script("map")
         + script("tree")
