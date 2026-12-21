@@ -315,15 +315,35 @@
     // Record pages load the data only when the tree is shown (dist/components/record-page/record-page.js);
     // the top page when a row of its list is first opened or the tree is downloaded.
     let loading = null;
-    function load() {
-      if (loading) return loading;
-      window.AtlasData.base = base + 'data/';
-      loading = Promise.all([
+    // The first segment of this page's address below the site root ("indo-european"): the
+    // top-level record whose branch a Glottolog record page lists.
+    function segment() {
+      const root = new URL(base || './', location.href).pathname;
+      if (!location.pathname.startsWith(root)) return null;
+      return location.pathname.slice(root.length).split('/')[0] || null;
+    }
+    // The whole atlas and every source-only record's page.
+    function whole() {
+      return Promise.all([
         window.AtlasData.load(),
         fetch(base + 'source-paths.json')
           .then((r) => (r.ok ? r.json() : {}))
           .catch(() => ({})),
-      ]).then(async ([{ d, u }, sp]) => {
+      ]);
+    }
+    function load() {
+      if (loading) return loading;
+      window.AtlasData.base = base + 'data/';
+      // A Glottolog record page needs only its own top-level record's branch.
+      const top = branchPage && rootSrc === 'glottolog' ? segment() : null;
+      loading = (
+        top
+          ? window.AtlasData.branch(top).then(
+              (b) => [b, b.sourcePaths],
+              () => whole(),
+            )
+          : whole()
+      ).then(async ([{ d, u }, sp]) => {
         data = d;
         unified = u;
         sourcePaths = sp;

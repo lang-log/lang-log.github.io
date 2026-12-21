@@ -67,6 +67,19 @@ const ENV = {
   },
 };
 
+// The database: the branch "family" in two parts, as tools/build_branches.py writes it.
+const PARTS = { family: ['{"ids":["abcd', '1234"]}'] };
+ENV.DB = {
+  prepare(sql) {
+    assert.match(sql, /FROM branch_parts WHERE segment = \? ORDER BY part/);
+    return {
+      bind: (segment) => ({
+        all: async () => ({ results: (PARTS[segment] || []).map((data) => ({ data })) }),
+      }),
+    };
+  },
+};
+
 const handle = pages(FRAME);
 const get = (path, method = 'GET') =>
   handle(new Request('https://lang-log.com' + path, { method }), ENV);
@@ -111,4 +124,26 @@ test('HEAD gets the headers only, and other methods are refused', async () => {
   const post = await get('/family/abc/', 'POST');
   assert.equal(post.status, 405);
   assert.equal(post.headers.get('Allow'), 'GET, HEAD');
+});
+
+test('a branch is answered from its parts in the database', async () => {
+  const res = await get('/data/branches/family.json');
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('Content-Type'), 'application/json; charset=utf-8');
+  assert.equal(res.headers.get('X-Frame-Options'), 'DENY');
+  assert.deepEqual(await res.json(), { ids: ['abcd1234'] });
+});
+
+test('a branch that is not in the database, or a bad name, is not found', async () => {
+  for (const path of ['/data/branches/none.json', '/data/branches/Family.json']) {
+    const res = await get(path);
+    assert.equal(res.status, 404, path);
+  }
+  const { DB, ...withoutDB } = ENV;
+  assert.ok(DB);
+  const res = await handle(
+    new Request('https://lang-log.com/data/branches/family.json'),
+    withoutDB,
+  );
+  assert.equal(res.status, 404);
 });
