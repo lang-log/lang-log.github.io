@@ -51,7 +51,8 @@
 //   wide whatever the size of the screen, or as an SVG.
 //
 // - Globe: where the page loads dist/components/globe/globe.js, the Globe button shows the same
-//   map on a globe in the same box, and again the flat map. Taps, hover, stepping, Reset, + and
+//   map on a globe in the same box; while the globe is shown it becomes the Map button, which
+//   shows the flat map again. Taps, hover, stepping, Reset, + and
 //   -, Download and the map view work on the globe too (they ask the globe where a point is);
 //   the map view of the globe is at #globe-view.
 //
@@ -198,6 +199,9 @@
   // A globe with its equator and a meridian, for the button that shows the globe.
   var ICON_GLOBE =
     'M8 1.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M1.5 8h13M8 1.5c-2.6 2-2.6 11 0 13M8 1.5c2.6 2 2.6 11 0 13';
+  // A map folded in three, for the same button while the globe is shown: it goes back to the
+  // flat map.
+  var ICON_MAP = 'M1.5 3.5L5.5 2l5 1.5 4-1.5v10.5l-4 1.5-5-1.5-4 1.5zM5.5 2v10.5M10.5 3.5V14';
   function viewHash(h) {
     return h === HASH || h === GLOBE_HASH;
   }
@@ -838,13 +842,23 @@
         },
       });
       wrap.insertBefore(globe.svg, svg);
-      globeBtn = toolButton(ICON_GLOBE, 'Globe', function () {
+      globeBtn = document.createElement('button');
+      globeBtn.type = 'button';
+      globeBtn.addEventListener('click', function () {
         setGlobe(!globeOn);
       });
-      globeBtn.className = 'lmap-globe-btn';
-      globeBtn.setAttribute('aria-pressed', 'false');
+      globeLabel(false);
       bar.insertBefore(globeBtn, fullBtn);
       pointEvents(globe.svg);
+    }
+    // The button shows the view it switches to: the globe while the flat map is shown, the
+    // flat map while the globe is (the owner's request), in the same place in the bar.
+    function globeLabel(on) {
+      var t = on ? 'Map' : 'Globe';
+      globeBtn.textContent = '';
+      globeBtn.appendChild(icon(on ? ICON_MAP : ICON_GLOBE));
+      globeBtn.setAttribute('aria-label', t);
+      globeBtn.title = t;
     }
     // Show the globe (on) or the flat map. The globe starts at the centre of the flat map's view.
     function setGlobe(on) {
@@ -853,7 +867,7 @@
       hidePop();
       globeOn = on;
       wrap.classList.toggle('lmap-globe-on', on);
-      globeBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      globeLabel(on);
       // The keyboard shortcut that focuses the map goes to the one shown.
       (on ? globe.svg : svg).setAttribute('data-shortcut', 'map');
       (on ? svg : globe.svg).removeAttribute('data-shortcut');
