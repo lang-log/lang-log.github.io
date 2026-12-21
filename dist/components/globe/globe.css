@@ -1,6 +1,7 @@
 /* The globe (dist/components/globe/globe.js): the points of a map on a globe, in the same box
    as the flat map and with the look of every map (.lmap in dist/components/map/map.css). The
-   Globe button of the map's bar (dist/components/map/map.js) shows it instead of the flat map. */
+   Globe button of the map's bar (dist/components/map/map.js) shows it instead of the flat map,
+   and becomes the Map button that shows the flat map again. */
 .lmap.lmap-globe {
   display: none;
 }
@@ -12,9 +13,4 @@
 }
 .lmap-globe .lmap-border {
   fill: none;
-}
-/* The Globe button while the globe is shown, marked as an open menu's button is. */
-.lmap-tools .lmap-globe-btn[aria-pressed='true'] {
-  outline: var(--border-width) solid var(--ink);
-  outline-offset: calc(-1 * var(--border-width));
 }
