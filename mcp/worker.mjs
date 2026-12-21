@@ -1,7 +1,10 @@
 // Lang Log's MCP server: a Cloudflare Worker that answers MCP tool calls by reading the
 // read-only API, the static JSON files under https://lang-log.com/api/v1/ (docs/api.md,
-// written by tools/build_api.py). It keeps no data of its own and writes nothing.
+// written by tools/build_api.py), and corpus searches by asking Grew-match (mcp/corpora.mjs).
+// It keeps no data of its own and writes nothing.
 // Transport: MCP Streamable HTTP, stateless, one JSON response per POST (docs/mcp.md).
+
+import { CorpusError, GREW_PAGE, corpusUrl, createGrew } from './corpora.mjs';
 
 export const SITE = 'https://lang-log.com/';
 const INDEX = 'api/v1/index.json';
@@ -18,6 +21,11 @@ const CACHE_ENTRIES = 64;
 const DEFAULT_LIMIT = 10;
 const MAX_LIMIT = 25;
 const DOMAINS = ['sign', 'scripts'];
+// Corpora per search_examples call: each costs up to four fetches (count, search, results,
+// license), within the 50 fetches a Worker may make per call.
+const MAX_CORPORA = 10;
+// Longest wait for Grew-match, in milliseconds; a search of a large treebank takes seconds.
+const GREW_TIMEOUT_MS = 30000;
 
 const HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -335,6 +343,119 @@ export const TOOLS = [
       };
     },
   },
+  {
+    name: 'find_corpora',
+    title: 'Find the corpora of a language',
+    description:
+      'The Universal Dependencies treebanks of a language that search_examples can search, by the ' +
+      'language name UD uses (such as "Russian" or "Ancient Greek") or a Lang Log id.',
+    corpus: true,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        language: {
+          type: 'string',
+          description: 'A language name, a Glottocode or an ISO 639-3 code',
+        },
+      },
+      required: ['language'],
+    },
+    async run(read, index, args, grew) {
+      const asked = need(args, 'language');
+      const all = await grew.corpora();
+      const named = (name) => all.filter((c) => fold(c.language) === fold(name));
+      let found = named(asked);
+      if (!found.length && /^[a-z0-9:]+$/.test(asked)) {
+        const record = await resolve(read, index, asked).catch(() => null);
+        if (record) found = named(record.name);
+      }
+      if (!found.length) {
+        const languages = [...new Set(all.map((c) => c.language))].join(', ');
+        throw new ToolError(`No treebank for "${asked}". Languages with treebanks: ${languages}`);
+      }
+      return {
+        language: found[0].language,
+        corpora: found.map((c) => ({
+          id: c.id,
+          treebank: c.treebank,
+          version: c.version,
+          url: corpusUrl(c.id),
+        })),
+      };
+    },
+  },
+  {
+    name: 'search_examples',
+    title: 'Count and show examples in corpora',
+    description:
+      'Search Universal Dependencies treebanks (ids from find_corpora) with a Grew request ' +
+      '(https://grew.fr/doc/request/), such as ' +
+      "'pattern { N [upos=NOUN, Case=Dat|Ins|Loc]; N.form = N.lemma }' for nouns in an oblique " +
+      'case whose form is their dictionary form. Gives the number of matches in each treebank and ' +
+      "in all, matching sentences, and each treebank's license. Write the request in UD terms " +
+      '(upos, features, deprel) for the phenomenon asked about.',
+    corpus: true,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        corpora: {
+          type: 'array',
+          items: { type: 'string' },
+          minItems: 1,
+          maxItems: MAX_CORPORA,
+          description: 'Treebank ids, such as ["UD_Russian-SynTagRus@2.19"]',
+        },
+        request: { type: 'string', description: 'A Grew request: pattern { ... }' },
+        limit: {
+          type: 'integer',
+          minimum: 1,
+          maximum: MAX_LIMIT,
+          description: 'Most sentences to show, from all treebanks together',
+        },
+      },
+      required: ['corpora', 'request'],
+    },
+    async run(read, index, args, grew) {
+      const request = need(args, 'request');
+      const ids = Array.isArray(args.corpora) ? [...new Set(args.corpora)] : [];
+      if (!ids.length) throw new ToolError('"corpora" is required');
+      if (ids.length > MAX_CORPORA) {
+        throw new ToolError(`At most ${MAX_CORPORA} corpora per call`);
+      }
+      const all = await grew.corpora();
+      const chosen = ids.map((id) => {
+        const corpus = all.find((c) => c.id === id);
+        if (!corpus) throw new ToolError(`No corpus "${id}"; find_corpora lists the ids`);
+        return corpus;
+      });
+      const limit = limitOf(args.limit);
+      const corpora = [];
+      const examples = [];
+      // One treebank after another, not all at once: Grew-match is a shared research service.
+      for (const corpus of chosen) {
+        const count = await grew.count(corpus, request);
+        corpora.push({
+          id: corpus.id,
+          language: corpus.language,
+          treebank: corpus.treebank,
+          count,
+          license: count ? await grew.license(corpus) : null,
+          url: corpusUrl(corpus.id, request),
+        });
+        if (count && examples.length < limit) {
+          const { items } = await grew.sentences(corpus, request, limit - examples.length);
+          examples.push(...items.map((item) => ({ corpus: corpus.id, ...item })));
+        }
+      }
+      return {
+        request,
+        total: corpora.reduce((sum, c) => sum + c.count, 0),
+        corpora,
+        examples,
+        source: { title: 'Universal Dependencies, searched with Grew-match', url: GREW_PAGE },
+      };
+    },
+  },
 ];
 
 function signUrl(node) {
@@ -344,7 +465,7 @@ function signUrl(node) {
 const reply = (id, result) => ({ jsonrpc: '2.0', id, result });
 const failure = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, message } });
 
-export async function handle(message, read) {
+export async function handle(message, read, grew) {
   const { id, method, params = {} } = message;
   if (method === 'initialize') {
     const asked = params.protocolVersion;
@@ -357,12 +478,13 @@ export async function handle(message, read) {
   if (method === 'ping') return reply(id, {});
   if (method === 'tools/list') {
     return reply(id, {
-      tools: TOOLS.map(({ name, title, description, inputSchema }) => ({
+      tools: TOOLS.map(({ name, title, description, inputSchema, corpus }) => ({
         name,
         title,
         description,
         inputSchema,
-        annotations: { readOnlyHint: true, openWorldHint: false },
+        // The corpus tools reach Grew-match, outside Lang Log.
+        annotations: { readOnlyHint: true, openWorldHint: Boolean(corpus) },
       })),
     });
   }
@@ -371,13 +493,13 @@ export async function handle(message, read) {
     if (!tool) return failure(id, -32602, `Unknown tool: ${params.name}`);
     try {
       const index = await read(INDEX);
-      const result = await tool.run(read, index, params.arguments || {});
+      const result = await tool.run(read, index, params.arguments || {}, grew);
       return reply(id, {
         content: [{ type: 'text', text: JSON.stringify(result) }],
         structuredContent: result,
       });
     } catch (error) {
-      if (!(error instanceof ToolError)) throw error;
+      if (!(error instanceof ToolError || error instanceof CorpusError)) throw error;
       return reply(id, { content: [{ type: 'text', text: error.message }], isError: true });
     }
   }
@@ -400,7 +522,26 @@ async function fetchText(url) {
 
 const read = createReader(fetchText);
 
-export async function respond(request, readFile = read) {
+// Grew-match's answers; a server that does not answer becomes a tool error, not a crash.
+async function postJson(url, body) {
+  let response;
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(GREW_TIMEOUT_MS),
+    });
+  } catch {
+    throw new CorpusError('Grew-match did not answer; try again later');
+  }
+  if (!response.ok) throw new CorpusError(`Grew-match answered HTTP ${response.status}`);
+  return response.json();
+}
+
+const grew = createGrew({ post: postJson, getText: fetchText });
+
+export async function respond(request, readFile = read, corpusSearch = grew) {
   const url = new URL(request.url);
   if (url.pathname !== ENDPOINT)
     return new Response('Not found', { status: 404, headers: HEADERS });
@@ -434,7 +575,7 @@ export async function respond(request, readFile = read) {
     return new Response(null, { status: 202, headers: HEADERS });
   }
   try {
-    return json(await handle(message, readFile));
+    return json(await handle(message, readFile, corpusSearch));
   } catch {
     return json(failure(message.id, -32603, 'Lang Log data could not be read'), 500);
   }

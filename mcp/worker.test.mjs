@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import { CORPUS_LIST, GREW_SERVER, createGrew, udCorpora } from './corpora.mjs';
 import { ENDPOINT, SITE, createReader, fold, key, respond, words } from './worker.mjs';
 
 const cases = JSON.parse(fs.readFileSync(new URL('fold-cases.json', import.meta.url), 'utf-8'));
@@ -124,10 +125,15 @@ function post(body, headers = {}) {
     body: typeof body === 'string' ? body : JSON.stringify(body),
   });
 }
-async function call(name, args) {
+// A corpus search that fails the test if a tool reaches it without being given one.
+const noCorpora = {
+  corpora: () => assert.fail('no corpus search expected'),
+};
+async function call(name, args, grew = noCorpora) {
   const response = await respond(
     post({ jsonrpc: '2.0', id: nextId++, method: 'tools/call', params: { name, arguments: args } }),
     read(),
+    grew,
   );
   assert.equal(response.status, 200);
   return (await response.json()).result;
@@ -234,4 +240,143 @@ test('accepts notifications without an answer', async () => {
     read(),
   );
   assert.equal(response.status, 202);
+});
+
+// Grew-match's corpus list and server, as answered by its own page's calls (mcp/corpora.mjs).
+const corpusList = [
+  { id: 'Tutorial', corpora: ['UD_English-ParTUT@2.19'] },
+  { id: 'UD 2.18', corpora: ['UD_Russian-GSD@2.18'] },
+  {
+    id: 'UD 2.19',
+    corpora: [
+      'UD_Russian-GSD@2.19',
+      'UD_Russian-SynTagRus@2.19',
+      'UD_Japanese-GSD@2.19',
+      'UD_Ancient_Greek-PROIEL@2.19',
+      'SUD_Russian-GSD@2.19',
+    ],
+  },
+  { id: 'UD latest', corpora: ['UD_Russian-GSD@dev'] },
+];
+const matches = { 'UD_Russian-GSD@2.19': 2, 'UD_Russian-SynTagRus@2.19': 3 };
+
+function fakeGrew() {
+  const posts = [];
+  const grew = createGrew({
+    async getText(url) {
+      if (url === CORPUS_LIST) return JSON.stringify(corpusList);
+      if (url.includes('/UD_Russian-GSD/')) return '# Summary\n\nLicense: CC BY-SA 4.0\n';
+      return null;
+    },
+    async post(url, body) {
+      posts.push([url.slice(GREW_SERVER.length), body]);
+      if (body.request !== undefined && !body.request.startsWith('pattern')) {
+        return { status: 'ERROR', message: 'Syntax error' };
+      }
+      const n = matches[body.corpus] || 0;
+      if (url.endsWith('count')) return { status: 'OK', data: { nb_solutions: n } };
+      if (url.endsWith('search')) {
+        return {
+          status: 'OK',
+          data: { nb_solutions: n, status: 'complete', uuid: body.corpus, cluster_single: [] },
+        };
+      }
+      const items = Array.from({ length: matches[body.uuid] }, (_, i) => ({
+        sent_id: `${body.uuid}-${i}`,
+        meta: [{ key: 'text', value: `Sentence ${i}` }],
+      }));
+      return { status: 'OK', data: { items } };
+    },
+  });
+  return { grew, posts };
+}
+
+test('reads the newest UD release from the corpus list', () => {
+  const corpora = udCorpora(corpusList);
+  assert.deepEqual(
+    corpora.map((c) => c.id),
+    [
+      'UD_Russian-GSD@2.19',
+      'UD_Russian-SynTagRus@2.19',
+      'UD_Japanese-GSD@2.19',
+      'UD_Ancient_Greek-PROIEL@2.19',
+    ],
+  );
+  assert.equal(corpora[3].language, 'Ancient Greek');
+  assert.equal(corpora[3].repo, 'UD_Ancient_Greek-PROIEL');
+});
+
+test('finds the corpora of a language by name or by Lang Log id', async () => {
+  const { grew } = fakeGrew();
+  const russian = (await call('find_corpora', { language: 'russian' }, grew)).structuredContent;
+  assert.deepEqual(
+    russian.corpora.map((c) => c.treebank),
+    ['GSD', 'SynTagRus'],
+  );
+  assert.ok(russian.corpora[0].url.startsWith('https://universal.grew.fr/?corpus=UD_Russian-GSD'));
+  const greek = (await call('find_corpora', { language: 'Ancient Greek' }, grew)).structuredContent;
+  assert.equal(greek.corpora[0].id, 'UD_Ancient_Greek-PROIEL@2.19');
+  const japanese = (await call('find_corpora', { language: 'nihn1234' }, grew)).structuredContent;
+  assert.equal(japanese.corpora[0].id, 'UD_Japanese-GSD@2.19');
+  const none = await call('find_corpora', { language: 'Klingon' }, grew);
+  assert.equal(none.isError, true);
+  assert.match(none.content[0].text, /Russian/);
+});
+
+test('counts matches in each corpus and shows sentences up to the limit', async () => {
+  const { grew, posts } = fakeGrew();
+  const request = 'pattern { N [upos=NOUN, Case=Dat]; N.form = N.lemma }';
+  const result = (
+    await call(
+      'search_examples',
+      { corpora: ['UD_Russian-GSD@2.19', 'UD_Russian-SynTagRus@2.19'], request, limit: 3 },
+      grew,
+    )
+  ).structuredContent;
+  assert.equal(result.total, 5);
+  assert.deepEqual(
+    result.corpora.map((c) => [c.id, c.count, c.license]),
+    [
+      ['UD_Russian-GSD@2.19', 2, 'CC BY-SA 4.0'],
+      ['UD_Russian-SynTagRus@2.19', 3, null],
+    ],
+  );
+  assert.deepEqual(
+    result.examples.map((e) => [e.corpus, e.text]),
+    [
+      ['UD_Russian-GSD@2.19', 'Sentence 0'],
+      ['UD_Russian-GSD@2.19', 'Sentence 1'],
+      ['UD_Russian-SynTagRus@2.19', 'Sentence 0'],
+    ],
+  );
+  assert.equal(new URL(result.corpora[0].url).searchParams.get('request'), request);
+  // The corpora are asked one after another.
+  assert.deepEqual(
+    posts.map(([service]) => service),
+    ['count', 'search', 'more_results', 'count', 'search', 'more_results'],
+  );
+});
+
+test('gives corpus mistakes and refusals as tool errors', async () => {
+  const { grew, posts } = fakeGrew();
+  const request = 'pattern { N [upos=NOUN] }';
+  const unknown = await call('search_examples', { corpora: ['UD_Klingon-X@2.19'], request }, grew);
+  assert.equal(unknown.isError, true);
+  const many = Array.from({ length: 11 }, (_, i) => `UD_Russian-GSD@${i}`);
+  assert.equal((await call('search_examples', { corpora: many, request }, grew)).isError, true);
+  assert.equal(posts.length, 0);
+  const refused = await call(
+    'search_examples',
+    { corpora: ['UD_Russian-GSD@2.19'], request: 'N [upos=NOUN]' },
+    grew,
+  );
+  assert.equal(refused.isError, true);
+  assert.match(refused.content[0].text, /Syntax error/);
+});
+
+test('marks only the corpus tools as reaching outside Lang Log', async () => {
+  const response = await respond(post({ jsonrpc: '2.0', id: 4, method: 'tools/list' }), read());
+  const { result } = await response.json();
+  const outside = result.tools.filter((t) => t.annotations.openWorldHint).map((t) => t.name);
+  assert.deepEqual(outside, ['find_corpora', 'search_examples']);
 });
