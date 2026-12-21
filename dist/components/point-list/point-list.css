@@ -41,8 +41,8 @@
 /* In the map view the list takes the lower part of the window and scrolls on its own; the
    map takes the rest (dist/components/map/map.css). */
 .lmap-full .point-list {
-  flex: none;
-  max-height: 40%;
+  max-height: 40vh;
+  max-height: 40dvh;
   margin: 0;
   padding: 0 12px 12px;
   overflow: auto;

@@ -240,14 +240,15 @@
   border-radius: 0;
   background: var(--bg);
 }
-/* The map takes what the list under it (dist/components/point-list/) leaves of the window. */
-.lmap-full {
-  display: flex;
-  flex-direction: column;
-}
 .lmap-full .lmap-wrap {
-  flex: 1 1 0;
-  min-height: 0;
+  height: 100%;
+}
+/* While the list under the map (dist/components/point-list/) shows records, the map takes what
+   it leaves of the window: a grid row whose height is definite, so the map's percentage
+   height resolves in every engine. */
+.lmap-full:has(> .point-list:not([hidden])) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
 }
 .lmap-full .lmap {
   width: 100%;
