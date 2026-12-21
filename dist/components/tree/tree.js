@@ -8,7 +8,9 @@
 // Markup: one or more elements .atlas (atlas_html() in tools/components/tree.py), each with
 //   data-base  path from the page to the site root ("" on the top page, "../" ...);
 //   data-root  (record pages) the record whose branch is listed;
-//   data-src   (record pages) the source of that branch: glottolog, wals or a study id.
+//   data-src   (record pages) the source of that branch: glottolog, wals or a study id;
+//   data-branches  (record pages) "server" when the page server wrote the page, which also
+//              answers the branch alone (AtlasData.branch()); otherwise the whole atlas loads.
 // Each is mounted on its own, and finds its parts by class inside itself (.tree-outline,
 // .tree-export ...), so a page may hold more than one tree.
 // The top page's list (dist/components/explorer/explorer.js) opens each row into its members
@@ -335,7 +337,11 @@
       if (loading) return loading;
       window.AtlasData.base = base + 'data/';
       // A Glottolog record page needs only its own top-level record's branch.
-      const top = branchPage && rootSrc === 'glottolog' ? segment() : null;
+      // Only the page server has the branches (data-branches="server" in the pages it writes).
+      const top =
+        branchPage && rootSrc === 'glottolog' && host.dataset.branches === 'server'
+          ? segment()
+          : null;
       loading = (
         top
           ? window.AtlasData.branch(top).then(

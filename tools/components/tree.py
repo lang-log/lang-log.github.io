@@ -9,13 +9,16 @@ from components.download_menu import download_menu
 from components.list_view import list_view_button
 
 
-def atlas_html(base, root=None, src=None, downloads=""):
+def atlas_html(base, root=None, src=None, branches=None, downloads=""):
     """The outline that dist/components/tree/tree.js fills: the branch below a record (record
     pages, with its Collapse all button), or nothing on the top page, whose own list opens
     each row with the tree's members and where only the Download menu shows."""
     whole = root is None
     attrs = f' data-base="{escape(base)}"' + (
-        "" if whole else f' data-root="{escape(root)}" data-src="{escape(src)}"'
+        ""
+        if whole
+        else f' data-root="{escape(root)}" data-src="{escape(src)}"'
+        + (f' data-branches="{escape(branches)}"' if branches is not None else "")
     )
     collapse = "" if whole else '<button class="tree-collapse" type="button">Collapse all</button>'
     outline = (

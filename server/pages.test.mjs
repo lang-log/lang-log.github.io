@@ -7,7 +7,9 @@ import { pages } from './pages.mjs';
 
 const FRAME = {
   page: '<!doctype html><title>{{title}}</title><a href="{{up}}">Top</a><main>{{main}}</main>',
-  atlas: '<div data-base="{{up}}" data-root="{{root}}" data-src="{{src}}"></div>',
+  atlas:
+    '<div data-base="{{up}}" data-root="{{root}}" data-src="{{src}}" data-branches="{{branches}}"></div>',
+  branches: 'server',
   symbolOut: '<span class="symbol symbol-out"></span>',
   siteIcons: ['github'],
   landVersion: '?v=1',
@@ -95,6 +97,7 @@ test('a record page is written from its values and the frame', async () => {
   assert.match(html, /<h1>Abc &amp; Def<\/h1>/);
   assert.match(html, /<a href="\.\.\/\.\.\/family\/">Family<\/a>/);
   assert.match(html, /data-root="abcd1234"/);
+  assert.match(html, /data-branches="server"/);
 });
 
 test('an address without the closing slash is sent to the one with it', async () => {

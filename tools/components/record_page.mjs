@@ -83,7 +83,12 @@ function recordViews(f, up, id, sid, theMap, withTree) {
 }
 
 const atlas = (f, up, id, sid) =>
-  fill(f.atlas, { up: escape(up), root: escape(id), src: escape(sid) });
+  fill(f.atlas, {
+    up: escape(up),
+    root: escape(id),
+    src: escape(sid),
+    branches: escape(f.branches),
+  });
 
 // The branch below a record, drawn by dist/components/tree/tree.js when the visitor asks for
 // it. Hidden without JavaScript; the Members list gives the same records.
