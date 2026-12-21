@@ -88,6 +88,8 @@
     mo.observe(root, { attributes: true, attributeFilter: ['class'] });
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', whenShown);
-  else whenShown();
+  // Scripts are deferred (tools/components/__init__.py), so they run before DOMContentLoaded,
+  // after the whole page is parsed; start together with the other scripts' DOMContentLoaded work.
+  if (document.readyState === 'complete') whenShown();
+  else document.addEventListener('DOMContentLoaded', whenShown);
 })();
