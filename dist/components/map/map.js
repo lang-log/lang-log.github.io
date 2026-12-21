@@ -946,7 +946,6 @@
         shown.focus();
       }
       window.addEventListener('resize', onResize);
-      if (sizeWatch) sizeWatch.observe(svg);
     }
     function close(fromHistory) {
       if (!full) return;
@@ -961,7 +960,6 @@
       });
       label(false);
       window.removeEventListener('resize', onResize);
-      if (sizeWatch) sizeWatch.disconnect();
       resize(before);
       draw();
       if (!fromHistory && viewHash(location.hash)) {
@@ -984,14 +982,6 @@
       screenScale();
       resize(boxW);
     }
-    // In the map view the list under the map (dist/components/point-list/) takes part of the
-    // window when it shows records, so the map takes the shape of what is left.
-    var sizeWatch =
-      typeof ResizeObserver === 'function'
-        ? new ResizeObserver(function () {
-            if (full) resize(boxW);
-          })
-        : null;
     fullBtn.addEventListener('click', function () {
       if (full) closeView();
       else openView(true);

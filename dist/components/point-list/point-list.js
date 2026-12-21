@@ -118,6 +118,7 @@
       list.top.textContent = '';
       list.rest.textContent = '';
       list.box.hidden = true;
+      refit(list);
       return;
     }
     Promise.all([records(list.picked, list.root), records(others, list.root)]).then(
@@ -128,6 +129,7 @@
         list.top.hidden = !mine.length;
         list.rest.textContent = '';
         list.box.hidden = false;
+        refit(list);
         let shown = 0;
         const more = () => {
           list.rest.append(...theirs.slice(shown, shown + PART).map(row));
@@ -145,6 +147,12 @@
       },
       (e) => console.error(e),
     );
+  }
+
+  // In the map view the list takes part of the window, so the map is told to take the shape
+  // of what is left, as when the window itself is resized (dist/components/map/map.js).
+  function refit(list) {
+    if (list.box.closest('.lmap-full')) window.dispatchEvent(new Event('resize'));
   }
 
   // Bring the tapped point's records into sight: the list's own top in the map view, or the
