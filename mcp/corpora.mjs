@@ -19,8 +19,32 @@ const UD_GROUP = /^UD (\d+)\.(\d+)$/;
 // A corpus id: UD_<Language>-<Treebank>@<version>, the language with "_" for spaces.
 const CORPUS_ID = /^UD_([^-@]+)-([^@]+)@(.+)$/;
 const LICENSE_LINE = /^License:\s*(.+?)\s*$/m;
+// How Grew-match draws a matching sentence; a search needs it. These are the page's own defaults.
+const DISPLAY = {
+  lemma: true,
+  upos: true,
+  xpos: false,
+  features: true,
+  tf_wf: false,
+  order: 'init',
+  context: false,
+  pid: true,
+};
+
+// The matched words in Grew-match's HTML of a sentence.
+const HIGHLIGHT = /<span class="highlight">(.*?)<\/span>/g;
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
 
 export class CorpusError extends Error {}
+
+// Grew-match sends sentence text HTML-escaped; give it back as plain text.
+export function plainText(html) {
+  return html.replace(/<[^>]*>/g, '').replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (entity, name) => {
+    if (name[0] !== '#') return ENTITIES[name] ?? entity;
+    const code = name[1] === 'x' ? parseInt(name.slice(2), 16) : Number(name.slice(1));
+    return String.fromCodePoint(code);
+  });
+}
 
 export function corpusUrl(corpus, request) {
   const url = new URL(GREW_PAGE);
@@ -99,7 +123,12 @@ export function createGrew({ post, getText }) {
 
   // Up to `limit` matching sentences of one corpus, and whether the search saw the whole corpus.
   async function sentences(corpus, request, limit) {
-    const found = await call('search', { corpus: corpus.id, request, clust: { dim: 0 } });
+    const found = await call('search', {
+      corpus: corpus.id,
+      request,
+      display: DISPLAY,
+      clust: { dim: 0 },
+    });
     if (!found.nb_solutions) return { complete: found.status === 'complete', items: [] };
     const more = await call('more_results', {
       uuid: found.uuid,
@@ -109,7 +138,12 @@ export function createGrew({ post, getText }) {
     const items = (more.items || []).slice(0, limit).map((item) => {
       const meta = Array.isArray(item.meta) ? item.meta : [];
       const text = meta.find((m) => m.key === 'text');
-      return { sent_id: item.sent_id, text: text ? text.value : null };
+      const html = typeof item.sentence === 'string' ? item.sentence : '';
+      return {
+        sent_id: item.sent_id,
+        text: text ? plainText(text.value) : plainText(html).trim() || null,
+        matched: [...html.matchAll(HIGHLIGHT)].map((m) => plainText(m[1])),
+      };
     });
     return { complete: found.status === 'complete', items };
   }

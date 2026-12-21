@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { CORPUS_LIST, GREW_SERVER, createGrew, udCorpora } from './corpora.mjs';
+import { CORPUS_LIST, GREW_SERVER, createGrew, plainText, udCorpora } from './corpora.mjs';
 import { ENDPOINT, SITE, createReader, fold, key, respond, words } from './worker.mjs';
 
 const cases = JSON.parse(fs.readFileSync(new URL('fold-cases.json', import.meta.url), 'utf-8'));
@@ -276,6 +276,7 @@ function fakeGrew() {
       const n = matches[body.corpus] || 0;
       if (url.endsWith('count')) return { status: 'OK', data: { nb_solutions: n } };
       if (url.endsWith('search')) {
+        assert.ok(body.display, 'Grew-match refuses a search without "display"');
         return {
           status: 'OK',
           data: { nb_solutions: n, status: 'complete', uuid: body.corpus, cluster_single: [] },
@@ -283,6 +284,7 @@ function fakeGrew() {
       }
       const items = Array.from({ length: matches[body.uuid] }, (_, i) => ({
         sent_id: `${body.uuid}-${i}`,
+        sentence: `Sentence <span class="highlight">w${i}</span> &#39;x&#39;`,
         meta: [{ key: 'text', value: `Sentence ${i}` }],
       }));
       return { status: 'OK', data: { items } };
@@ -290,6 +292,13 @@ function fakeGrew() {
   });
   return { grew, posts };
 }
+
+test('turns Grew-match HTML into plain text', () => {
+  assert.equal(
+    plainText('<b>&#39;a&#39; &amp; &#x4E00; &lt;b&gt; &nbsp;</b>'),
+    "'a' & 一 <b> &nbsp;",
+  );
+});
 
 test('reads the newest UD release from the corpus list', () => {
   const corpora = udCorpora(corpusList);
@@ -349,6 +358,7 @@ test('counts matches in each corpus and shows sentences up to the limit', async 
       ['UD_Russian-SynTagRus@2.19', 'Sentence 0'],
     ],
   );
+  assert.deepEqual(result.examples[1].matched, ['w1']);
   assert.equal(new URL(result.corpora[0].url).searchParams.get('request'), request);
   // The corpora are asked one after another.
   assert.deepEqual(
