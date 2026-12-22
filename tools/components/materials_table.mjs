@@ -1,9 +1,10 @@
 // The Languoid materials table of the record pages: one row per kind of material, each holding
 // the links to the sites that offer it (the owner's request). The rows are what a material is,
 // so every link sits in one row only: data (anything that records or collects the language),
-// models (trained models) and software (code, tools, apps). The models row holds the Hugging
-// Face model list (hf_models.mjs), which needs JavaScript; dist/components/record-page/
-// record-page.js fills it.
+// models (trained models) and software (code, tools, apps). The models row holds the OCR
+// models for the record's scripts and language, then the Hugging Face model list
+// (hf_models.mjs), which needs JavaScript; dist/components/record-page/record-page.js fills it.
+// The software row starts with the OCR programs made for the record's scripts.
 //
 // Only links to pages that exist are written: a site keyed by language code is linked only when
 // the record has an ISO 639-3 code, and Universal Dependencies only for the languages in
@@ -81,9 +82,16 @@ function dataLinks({ name, iso, iso1, ud }, icons) {
   return links;
 }
 
-// Code, tools, apps and demos, found by the record's name.
-function softwareLinks(name, icons) {
+// OCR links, each [address, text, site] (ocr() in tools/build_paths.py).
+function ocrLinks(links, icons) {
+  return links.map(([url, text, site]) => siteLink(url, text, site, icons));
+}
+
+// Code, tools, apps and demos, found by the record's name, after the OCR programs made for the
+// record's scripts.
+function softwareLinks(name, ocr, icons) {
   return [
+    ...ocrLinks(ocr, icons),
     siteLink(
       'https://github.com/search?' + query({ q: `"${name}"`, type: 'repositories' }),
       'GitHub',
@@ -100,16 +108,17 @@ function softwareLinks(name, icons) {
 }
 
 // The table for a record: `m` holds its name, level, ISO 639-3 code (iso), ISO 639-1 code
-// (iso1) and Universal Dependencies code (ud), each "" when it has none; `icons` are the sites
-// with an icon.
+// (iso1) and Universal Dependencies code (ud), each "" when it has none, and its OCR links
+// (ocr: models and software); `icons` are the sites with an icon.
 export function materialsTable(m, icons) {
   // The same records the model list looks up by code (codesFor() in
   // dist/components/hf-models/hf-models.js); the others are searched by name.
   const coded = m.level === 'language' || m.level === 'dialect';
   const codes = coded ? m : { name: m.name, iso: '', iso1: '', ud: '' };
+  const ocr = coded ? m.ocr : { models: [], software: [] };
   return factsTable([
     ['Data', dataLinks(codes, icons).join(' · ')],
-    ['Models', hfHtml(m.name, m.level, m.iso)],
-    ['Software', softwareLinks(m.name, icons).join(' · ')],
+    ['Models', ocrLinks(ocr.models, icons).join(' · ') + hfHtml(m.name, m.level, m.iso)],
+    ['Software', softwareLinks(m.name, ocr.software, icons).join(' · ')],
   ]);
 }
