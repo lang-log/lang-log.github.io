@@ -1,23 +1,78 @@
-// Lang Log's MCP server: a Cloudflare Worker that answers MCP tool calls by reading the
-// read-only API, the static JSON files under https://lang-log.com/api/v1/ (docs/api.md,
-// written by tools/build_api.py). It keeps no data of its own and writes nothing.
-// Transport: MCP Streamable HTTP, stateless, one JSON response per POST (docs/mcp.md).
+// Lang Log's MCP server: a Cloudflare Worker that speaks the Model Context Protocol over Streamable
+// HTTP, statelessly, one JSON answer per POST (docs/mcp.md). This file is the protocol only: which
+// versions it speaks, the checks every request gets, and the dispatch to the tools, resources and
+// prompts of mcp/langlog.mjs (Lang Log's own data) and mcp/corpora.mjs (corpus searches). It keeps
+// no data of its own and writes nothing.
+//
+// It serves both eras of the protocol: the current one (2026-07-28), where every request carries
+// its version and the client's capabilities in `_meta` and there is no handshake, and the earlier
+// versions that start with `initialize`. Clients of either era work without being told.
 
-export const SITE = 'https://lang-log.com/';
-const INDEX = 'api/v1/index.json';
+import { ToolError } from './args.mjs';
+import {
+  CORPUS_PROMPTS,
+  CORPUS_TOOLS,
+  CorpusError,
+  createGrew,
+  languageNames,
+} from './corpora.mjs';
+import {
+  INDEX,
+  LANGLOG_TOOLS,
+  RESOURCES,
+  RESOURCE_TEMPLATES,
+  createReader,
+  fold,
+  readResource,
+  resolve,
+} from './langlog.mjs';
+
 export const ENDPOINT = '/mcp';
-// Protocol versions this server speaks, newest first; a client asking for another gets the newest.
-const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
-const SERVER_INFO = { name: 'lang-log', title: 'Lang Log', version: '1.0.0' };
+// Versions with per-request metadata, newest first.
+export const MODERN_VERSIONS = ['2026-07-28'];
+// Versions that start with an `initialize` handshake, newest first.
+export const LEGACY_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
+const SUPPORTED_VERSIONS = [...MODERN_VERSIONS, ...LEGACY_VERSIONS];
+// A request of 2025-03-26 has no version header; the transport spec allows assuming that version.
+const HEADERLESS_VERSION = '2025-03-26';
+const META = 'io.modelcontextprotocol/';
+const SERVER_INFO = { name: 'lang-log', title: 'Lang Log', version: '2.0.0' };
+
+// Every tool, resource and prompt, in a fixed order (the spec asks for a deterministic list).
+const TOOLS = [...LANGLOG_TOOLS, ...CORPUS_TOOLS];
+const PROMPTS = CORPUS_PROMPTS;
+
+const INSTRUCTIONS =
+  'Lang Log is an atlas of the languages, language families, sign languages and writing systems ' +
+  'of the world. Its tools answer four kinds of question, each with a tool that finds and a tool ' +
+  'that gives detail or counts: languages and families (search_languoids, get_languoid), sign ' +
+  'languages and writing systems (search_signs_and_scripts, get_sign_or_script), typological ' +
+  'features (list_features, find_by_feature), and real usage in corpora (find_corpora, ' +
+  'query_corpus). Cite the url and the license given with every result.';
+
+// How long a client may keep a list or a read result, in milliseconds. The lists change only
+// when this server is deployed again; the data follows the site, which fetchText() caches for
+// DATA_TTL_S seconds.
+const LIST_TTL_MS = 3600000;
+const DATA_TTL_S = 600;
+const DATA_TTL_MS = DATA_TTL_S * 1000;
 // Largest request body read, in bytes: a tool call is a few hundred bytes.
 const MAX_BODY_BYTES = 16384;
-// Files kept in memory per Worker instance, so repeated calls fetch less.
-const CACHE_ENTRIES = 64;
-// Results per call: DEFAULT_LIMIT unless the caller asks for fewer or more, never above MAX_LIMIT
-// (find_by_feature reads one record file per result, and a Worker may make 50 fetches per call).
-const DEFAULT_LIMIT = 10;
-const MAX_LIMIT = 25;
-const DOMAINS = ['sign', 'scripts'];
+// Values per completion answer (the spec's limit).
+const MAX_COMPLETIONS = 100;
+// Longest wait for Grew-match, in milliseconds; a search of a large treebank takes seconds.
+const GREW_TIMEOUT_MS = 30000;
+
+// JSON-RPC and MCP error codes.
+const PARSE_ERROR = -32700;
+const INVALID_REQUEST = -32600;
+const METHOD_NOT_FOUND = -32601;
+const INVALID_PARAMS = -32602;
+const INTERNAL_ERROR = -32603;
+const HEADER_MISMATCH = -32020;
+const UNSUPPORTED_VERSION = -32022;
+// Resource not found before 2026-07-28; INVALID_PARAMS since.
+const LEGACY_RESOURCE_NOT_FOUND = -32002;
 
 const HEADERS = {
   'X-Content-Type-Options': 'nosniff',
@@ -25,363 +80,235 @@ const HEADERS = {
   'Referrer-Policy': 'no-referrer',
 };
 
-// Text folding and word keys: the same rules as fold(), words() and key() in tools/build_api.py
-// (both are checked against mcp/fold-cases.json).
-export function fold(text) {
-  return text.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase();
+// A protocol error: its JSON-RPC code and the HTTP status it is sent with.
+class RpcError extends Error {
+  constructor(code, message, { status = 200, data } = {}) {
+    super(message);
+    this.code = code;
+    this.status = status;
+    this.data = data;
+  }
 }
 
-export function words(text) {
-  return fold(text).match(/[\p{L}\p{N}]+/gu) || [];
-}
+const cacheable = (result, ttlMs) => ({ ...result, ttlMs, cacheScope: 'public' });
 
-export function key(text, chars) {
-  return Array.from(fold(text))
-    .slice(0, chars)
-    .map((c) => c.codePointAt(0).toString(16))
-    .join('-');
-}
-
-class ToolError extends Error {}
-
-export function createReader(fetchText) {
-  const cache = new Map();
-  return async function read(path) {
-    if (cache.has(path)) return cache.get(path);
-    const text = await fetchText(SITE + path);
-    const value = text === null ? null : JSON.parse(text);
-    if (cache.size >= CACHE_ENTRIES) cache.delete(cache.keys().next().value);
-    cache.set(path, value);
-    return value;
+function listTools() {
+  return {
+    tools: TOOLS.map(({ name, title, description, inputSchema, outputSchema, annotations }) => ({
+      name,
+      title,
+      description,
+      inputSchema,
+      outputSchema,
+      annotations,
+    })),
   };
 }
 
-const fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, name) => values[name]);
-const pageUrl = (path) => SITE + path + '/';
-const limitOf = (value) =>
-  Math.min(MAX_LIMIT, Math.max(1, Number.isInteger(value) ? value : DEFAULT_LIMIT));
-
-function need(args, name) {
-  const value = args[name];
-  if (typeof value !== 'string' || !value.trim()) throw new ToolError(`"${name}" is required`);
-  return value.trim();
+function listPrompts() {
+  return {
+    prompts: PROMPTS.map(({ name, title, description, arguments: args }) => ({
+      name,
+      title,
+      description,
+      arguments: args,
+    })),
+  };
 }
 
-function citeSources(index, ids) {
-  return Object.fromEntries(
-    ids.filter((id) => index.sources[id]).map((id) => [id, index.sources[id]]),
-  );
-}
-
-async function recordOf(read, index, id) {
-  const group = await read(fill(index.records, { key: key(id, index.key_chars) }));
-  return group && Object.hasOwn(group, id) ? { id, ...group[id] } : null;
-}
-
-async function searchRows(read, index, query) {
-  const terms = words(query).filter((w) => Array.from(w).length >= index.key_chars);
-  if (!terms.length) {
-    throw new ToolError(`"query" needs a word of at least ${index.key_chars} letters`);
+async function callTool(params, ctx) {
+  const tool = TOOLS.find((t) => t.name === params.name);
+  if (!tool) throw new RpcError(INVALID_PARAMS, `Unknown tool: ${params.name}`);
+  const args = params.arguments && typeof params.arguments === 'object' ? params.arguments : {};
+  try {
+    const result = await tool.run(args, ctx);
+    return {
+      content: [{ type: 'text', text: JSON.stringify(result) }, ...(tool.links?.(result) || [])],
+      structuredContent: result,
+    };
+  } catch (error) {
+    // A mistake the caller can fix goes back to the model as a result it can read.
+    if (!(error instanceof ToolError)) throw error;
+    return { content: [{ type: 'text', text: error.message }], isError: true };
   }
-  const rows = (await read(fill(index.search, { key: key(terms[0], index.key_chars) }))) || [];
-  const at = Object.fromEntries(index.search_fields.map((f, i) => [f, i]));
-  return rows
-    .map((row) => Object.fromEntries(index.search_fields.map((f) => [f, row[at[f]]])))
-    .filter((row) => {
-      const have = row.text.split(' ');
-      return terms.every((t) => have.some((w) => w.startsWith(t)));
+}
+
+async function readOne(params, ctx, era) {
+  const uri = typeof params.uri === 'string' ? params.uri : '';
+  const notFound = (message) =>
+    new RpcError(era === 'modern' ? INVALID_PARAMS : LEGACY_RESOURCE_NOT_FOUND, message, {
+      data: { uri },
     });
+  let data;
+  try {
+    data = await readResource(uri, ctx);
+  } catch (error) {
+    if (error instanceof ToolError) throw notFound(error.message);
+    throw error;
+  }
+  if (data === null || data === undefined) throw notFound(`Resource not found: ${uri}`);
+  return { contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(data) }] };
 }
 
-function rank(row, query) {
-  const name = fold(row.name);
-  const q = fold(query.trim());
-  if (name === q || row.id === q || row.iso === q) return 0;
-  if (name.startsWith(q)) return 1;
-  return 2;
+function getPrompt(params) {
+  const prompt = PROMPTS.find((p) => p.name === params.name);
+  if (!prompt) throw new RpcError(INVALID_PARAMS, `Unknown prompt: ${params.name}`);
+  const args = params.arguments && typeof params.arguments === 'object' ? params.arguments : {};
+  for (const a of prompt.arguments) {
+    if (a.required && (typeof args[a.name] !== 'string' || !args[a.name].trim())) {
+      throw new RpcError(INVALID_PARAMS, `Missing argument "${a.name}" for ${prompt.name}`);
+    }
+  }
+  return { description: prompt.description, messages: prompt.messages(args) };
 }
 
-async function resolve(read, index, id) {
-  const record = await recordOf(read, index, id);
-  if (record) return record;
-  // An ISO 639-3 code: the records whose code it is (the API has no file keyed by ISO codes).
-  if (/^[a-z]{3}$/.test(id)) {
-    const rows = (await searchRows(read, index, id)).filter((row) => row.iso === id);
-    if (rows.length === 1) return recordOf(read, index, rows[0].id);
-    if (rows.length > 1) {
-      throw new ToolError(
-        `"${id}" is the ISO 639-3 code of several records: ` + rows.map((r) => r.id).join(', '),
+// Completion of prompt arguments: the UD language names for corpus_evidence's "language".
+async function complete(params, ctx) {
+  const { ref = {}, argument = {} } = params;
+  let names = [];
+  if (ref.type === 'ref/prompt' && ref.name === 'corpus_evidence' && argument.name === 'language') {
+    const typed = fold(String(argument.value || ''));
+    names = (await languageNames(ctx.grew)).filter((n) => fold(n).startsWith(typed));
+  }
+  return {
+    completion: {
+      values: names.slice(0, MAX_COMPLETIONS),
+      total: names.length,
+      hasMore: names.length > MAX_COMPLETIONS,
+    },
+  };
+}
+
+function capabilities(era) {
+  const listChanged = era === 'legacy' ? { listChanged: false } : {};
+  return {
+    tools: { ...listChanged },
+    resources: { ...listChanged },
+    prompts: { ...listChanged },
+    completions: {},
+  };
+}
+
+// The answer to one request, as a JSON-RPC result. `era` is "modern" or "legacy".
+export async function handle(message, ctx, era) {
+  const { method, params = {} } = message;
+  switch (method) {
+    case 'initialize': {
+      const asked = params.protocolVersion;
+      return {
+        protocolVersion: LEGACY_VERSIONS.includes(asked) ? asked : LEGACY_VERSIONS[0],
+        capabilities: capabilities('legacy'),
+        serverInfo: SERVER_INFO,
+        instructions: INSTRUCTIONS,
+      };
+    }
+    case 'server/discover':
+      return cacheable(
+        {
+          supportedVersions: SUPPORTED_VERSIONS,
+          capabilities: capabilities('modern'),
+          instructions: INSTRUCTIONS,
+        },
+        LIST_TTL_MS,
       );
-    }
+    case 'ping':
+      return {};
+    case 'tools/list':
+      return cacheable(listTools(), LIST_TTL_MS);
+    case 'tools/call':
+      return callTool(params, ctx);
+    case 'resources/list':
+      return cacheable({ resources: RESOURCES }, LIST_TTL_MS);
+    case 'resources/templates/list':
+      return cacheable({ resourceTemplates: RESOURCE_TEMPLATES }, LIST_TTL_MS);
+    case 'resources/read':
+      return cacheable(await readOne(params, ctx, era), DATA_TTL_MS);
+    case 'prompts/list':
+      return cacheable(listPrompts(), LIST_TTL_MS);
+    case 'prompts/get':
+      return getPrompt(params);
+    case 'completion/complete':
+      return complete(params, ctx);
+    default:
+      // A modern server answers an unknown method with HTTP 404.
+      throw new RpcError(METHOD_NOT_FOUND, `Method not found: ${method}`, {
+        status: era === 'modern' ? 404 : 200,
+      });
   }
-  throw new ToolError(`No record with the id "${id}"`);
 }
 
-export const TOOLS = [
-  {
-    name: 'search_languoids',
-    title: 'Search languages and families',
-    description:
-      'Find languages, dialects and families by name, alternative name, Glottocode or ISO 639-3 code. ' +
-      'Every word of the query must start a word of a recorded name.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        query: { type: 'string', description: 'Names or codes, such as "Basque" or "jpn"' },
-        limit: { type: 'integer', minimum: 1, maximum: MAX_LIMIT },
-      },
-      required: ['query'],
-    },
-    async run(read, index, args) {
-      const query = need(args, 'query');
-      const rows = await searchRows(read, index, query);
-      rows.sort((a, b) => rank(a, query) - rank(b, query) || a.name.localeCompare(b.name));
-      return {
-        total: rows.length,
-        results: rows.slice(0, limitOf(args.limit)).map((r) => ({
-          id: r.id,
-          name: r.name,
-          level: r.level,
-          family: r.family,
-          iso639_3: r.iso,
-          url: pageUrl(r.path),
-        })),
-      };
-    },
-  },
-  {
-    name: 'get_languoid',
-    title: 'Get one language or family',
-    description:
-      'Everything Lang Log holds about one record (classification, codes, location, features, ' +
-      'speakers, endangerment, phonemes and more), every value with its source, and the licenses of those sources.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        id: {
-          type: 'string',
-          description: 'A Glottocode ("basq1248"), a source id ("wals:dab") or an ISO 639-3 code',
-        },
-      },
-      required: ['id'],
-    },
-    async run(read, index, args) {
-      const record = await resolve(read, index, need(args, 'id'));
-      const languoid = await read(fill(index.languoid, { path: record.path }));
-      return {
-        url: pageUrl(record.path),
-        languoid,
-        sources: citeSources(index, Object.keys(languoid.sources || {})),
-      };
-    },
-  },
-  {
-    name: 'get_lineage',
-    title: 'Get the place of a record in the tree',
-    description:
-      'The ancestors of a record (root first) and its direct children, as its page on Lang Log shows them.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        id: { type: 'string', description: 'A Glottocode, a source id or an ISO 639-3 code' },
-      },
-      required: ['id'],
-    },
-    async run(read, index, args) {
-      const record = await resolve(read, index, need(args, 'id'));
-      return {
-        id: record.id,
-        name: record.name,
-        url: pageUrl(record.path),
-        ancestors: record.ancestors.map(([id, name]) => ({ id, name })),
-        children: record.children.map(([id, name, level]) => ({ id, name, level })),
-      };
-    },
-  },
-  {
-    name: 'list_features',
-    title: 'List the typological features',
-    description:
-      'Lang Log features (word order, phonology and more) with their values and the number of records per value.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        area: {
-          type: 'string',
-          description: 'Only the features of this area, such as "Word Order"',
-        },
-      },
-    },
-    async run(read, index, args) {
-      const catalogue = await read(index.features);
-      const area = typeof args.area === 'string' ? fold(args.area.trim()) : '';
-      const features = catalogue.features.filter((f) => !area || fold(f.area) === area);
-      return {
-        features: features.map((f) => ({
-          id: f.id,
-          name: f.name.en,
-          area: f.area,
-          values: f.values.map((v) => ({ id: v.id, name: v.name.en, count: f.counts[v.id] || 0 })),
-          sources: f.mappings.map((m) => ({ source: m.source, feature: m.feature, url: m.url })),
-        })),
-        sources: citeSources(index, [
-          ...new Set(features.flatMap((f) => f.mappings.map((m) => m.source))),
-        ]),
-      };
-    },
-  },
-  {
-    name: 'find_by_feature',
-    title: 'Find records by a feature value',
-    description:
-      'The records that have a feature, or one of the given values of it (ids from list_features).',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        feature: {
-          type: 'string',
-          description: 'A feature id, such as "order-of-subject-object-and-verb"',
-        },
-        values: {
-          type: 'array',
-          items: { type: 'string' },
-          description: 'Value ids, such as ["sov"]',
-        },
-        limit: { type: 'integer', minimum: 1, maximum: MAX_LIMIT },
-      },
-      required: ['feature'],
-    },
-    async run(read, index, args) {
-      const id = need(args, 'feature');
-      if (!/^[a-z0-9-]+$/.test(id)) throw new ToolError(`No feature with the id "${id}"`);
-      const feature = await read(fill(index.feature, { id }));
-      if (!feature) throw new ToolError(`No feature with the id "${id}"`);
-      const wanted = Array.isArray(args.values) && args.values.length ? new Set(args.values) : null;
-      const rows = feature.languoids.filter(([, value]) => !wanted || wanted.has(value));
-      const results = [];
-      for (const [rid, value] of rows.slice(0, limitOf(args.limit))) {
-        const record = await recordOf(read, index, rid);
-        if (record) results.push({ id: rid, name: record.name, value, url: pageUrl(record.path) });
-      }
-      return {
-        feature: id,
-        total: rows.length,
-        results,
-        sources: citeSources(
-          index,
-          feature.mappings.map((m) => m.source),
-        ),
-      };
-    },
-  },
-  {
-    name: 'search_signs_and_scripts',
-    title: 'Search sign languages and writing systems',
-    description: 'Find sign languages or writing systems by any of their recorded names.',
-    inputSchema: {
-      type: 'object',
-      properties: {
-        query: { type: 'string' },
-        domain: {
-          type: 'string',
-          enum: DOMAINS,
-          description: 'Only sign languages or only writing systems',
-        },
-        limit: { type: 'integer', minimum: 1, maximum: MAX_LIMIT },
-      },
-      required: ['query'],
-    },
-    async run(read, index, args) {
-      const terms = words(need(args, 'query'));
-      const data = await read(index.signs_and_scripts);
-      const hits = Object.values(data.nodes).filter((n) => {
-        if (args.domain && n.domain !== args.domain) return false;
-        const text = words([n.name, ...n.aliases.map((a) => a.text), n.iso || ''].join(' '));
-        return terms.every((t) => text.some((w) => w.startsWith(t)));
-      });
-      return {
-        total: hits.length,
-        results: hits.slice(0, limitOf(args.limit)).map((n) => ({
-          id: n.id,
-          name: n.name,
-          domain: n.domain,
-          url: signUrl(n),
-        })),
-      };
-    },
-  },
-  {
-    name: 'get_sign_or_script',
-    title: 'Get one sign language or writing system',
-    description: 'One sign language or writing system with its names, codes, area and sources.',
-    inputSchema: {
-      type: 'object',
-      properties: { domain: { type: 'string', enum: DOMAINS }, id: { type: 'string' } },
-      required: ['domain', 'id'],
-    },
-    async run(read, index, args) {
-      const data = await read(index.signs_and_scripts);
-      const id = need(args, 'id');
-      const node = Object.hasOwn(data.nodes, id) ? data.nodes[id] : null;
-      if (!node || node.domain !== args.domain)
-        throw new ToolError(`No ${args.domain} record "${id}"`);
-      const ids = [...new Set([...node.sources, ...node.aliases.map((a) => a.provider)])];
-      return {
-        url: signUrl(node),
-        record: node,
-        sources: Object.fromEntries(
-          ids.filter((s) => data.sources[s]).map((s) => [s, data.sources[s]]),
-        ),
-      };
-    },
-  },
-];
+// Methods whose request names its target, mirrored in the Mcp-Name header.
+const NAMED = { 'tools/call': 'name', 'resources/read': 'uri', 'prompts/get': 'name' };
+const BASE64_SENTINEL = /^=\?base64\?(.*)\?=$/;
 
-function signUrl(node) {
-  return `${SITE}record.html?domain=${node.domain}&id=${encodeURIComponent(node.id)}`;
+function headerValue(value) {
+  const m = value === null ? null : BASE64_SENTINEL.exec(value);
+  if (!m) return value;
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(
+      Uint8Array.from(atob(m[1]), (c) => c.charCodeAt(0)),
+    );
+  } catch {
+    return undefined;
+  }
 }
 
-const reply = (id, result) => ({ jsonrpc: '2.0', id, result });
-const failure = (id, code, message) => ({ jsonrpc: '2.0', id, error: { code, message } });
+function mismatch(text) {
+  return new RpcError(HEADER_MISMATCH, `Header mismatch: ${text}`, { status: 400 });
+}
 
-export async function handle(message, read) {
-  const { id, method, params = {} } = message;
-  if (method === 'initialize') {
-    const asked = params.protocolVersion;
-    return reply(id, {
-      protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
-      capabilities: { tools: { listChanged: false } },
-      serverInfo: SERVER_INFO,
-    });
-  }
-  if (method === 'ping') return reply(id, {});
-  if (method === 'tools/list') {
-    return reply(id, {
-      tools: TOOLS.map(({ name, title, description, inputSchema }) => ({
-        name,
-        title,
-        description,
-        inputSchema,
-        annotations: { readOnlyHint: true, openWorldHint: false },
-      })),
-    });
-  }
-  if (method === 'tools/call') {
-    const tool = TOOLS.find((t) => t.name === params.name);
-    if (!tool) return failure(id, -32602, `Unknown tool: ${params.name}`);
-    try {
-      const index = await read(INDEX);
-      const result = await tool.run(read, index, params.arguments || {});
-      return reply(id, {
-        content: [{ type: 'text', text: JSON.stringify(result) }],
-        structuredContent: result,
+// Which era a request belongs to, after the checks the current spec asks of a modern request:
+// the version and capabilities in `_meta`, and the headers that mirror the body.
+function eraOf(message, headers) {
+  const meta = (message.params && message.params._meta) || {};
+  const version = meta[`${META}protocolVersion`];
+  const header = headers.get('MCP-Protocol-Version');
+  if (version === undefined) {
+    // An earlier client: the handshake and the methods after it.
+    if (message.method === 'server/discover') {
+      throw new RpcError(INVALID_PARAMS, `server/discover needs _meta "${META}protocolVersion"`, {
+        status: 400,
       });
-    } catch (error) {
-      if (!(error instanceof ToolError)) throw error;
-      return reply(id, { content: [{ type: 'text', text: error.message }], isError: true });
+    }
+    if (header !== null && MODERN_VERSIONS.includes(header)) {
+      throw new RpcError(INVALID_PARAMS, `Missing _meta "${META}protocolVersion"`, {
+        status: 400,
+      });
+    }
+    const asked = header === null ? HEADERLESS_VERSION : header;
+    if (message.method !== 'initialize' && !LEGACY_VERSIONS.includes(asked)) {
+      throw new RpcError(UNSUPPORTED_VERSION, 'Unsupported protocol version', {
+        status: 400,
+        data: { supported: SUPPORTED_VERSIONS, requested: asked },
+      });
+    }
+    return 'legacy';
+  }
+  if (header !== version) {
+    throw mismatch(`MCP-Protocol-Version header ${JSON.stringify(header)} is not "${version}"`);
+  }
+  if (!MODERN_VERSIONS.includes(version)) {
+    throw new RpcError(UNSUPPORTED_VERSION, 'Unsupported protocol version', {
+      status: 400,
+      data: { supported: SUPPORTED_VERSIONS, requested: version },
+    });
+  }
+  if (headers.get('Mcp-Method') !== message.method) {
+    throw mismatch(`Mcp-Method header is not "${message.method}"`);
+  }
+  if (Object.hasOwn(NAMED, message.method)) {
+    const body = message.params[NAMED[message.method]];
+    if (headerValue(headers.get('Mcp-Name')) !== body) {
+      throw mismatch(`Mcp-Name header is not ${JSON.stringify(body)}`);
     }
   }
-  return failure(id, -32601, `Method not found: ${method}`);
+  const caps = meta[`${META}clientCapabilities`];
+  if (!caps || typeof caps !== 'object' || Array.isArray(caps)) {
+    throw new RpcError(INVALID_PARAMS, `Missing _meta "${META}clientCapabilities"`, {
+      status: 400,
+    });
+  }
+  return 'modern';
 }
 
 function json(body, status = 200) {
@@ -391,22 +318,64 @@ function json(body, status = 200) {
   });
 }
 
+const failure = (id, error) => ({
+  jsonrpc: '2.0',
+  id,
+  error: {
+    code: error.code,
+    message: error.message,
+    ...(error.data === undefined ? {} : { data: error.data }),
+  },
+});
+
 async function fetchText(url) {
-  const response = await fetch(url, { cf: { cacheTtl: 600, cacheEverything: true } });
+  const response = await fetch(url, { cf: { cacheTtl: DATA_TTL_S, cacheEverything: true } });
   if (response.status === 404) return null;
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
   return response.text();
 }
 
-const read = createReader(fetchText);
+// Grew-match's answers; a server that does not answer becomes a tool error, not a crash.
+async function postJson(url, body) {
+  let response;
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(GREW_TIMEOUT_MS),
+    });
+  } catch {
+    throw new CorpusError('Grew-match did not answer; try again later');
+  }
+  if (!response.ok) throw new CorpusError(`Grew-match answered HTTP ${response.status}`);
+  return response.json();
+}
 
-export async function respond(request, readFile = read) {
+const defaultRead = createReader(fetchText);
+const defaultGrew = createGrew({ post: postJson, getText: fetchText });
+
+// What the tools, resources and prompts are given to read with.
+function contextOf(read, grew) {
+  const index = () => read(INDEX);
+  return {
+    read,
+    index,
+    grew,
+    nameOf: async (id) => (await resolve(read, await index(), id)).name,
+  };
+}
+
+export async function respond(request, read = defaultRead, grew = defaultGrew) {
   const url = new URL(request.url);
-  if (url.pathname !== ENDPOINT)
+  if (url.pathname !== ENDPOINT) {
     return new Response('Not found', { status: 404, headers: HEADERS });
+  }
   // No web page calls this server, so a request from a browser page (with an Origin) is refused:
   // the MCP spec's guard against DNS rebinding.
-  if (request.headers.has('Origin')) return json(failure(null, -32600, 'Origin not allowed'), 403);
+  if (request.headers.has('Origin')) {
+    return json(failure(null, new RpcError(INVALID_REQUEST, 'Origin not allowed')), 403);
+  }
   if (request.method !== 'POST') {
     return new Response('Method not allowed', {
       status: 405,
@@ -414,12 +383,14 @@ export async function respond(request, readFile = read) {
     });
   }
   const body = await request.text();
-  if (body.length > MAX_BODY_BYTES) return json(failure(null, -32600, 'Request too large'), 413);
+  if (body.length > MAX_BODY_BYTES) {
+    return json(failure(null, new RpcError(INVALID_REQUEST, 'Request too large')), 413);
+  }
   let message;
   try {
     message = JSON.parse(body);
   } catch {
-    return json(failure(null, -32700, 'Parse error'), 400);
+    return json(failure(null, new RpcError(PARSE_ERROR, 'Parse error')), 400);
   }
   if (
     !message ||
@@ -427,16 +398,32 @@ export async function respond(request, readFile = read) {
     Array.isArray(message) ||
     message.jsonrpc !== '2.0'
   ) {
-    return json(failure(null, -32600, 'Invalid request'), 400);
+    return json(failure(null, new RpcError(INVALID_REQUEST, 'Invalid request')), 400);
   }
   // Notifications and responses need no answer.
   if (!('method' in message) || !('id' in message)) {
     return new Response(null, { status: 202, headers: HEADERS });
   }
+  if (message.params !== undefined && (typeof message.params !== 'object' || !message.params)) {
+    return json(failure(message.id, new RpcError(INVALID_REQUEST, 'Invalid params')), 400);
+  }
   try {
-    return json(await handle(message, readFile));
-  } catch {
-    return json(failure(message.id, -32603, 'Lang Log data could not be read'), 500);
+    const era = eraOf(message, request.headers);
+    let result = await handle(message, contextOf(read, grew), era);
+    if (era === 'modern') {
+      result = {
+        resultType: 'complete',
+        ...result,
+        _meta: { [`${META}serverInfo`]: SERVER_INFO },
+      };
+    }
+    return json({ jsonrpc: '2.0', id: message.id, result });
+  } catch (error) {
+    if (error instanceof RpcError) return json(failure(message.id, error), error.status);
+    return json(
+      failure(message.id, new RpcError(INTERNAL_ERROR, 'Lang Log data could not be read')),
+      500,
+    );
   }
 }
 

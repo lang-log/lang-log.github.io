@@ -1,6 +1,7 @@
-# Deploys the MCP server (mcp/worker.mjs, docs/mcp.md) to Cloudflare Workers as the Worker
-# "lang-log-mcp", when it changes on main and by hand. It uploads the one file with the Cloudflare
-# API (mcp/metadata.json gives the entry module and the compatibility date); no npm package runs.
+# Deploys the MCP server (mcp/worker.mjs and the modules it imports, docs/mcp.md) to Cloudflare Workers
+# as the Worker "lang-log-mcp", when it changes on main and by hand. It uploads the modules with the
+# Cloudflare API (mcp/metadata.json gives the entry module and the compatibility date); no npm
+# package runs.
 # The address https://mcp.lang-log.com/mcp is the Worker's custom domain, which the owner attached
 # once in the Cloudflare dashboard, so the token needs no zone permission.
 name: mcp
@@ -53,5 +54,8 @@ jobs:
             -H "Authorization: Bearer $CLOUDFLARE_WORKERS_TOKEN" \
             -F "metadata=@mcp/metadata.json;type=application/json" \
             -F "worker.mjs=@mcp/worker.mjs;type=application/javascript+module" \
+            -F "args.mjs=@mcp/args.mjs;type=application/javascript+module" \
+            -F "langlog.mjs=@mcp/langlog.mjs;type=application/javascript+module" \
+            -F "corpora.mjs=@mcp/corpora.mjs;type=application/javascript+module" \
             -o upload.json || { cat upload.json; exit 1; }
           python3 -c "import json, sys; r = json.load(open('upload.json')); sys.exit(0 if r['success'] else r['errors'])"
