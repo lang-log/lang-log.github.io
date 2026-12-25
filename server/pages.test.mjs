@@ -51,7 +51,14 @@ const RECORD = {
   vitality: [],
   features: { plural: [], phonemes: [], wals: [] },
   records: { years: '', description: null },
-  materials: { name: 'Abc & Def', level: 'language', iso: '', iso1: '', ud: '' },
+  materials: {
+    name: 'Abc & Def',
+    level: 'language',
+    iso: '',
+    iso1: '',
+    ud: '',
+    ocr: { models: [], software: [] },
+  },
   links: { id: 'abcd1234', glottolog: true, ext: null, wikidata: '' },
 };
 
