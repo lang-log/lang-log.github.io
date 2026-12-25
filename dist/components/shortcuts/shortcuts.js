@@ -11,6 +11,8 @@
 // - The list shows only the keys this page has a control for. Its switch turns the single
 //   keys off (WCAG 2.1.4); the choice is the visitor's own setting, kept in localStorage.
 //   "?" still opens the list when they are off, so they can be turned on again.
+// - Escape in the search field ("/") leaves it, keeping what was typed, so the single keys
+//   work again without the mouse (the owner's request).
 // - The list is written in English; dist/components/language-menu/language-menu.js translates it.
 (function () {
   'use strict';
@@ -204,9 +206,19 @@
     dialog.focus();
   }
 
+  // Leaves the search field: prevented, so the browser does not also clear it and no other
+  // script (a view that Escape closes) acts on the same key.
+  function leaveSearch(e) {
+    if (e.key !== 'Escape' || !e.target.matches('[data-shortcut="search"]')) return false;
+    e.preventDefault();
+    e.target.blur();
+    return true;
+  }
+
   document.addEventListener('keydown', function (e) {
     if (!usable() || e.defaultPrevented || e.isComposing) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (leaveSearch(e)) return;
     if (typing(e.target)) return;
     if (dialog && dialog.open) return;
     var key = e.key;
