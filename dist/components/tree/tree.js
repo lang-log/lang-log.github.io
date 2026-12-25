@@ -1,20 +1,19 @@
 'use strict';
 // The classification tree of Lang Log, inside every record page (the outline of the branch
-// below that record) and on the top page (the members that open under each row of the list,
-// and the tree downloads). Every record has its own static page; this script only fills the
+// below that record) and on the All languoids page (the members that open under each row of
+// the list, and the tree downloads). Every record has its own static page; this script only fills the
 // outline, and choosing a record opens its page. The list is the only view (issue #93, and on
 // record pages the owner's request of 2026-11-28): the tree is drawn only into the SVG download.
 //
 // Markup: one or more elements .atlas (atlas_html() in tools/components/tree.py), each with
-//   data-base  path from the page to the site root ("" on the top page, "../" ...);
+//   data-base  path from the page to the site root ("../" ...);
 //   data-root  (record pages) the record whose branch is listed;
 //   data-src   (record pages) the source of that branch: glottolog, wals or a study id.
 // Each is mounted on its own, and finds its parts by class inside itself (.tree-outline,
 // .tree-export ...), so a page may hold more than one tree.
-// The top page's list (dist/components/explorer/explorer.js) opens each row into its members
-// with members(), the Download menu exports the whole tree, and
-// dist/components/explorer/explorer.js narrows both to the languages that match its conditions
-// (window.LangLogTree.setMatch). The data is loaded on the first opened row or download.
+// The All languoids page's list (dist/components/family-list/family-list.js) opens each row
+// into its members with members(), and the Download menu exports the whole tree. The data is
+// loaded on the first opened row or download.
 // Search has its own page, <site>/q?q=<terms> (dist/q.html,
 // dist/components/search-results/search-results.js).
 (() => {
@@ -55,10 +54,6 @@
           .trim());
     // One colour for every node: all records are languoids, so the tree does not mark them by kind.
     const col = () => tok('primary');
-    // Glottolog records to draw on the top page while conditions are set (the matching
-    // languages, their ancestors and their dialects), or null for every record.
-    let keep = null,
-      matched = null;
 
     // The page of a record, relative to this page.
     function pageURL(id) {
@@ -66,42 +61,12 @@
       if (sourcePaths[id]) return base + sourcePaths[id];
       return base + 'record.html?domain=language&id=' + encodeURIComponent(id);
     }
-    function ancestors(id) {
-      const a = [],
-        seen = new Set();
-      while (data.nodes[id] && !seen.has(id)) {
-        seen.add(id);
-        a.unshift(id);
-        id = data.nodes[id].parent;
-      }
-      return a;
-    }
     function native(n) {
       return [...new Set((n.nativeNames || []).map((r) => r.text))];
     }
     function rootsFiltered() {
-      return data.roots.filter((id) => eligible(nodes[id]) && (!keep || keep.has(id)));
+      return data.roots.filter((id) => eligible(nodes[id]));
     }
-    // Narrow the top-page tree to a set of Glottocodes (null: every record).
-    function setMatch(ids) {
-      matched = ids;
-      if (!data) return;
-      if (!ids) keep = null;
-      else {
-        keep = new Set();
-        for (const id of ids) {
-          for (const a of ancestors(id)) keep.add(a);
-          const todo = [...(data.nodes[id]?.children || [])];
-          while (todo.length) {
-            const c = todo.pop();
-            keep.add(c);
-            todo.push(...(data.nodes[c]?.children || []));
-          }
-        }
-      }
-      renderOutline();
-    }
-
     // Outline: each row links to the record's page; opening a row shows its members
     // in the same source, and below a Glottolog record the other sources' trees
     // attached there.
@@ -155,14 +120,11 @@
     }
     // The members of a record in one source that the outline shows.
     function shownChildren(id, sid) {
-      return children(sid, id).filter(
-        (e) => eligible(nodes[e.child]) && (!keep || keep.has(e.child)),
-      );
+      return children(sid, id).filter((e) => eligible(nodes[e.child]));
     }
-    // Other sources' trees attached to a record. They are left out while conditions are set:
-    // the conditions are on Glottolog languages.
+    // Other sources' trees attached to a Glottolog record.
     function shownAnchors(id, sid) {
-      return sid === 'glottolog' && !keep ? unified.anchors[id] || [] : [];
+      return sid === 'glottolog' ? unified.anchors[id] || [] : [];
     }
     function hasMembers(id, sid) {
       return shownChildren(id, sid).length > 0 || shownAnchors(id, sid).length > 0;
@@ -209,7 +171,6 @@
         return;
       }
       for (const id of rootsFiltered()) out.appendChild(makeNode(id));
-      if (keep) return;
       const intro = document.createElement('p');
       intro.className = 'root-context';
       intro.textContent = 'Trees across families';
@@ -223,7 +184,6 @@
       let leaf = 0;
       function walk(id, sid, depth, parent, trail, attachment = false) {
         if (!eligible(nodes[id]) || trail.has(sid + '|' + id)) return null;
-        if (keep && sid === 'glottolog' && !keep.has(id)) return null;
         const p = { id, sid, depth, parent, attachment, x: depth * 290, y: 0 };
         positions.push(p);
         const path = new Set(trail);
@@ -233,7 +193,7 @@
           const c = walk(e.child, sid, depth + 1, p, path);
           if (c) kids.push(c);
         }
-        if (sid === 'glottolog' && !keep)
+        if (sid === 'glottolog')
           for (const a of unified.anchors[id] || []) {
             const c = walk(a.root, a.source, depth + 1, p, path, true);
             if (c) kids.push(c);
@@ -247,11 +207,10 @@
           walk(id, 'glottolog', 0, null, new Set());
           leaf += 7;
         }
-        if (!keep)
-          for (const a of unified.anchors.__unplaced__ || []) {
-            walk(a.root, a.source, 0, null, new Set());
-            leaf += 7;
-          }
+        for (const a of unified.anchors.__unplaced__ || []) {
+          walk(a.root, a.source, 0, null, new Set());
+          leaf += 7;
+        }
       }
     }
     function bounds() {
@@ -313,7 +272,7 @@
       for (const k in tc) delete tc[k];
     });
     // Record pages load the data only when the tree is shown (dist/components/record-page/record-page.js);
-    // the top page when a row of its list is first opened or the tree is downloaded.
+    // the All languoids page when a row of its list is first opened or the tree is downloaded.
     let loading = null;
     function load() {
       if (loading) return loading;
@@ -335,7 +294,6 @@
           if (!bySource.has(k)) bySource.set(k, []);
           bySource.get(k).push(e);
         }
-        if (matched) setMatch(matched);
       });
       loading.catch(() => {
         loading = null;
@@ -347,7 +305,7 @@
       if (started) return;
       started = true;
       host.hidden = false;
-      // The top page shows only the Download menu; its data waits for the first use.
+      // The All languoids page shows only the Download menu; its data waits for the first use.
       if (!branchPage) return;
       $('outline').innerHTML = '<p class="outline-empty">Loading records…</p>';
       load()
@@ -365,24 +323,23 @@
           console.error(e);
         });
     }
-    // The members of a top-level record, for a row of the top page's list: a promise of an
+    // The members of a top-level record, for a row of the All languoids list: a promise of an
     // element whose rows open in turn.
     function members(id) {
       return load().then(() => membersOf(id));
     }
     // Record pages start it as the page opens when the tree is under the map, or else when the
-    // visitor asks for the tree (dist/components/record-page/record-page.js); the top page
-    // when the explorer shows its views (dist/components/explorer/explorer.js), with the
+    // visitor asks for the tree (dist/components/record-page/record-page.js); the All
+    // languoids page as it opens (dist/components/family-list/family-list.js), with the
     // Download menu and no data.
-    return { start, setMatch, members };
+    return { start, members };
   }
 
   const trees = hosts.map(mount);
-  // For the page's other scripts: start and narrow every tree; members() comes from the
-  // first, the only one the top page has.
+  // For the page's other scripts: start every tree; members() comes from the first, the only
+  // one the All languoids page has.
   window.LangLogTree = {
     start: () => trees.forEach((t) => t.start()),
-    setMatch: (ids) => trees.forEach((t) => t.setMatch(ids)),
     members: (id) => trees[0].members(id),
   };
 })();

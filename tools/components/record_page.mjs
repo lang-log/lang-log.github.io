@@ -69,7 +69,9 @@ function mapHtml(f, up, m) {
   }
   const keyHtml = key.length ? `<ul class="lmap-key">${key.join('')}</ul>` : '';
   // No caption under the map (owner): the sources are credited on the Sources page.
-  return `<figure class="lmap-figure">${svg}${keyHtml}</figure>`;
+  // lmap-host: the map view takes the whole figure, so the list under the map
+  // (dist/components/point-list/) comes with it.
+  return `<figure class="lmap-figure lmap-host">${svg}${keyHtml}</figure>`;
 }
 
 // The top of a record page: its map and, when it has descendants (`withTree`), under it the

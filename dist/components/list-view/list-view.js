@@ -1,8 +1,8 @@
 // The list view (owner, 2026-11-28): the list fills the window, at #list-view, as the map
 // does at #map-view (dist/components/map/map.js). The button is in the tree's toolbar
-// (list_view_button() in tools/components/list_view.py); it opens the explorer's list
-// (.explore-view, dist/components/explorer/explorer.js) on the top page or, on a record
-// page, the tree's own box (.workspace). Back, Escape and the button close it.
+// (list_view_button() in tools/components/list_view.py); it opens the list of the All
+// languoids page (.family-list, dist/components/family-list/) or, on a record page, the
+// tree's own box (.workspace). Back, Escape and the button close it.
 (function () {
   'use strict';
   var HASH = '#list-view'; // address of the list view
@@ -14,7 +14,7 @@
     pushed = false; // whether opening added a history entry
 
   function box(btn) {
-    return btn.closest('.explore-view') || btn.closest('.workspace');
+    return btn.closest('.family-list') || btn.closest('.workspace');
   }
 
   function label(btn, open) {

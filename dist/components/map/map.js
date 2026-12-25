@@ -32,16 +32,14 @@
 //   #map-view (one history entry), so a shared link opens the map view at once.
 // - Points: a tap (or click) near a point (circle or square) with data-g (Glottocodes, written by
 //   tools/components/map.mjs, and by dist/components/explorer/explorer.js on the top page's map view), within TAP_PX on
-//   screen, shows a box with the names of its records, each a link to the record's page.
-//   Names and addresses come from dist/atlas-data.js and dist/lineage-paths.js, loaded on
-//   the first tap. The box moves with its point when the view moves, and is out of sight
-//   while the point is outside the map. Every map that mounts this script shows the same box.
-//   While the box is open, its point is drawn larger, over the others and with a ring
-//   (.lmap-picked), so it stands out among crowded points; the PNG leaves the mark out.
-//   With a mouse or pen, the point under the pointer (the same reach) shows the same box
-//   until the pointer moves away from the point and the box; a click keeps it open.
+//   screen, picks it: the point is drawn larger, over the others and with a ring
+//   (.lmap-picked), and the map sends lmap:pick from the svg with its Glottocodes
+//   (detail.ids; an empty list when a tap elsewhere or new points drop the pick). The list
+//   under the map (dist/components/point-list/point-list.js) shows those records; the map
+//   draws nothing of its own for them. The PNG leaves the mark out. Hover outlines a point but
+//   picks nothing.
 // - Stepping through points (issue #94): the < and > buttons glide to the previous or next
-//   point, west to east, and show its box. A key entry under the map (data-points, a
+//   point, west to east, and pick it. A key entry under the map (data-points, a
 //   selector written by build_paths.py) or a legend entry of the top page's map
 //   (showGroup(), called by dist/components/explorer/explorer.js) makes its points the ones stepped through, and
 //   goes to the first of them.
@@ -52,7 +50,7 @@
 //
 // - Globe: where the page loads dist/components/globe/globe.js, the Globe button shows the same
 //   map on a globe in the same box; while the globe is shown it becomes the Map button, which
-//   shows the flat map again. Taps, hover, stepping, Reset, + and
+//   shows the flat map again. Taps, stepping, Reset, + and
 //   -, Download and the map view work on the globe too (they ask the globe where a point is);
 //   the map view of the globe is at #globe-view.
 //
@@ -89,7 +87,7 @@
   // A point stepped to is shown in a view at most 1/FOCUS_SHARE of the world wide, so the
   // glide to it is visible even from the whole world.
   var FOCUS_SHARE = 4;
-  // The point whose box is open is drawn PICK_SHARE times its size, on top of the others, with
+  // The picked point is drawn PICK_SHARE times its size, on top of the others, with
   // the ring of .lmap-picked (dist/components/record-page/record-page.css), so it can be told apart among crowded points.
   var PICK_SHARE = 1.8;
   var PICKED = 'lmap-picked';
@@ -131,38 +129,7 @@
 
   var manifest = null,
     manifestWait = [],
-    atlas = null,
     opened = null;
-
-  // [{id, name, url}] of Glottocodes; url is '' for a record without its own page. root is
-  // the site root relative to the page ("../../").
-  function records(ids, root) {
-    var A = window.AtlasData,
-      P = window.LineagePaths;
-    if (!A || !P)
-      return Promise.resolve(
-        ids.map(function (id) {
-          return { id: id, name: id, url: '' };
-        }),
-      );
-    if (!atlas) {
-      A.base = root + 'data/';
-      atlas = A.load().then(function (r) {
-        return P.init(r.d.nodes, r.d.roots, root).then(function () {
-          return r.d.nodes;
-        });
-      });
-      atlas.catch(function () {
-        atlas = null;
-      });
-    }
-    return atlas.then(function (nodes) {
-      return ids.map(function (id) {
-        var n = nodes[id];
-        return { id: id, name: n ? n.name : id, url: n ? root + P.url(id) : '' };
-      });
-    });
-  }
 
   function icon(d) {
     var s = el('svg', {
@@ -323,7 +290,7 @@
         });
       return scaled;
     }
-    // The point whose box is open (PICK_SHARE), or null. It is moved to the end of its group so
+    // The picked point (PICK_SHARE), or null. It is moved to the end of its group so
     // that it is drawn over its neighbours.
     var picked = null;
     function pick(c) {
@@ -442,7 +409,6 @@
       if (!globeOn) svg.classList.toggle('lmap-moved', moved);
       svg.classList.toggle('lmap-in', e < home.w - 0.01);
       updateTiles(e);
-      follow();
       svg.dispatchEvent(
         new CustomEvent('lmap:view', {
           detail: { k: k, x: view.x, y: view.y, w: view.w, h: view.h },
@@ -838,7 +804,6 @@
         stepMs: STEP_MS,
         changed: function () {
           svg.classList.toggle('lmap-moved', globe.moved());
-          follow();
         },
       });
       wrap.insertBefore(globe.svg, svg);
@@ -864,7 +829,7 @@
     function setGlobe(on) {
       if (!globe || on === globeOn) return;
       stop();
-      hidePop();
+      unchoose();
       globeOn = on;
       wrap.classList.toggle('lmap-globe-on', on);
       globeLabel(on);
@@ -985,7 +950,6 @@
     function close(fromHistory) {
       if (!full) return;
       stop();
-      hidePop();
       var before = svg.getBoundingClientRect().width;
       full = false;
       if (opened === api) opened = null;
@@ -1024,35 +988,25 @@
     });
 
     // Taps on points: a tap (or click) that did not end a drag picks the nearest circle with
-    // data-g within TAP_PX on screen (points are only a few pixels wide) and keeps the box
-    // of its records open next to the point (pinned); a tap elsewhere, the close button,
-    // Escape, closing the map view or new points (refresh()) hide it. The same on the record
-    // maps and the top page's map view. While it is open, the box moves with its point
-    // whenever the view changes (follow()), and is out of sight while the point is outside
-    // the map.
-    var root = base.replace(/map\/$/, '');
-    var pop = null,
-      popFor = null,
-      popAt = null,
-      pinned = false,
-      downAt = null,
+    // data-g within TAP_PX on screen (points are only a few pixels wide), and the map tells the
+    // page which records it stands for (lmap:pick, detail.ids), so the list under the map shows
+    // them (the owner's choice, in place of a box or a drawer over the map). A tap elsewhere or
+    // new points (refresh()) drop the pick, with an empty list. The same on the record maps
+    // and the top page's map.
+    var downAt = null,
       tapAt = null;
-    // Each box gets a number; a box whose names arrive after a newer one or after hidePop()
-    // is dropped.
-    var popTap = 0;
-    function hidePop() {
-      popTap++;
-      popFor = null;
-      popAt = null;
-      pinned = false;
-      pick(null);
-      if (pop) pop.hidden = true;
+    function announce(ids) {
+      svg.dispatchEvent(new CustomEvent('lmap:pick', { bubbles: true, detail: { ids: ids } }));
     }
-    // The centre of a point on screen, or null while it is on the far side of the globe.
-    function onScreen(c) {
-      if (globeOn) return globe.place(c);
-      var r = c.getBoundingClientRect();
-      return [r.left + r.width / 2, r.top + r.height / 2];
+    function choose(c) {
+      if (c === picked) return;
+      pick(c);
+      announce(c.getAttribute('data-g').split(' ').filter(Boolean));
+    }
+    function unchoose() {
+      if (!picked) return;
+      pick(null);
+      announce([]);
     }
     function nearest(clientX, clientY) {
       var cs = svg.querySelectorAll('circle[data-g], .lmap-ctx rect[data-g]'),
@@ -1085,82 +1039,7 @@
       }
       return best;
     }
-    // The box opens only once the records' names have loaded (records() fetches the atlas
-    // data on the first tap), so it never shows the bare ids of data-g in the meantime.
-    // pin: the box stays open when the pointer leaves (a tap or click); otherwise it is the
-    // box of the point under the mouse, and a click on that point pins it.
-    function showPop(c, pin) {
-      if (c === popFor) {
-        if (pin) pinned = true;
-        return;
-      }
-      var ids = c.getAttribute('data-g').split(' ').filter(Boolean);
-      hidePop();
-      popFor = c;
-      pinned = pin;
-      var tap = popTap;
-      records(ids, root).then(
-        function (rs) {
-          if (tap !== popTap) return;
-          if (!pop) {
-            pop = document.createElement('div');
-            pop.className = 'lmap-pop';
-            pop.setAttribute('role', 'dialog');
-            pop.setAttribute('aria-label', 'Records at this point');
-            pop.addEventListener('pointerleave', function (e) {
-              if (!pinned && !(globeOn ? globe.svg : svg).contains(e.relatedTarget)) hidePop();
-            });
-            host.appendChild(pop);
-          }
-          pop.textContent = '';
-          var list = document.createElement('ul');
-          rs.forEach(function (r) {
-            var li = document.createElement('li');
-            var a = document.createElement(r.url ? 'a' : 'span');
-            a.className = 'lname';
-            a.textContent = r.name;
-            if (r.url) a.href = r.url;
-            li.appendChild(a);
-            list.appendChild(li);
-          });
-          pop.appendChild(list);
-          var x = document.createElement('button');
-          x.type = 'button';
-          x.className = 'lmap-pop-close';
-          x.setAttribute('aria-label', 'Close');
-          x.appendChild(icon(ICON_CLOSE));
-          x.addEventListener('click', function () {
-            hidePop();
-            svg.focus();
-          });
-          pop.appendChild(x);
-          pop.hidden = false;
-          pick(c);
-          popAt = { point: c };
-          follow();
-        },
-        function () {},
-      );
-    }
-
-    function place(clientX, clientY) {
-      var b = host.getBoundingClientRect();
-      var x = Math.min(clientX - b.left + 10, b.width - pop.offsetWidth - 8);
-      var y = Math.min(clientY - b.top + 10, b.height - pop.offsetHeight - 8);
-      pop.style.left = Math.max(8, x) + 'px';
-      pop.style.top = Math.max(8, y) + 'px';
-    }
-    // Runs after every change of the view (draw()): the open box goes next to its point
-    // again, which draw() may have moved to another copy of the world.
-    function follow() {
-      if (!popAt) return;
-      var xy = onScreen(popAt.point),
-        r = svg.getBoundingClientRect(),
-        inside = !!xy && xy[0] >= r.left && xy[0] <= r.right && xy[1] >= r.top && xy[1] <= r.bottom;
-      pop.style.visibility = inside ? '' : 'hidden';
-      if (inside) place(xy[0], xy[1]);
-    }
-    // Taps and hover work alike on the flat map and on the globe (pointEvents() below).
+    // Taps work alike on the flat map and on the globe (pointEvents() below).
     pointEvents(svg);
     function pointEvents(surface) {
       // Where the finger or pointer went down and came up decides, not the click: phone
@@ -1180,54 +1059,9 @@
         tapAt = null;
         if (!at) return;
         var c = nearest(at[0], at[1]);
-        if (c) showPop(c, true);
-        else hidePop();
+        if (c) choose(c);
+        else unchoose();
       });
-      surface.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && !full) hidePop();
-      });
-      surface.addEventListener('pointermove', function (e) {
-        if (e.pointerType === 'touch' || e.buttons) {
-          hoverAt = null;
-          return;
-        }
-        hoverAt = [e.clientX, e.clientY];
-        // One look for the nearest point per frame, however often the pointer moves.
-        if (!hoverFrame) hoverFrame = requestAnimationFrame(hover);
-      });
-      surface.addEventListener('pointerleave', function (e) {
-        hoverAt = null;
-        if (!pinned && !(pop && pop.contains(e.relatedTarget))) hidePop();
-      });
-    }
-
-    // Hover on points: with a mouse or pen, the point nearest the pointer (the same reach as a
-    // tap, nearest()) shows the same box as a tap, until the pointer leaves both the point and
-    // the box (so its links can be reached); a click pins it. While a box is pinned, hovering
-    // other points does not replace it. Touch has no hover, so taps work as before.
-    var hoverFrame = 0,
-      hoverAt = null;
-    function hover() {
-      hoverFrame = 0;
-      if (pinned) return;
-      var c = hoverAt && nearest(hoverAt[0], hoverAt[1]);
-      if (c) showPop(c, false);
-      else if (!(hoverAt && towardPop(hoverAt[0], hoverAt[1]))) hidePop();
-    }
-    // Whether the pointer is on its way from the open box's point to the box: inside the
-    // rectangle that holds both, widened by the reach of a tap, so the box stays while the
-    // pointer crosses the gap between them.
-    function towardPop(clientX, clientY) {
-      if (!popAt || pop.hidden) return false;
-      var r = pop.getBoundingClientRect(),
-        xy = onScreen(popAt.point);
-      if (!xy) return false;
-      return (
-        clientX >= Math.min(r.left, xy[0]) - TAP_PX &&
-        clientX <= Math.max(r.right, xy[0]) + TAP_PX &&
-        clientY >= Math.min(r.top, xy[1]) - TAP_PX &&
-        clientY <= Math.max(r.bottom, xy[1]) + TAP_PX
-      );
     }
 
     // Stepping through points: group is the points the < and > buttons go through, west to
@@ -1247,10 +1081,9 @@
         });
     }
     function focusPoint(c) {
-      hidePop();
       if (globeOn) {
         globe.turnTo(c, function () {
-          showPop(c, true);
+          choose(c);
         });
         return;
       }
@@ -1261,7 +1094,7 @@
         x = x0 + W * Math.round((cx - x0) / W),
         y = pointXY(c)[1];
       glideTo({ x: x - w / 2, y: y - w / aspect / 2, w: w }, GLIDE_MS, function () {
-        showPop(c, true);
+        choose(c);
       });
     }
     function step(d) {
@@ -1304,8 +1137,7 @@
     }
     // The map as it is on screen, in the units of the map: the background colour and every
     // shape drawn (land and borders from the map files, then the points), each with the
-    // colours, lines and opacity its CSS gives it. The box, and so the mark of its point, is
-    // left out.
+    // colours, lines and opacity its CSS gives it. The mark of the picked point is left out.
     // On the globe: its sea, land and borders, in the pixels of the globe's svg.
     function scene() {
       if (globeOn)
@@ -1341,7 +1173,7 @@
         })
         .then(withPoints);
     }
-    // The points as drawn, without the mark of the point whose box is open.
+    // The points as drawn, without the mark of the picked point.
     function withPoints(shapes) {
       var shown = globeOn ? globe.svg : svg;
       var redraw = globeOn ? globe.draw : draw;
@@ -1521,9 +1353,9 @@
         return full;
       },
       refresh: function () {
-        // The points changed: a box for a point that may be gone is closed, and stepping
+        // The points changed: the pick of a point that may be gone is dropped, and stepping
         // starts again from all points.
-        hidePop();
+        unchoose();
         points = null;
         scaled = null;
         group = null;

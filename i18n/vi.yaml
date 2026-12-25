@@ -36,6 +36,8 @@ text:
     source_tagged_placements: "Vị trí có nguồn"
     conflicting_clade_pairs_between_studies: "Cặp nhánh mâu thuẫn giữa các nghiên cứu"
     stats_lang_log_by_yoshi: "Thống kê · Lang Log by yoshi"
+    all_languoids: "Tất cả Languoids"
+    all_languoids_lang_log_by_yoshi: "Tất cả Languoids · Lang Log by yoshi"
   releases:
     releases: "Bản phát hành"
     releases_lang_log_by_yoshi: "Bản phát hành · Lang Log by yoshi"
