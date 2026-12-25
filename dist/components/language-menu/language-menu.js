@@ -295,17 +295,17 @@
     });
   }
 
-  // Up and down arrows move through the languages, from the current one, round the ends
-  // (the owner's request); on the closed menu they open it first. Enter picks one.
+  // Up and down arrows move through the languages, from the current one, and stop at the
+  // first and last (the owner's request); on the closed menu they open it first. Enter
+  // picks one.
   var ARROWS = { ArrowDown: 1, ArrowUp: -1 };
   function move(d, step) {
     var items = Array.prototype.slice.call(d.querySelectorAll('.panel li > *'));
     var at = items.indexOf(document.activeElement);
     if (at < 0) at = items.indexOf(d.querySelector('[aria-current]'));
-    for (var i = 1; i <= items.length; i++) {
-      var next = items[(at + step * i + items.length * i) % items.length];
-      if (next.matches('button')) {
-        next.focus();
+    for (var i = at + step; i >= 0 && i < items.length; i += step) {
+      if (items[i].matches('button')) {
+        items[i].focus();
         return;
       }
     }
