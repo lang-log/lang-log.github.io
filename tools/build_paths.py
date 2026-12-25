@@ -939,7 +939,10 @@ def frame():
     components the Python generators share."""
     return {
         "page": page("{{up}}", "{{title}}", "{{main}}"),
-        "atlas": atlas_html("{{up}}", root="{{root}}", src="{{src}}"),
+        "atlas": atlas_html("{{up}}", root="{{root}}", src="{{src}}", branches="{{branches}}"),
+        # Where the tree's branch comes from: "" in the built pages (the whole atlas), "server"
+        # in the pages the page server writes (its database; server/worker.mjs).
+        "branches": "",
         "symbolOut": symbol("out"),
         # The attributes of every link to another site (.claude/rules/security.md).
         "newTab": NEW_TAB,

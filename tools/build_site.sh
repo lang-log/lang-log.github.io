@@ -64,6 +64,10 @@ python3 tools/check_not_languoids.py
 # the atlas tree, the search text and the names split into SHARDS files
 # (the number is set in dist/atlas-data.js).
 python3 tools/split_data.py
+# Writes build/branches.sql (not committed): each top-level record's branch of the atlas,
+# which pages.yml loads into the page server's database for record pages' trees
+# (.claude/rules/server.md).
+python3 tools/build_branches.py
 # Writes the data of the top page's map view and its conditions
 # (dist/data/features/, not committed) from source-data/wals/,
 # source-data/wals.csv, source-data/languages.csv, dist/data.json and

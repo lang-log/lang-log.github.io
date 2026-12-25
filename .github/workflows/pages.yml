@@ -134,3 +134,5 @@ jobs:
           bash tools/build_site.sh
           python3 tools/server_assets.py
           npx wrangler deploy
+          npx wrangler d1 migrations apply lang-log-atlas --remote
+          npx wrangler d1 execute lang-log-atlas --remote --yes --file build/branches.sql

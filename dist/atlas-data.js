@@ -116,6 +116,14 @@ window.AtlasData = (() => {
         );
       return r;
     },
+    // One top-level record's branch, for a record page's tree: the same objects as load(),
+    // holding only what that branch shows, and sourcePaths for its source-only records. The page
+    // server answers it from its database (tools/build_branches.py, server/pages.mjs); where it
+    // does not, the promise is rejected and the caller loads the whole atlas.
+    async branch(segment) {
+      const a = await get('branches/' + encodeURIComponent(segment) + '.json');
+      return { ...rebuild(a), sourcePaths: a.sourcePaths };
+    },
     names(id) {
       const s = shard(id);
       if (!shardFiles.has(s))

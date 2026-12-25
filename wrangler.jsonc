@@ -21,6 +21,12 @@
     // An address with no file runs the Worker (a record page, or the 404 page).
     "not_found_handling": "none",
   },
+  // The branches of the atlas that record pages' trees read (tools/build_branches.py), answered at
+  // /data/branches/<segment>.json (server/pages.mjs). No database_id: the first `wrangler deploy`
+  // makes the database and links it.
+  "d1_databases": [
+    { "binding": "DB", "database_name": "lang-log-atlas", "migrations_dir": "server/migrations" },
+  ],
   // No Workers Logs: the site keeps nothing about its visitors beyond what the owner chose to
   // measure.
   "observability": { "enabled": false },

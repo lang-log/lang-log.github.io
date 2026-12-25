@@ -8,7 +8,9 @@
 // Markup: one or more elements .atlas (atlas_html() in tools/components/tree.py), each with
 //   data-base  path from the page to the site root ("../" ...);
 //   data-root  (record pages) the record whose branch is listed;
-//   data-src   (record pages) the source of that branch: glottolog, wals or a study id.
+//   data-src   (record pages) the source of that branch: glottolog, wals or a study id;
+//   data-branches  (record pages) "server" when the page server wrote the page, which also
+//              answers the branch alone (AtlasData.branch()); otherwise the whole atlas loads.
 // Each is mounted on its own, and finds its parts by class inside itself (.tree-outline,
 // .tree-export ...), so a page may hold more than one tree.
 // The All languoids page's list (dist/components/family-list/family-list.js) opens each row
@@ -274,15 +276,39 @@
     // Record pages load the data only when the tree is shown (dist/components/record-page/record-page.js);
     // the All languoids page when a row of its list is first opened or the tree is downloaded.
     let loading = null;
-    function load() {
-      if (loading) return loading;
-      window.AtlasData.base = base + 'data/';
-      loading = Promise.all([
+    // The first segment of this page's address below the site root ("indo-european"): the
+    // top-level record whose branch a Glottolog record page lists.
+    function segment() {
+      const root = new URL(base || './', location.href).pathname;
+      if (!location.pathname.startsWith(root)) return null;
+      return location.pathname.slice(root.length).split('/')[0] || null;
+    }
+    // The whole atlas and every source-only record's page.
+    function whole() {
+      return Promise.all([
         window.AtlasData.load(),
         fetch(base + 'source-paths.json')
           .then((r) => (r.ok ? r.json() : {}))
           .catch(() => ({})),
-      ]).then(async ([{ d, u }, sp]) => {
+      ]);
+    }
+    function load() {
+      if (loading) return loading;
+      window.AtlasData.base = base + 'data/';
+      // A Glottolog record page needs only its own top-level record's branch.
+      // Only the page server has the branches (data-branches="server" in the pages it writes).
+      const top =
+        branchPage && rootSrc === 'glottolog' && host.dataset.branches === 'server'
+          ? segment()
+          : null;
+      loading = (
+        top
+          ? window.AtlasData.branch(top).then(
+              (b) => [b, b.sourcePaths],
+              () => whole(),
+            )
+          : whole()
+      ).then(async ([{ d, u }, sp]) => {
         data = d;
         unified = u;
         sourcePaths = sp;

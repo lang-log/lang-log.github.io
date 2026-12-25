@@ -34,6 +34,7 @@ Every address of Lang Log, and every query parameter a page reads (issue #92). A
 | `/features/index.json`, `/features/<feature id>.json` | Lang Log features and the value of every record that has one                                   |
 | `/data/`                                              | The data the page scripts load (`dist/atlas-data.js`, `tools/split_data.py`)                   |
 | `/data/features/`                                     | Languages, features and values for the top page's conditions (`tools/build_wals_map.py`)       |
+| `/data/branches/<segment>.json`                       | One top-level record's branch for record pages' trees, from the page server (`server.md`)      |
 | `/language-families.xml`, `/language-families.opml`   | The whole tree, for download                                                                   |
 | `/signs-and-scripts.json`, `.xml`, `.opml`            | The sign-language and writing-system data, for download                                        |
 | `/api/v1/`                                            | The read-only API (`docs/api.md`, `tools/build_api.py`)                                        |
