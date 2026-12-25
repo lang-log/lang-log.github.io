@@ -1398,6 +1398,8 @@
   function all() {
     Array.prototype.forEach.call(document.querySelectorAll('svg.lmap[data-map]'), mount);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', all);
-  else all();
+  // Scripts are deferred (tools/components/__init__.py), so they run before DOMContentLoaded,
+  // after the whole page is parsed; start together with the other scripts' DOMContentLoaded work.
+  if (document.readyState === 'complete') all();
+  else document.addEventListener('DOMContentLoaded', all);
 })();

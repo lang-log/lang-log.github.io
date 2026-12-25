@@ -262,6 +262,8 @@
       attributeFilter: ['title', 'data-shortcut'],
     });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-  else start();
+  // Scripts are deferred (tools/components/__init__.py), so they run before DOMContentLoaded,
+  // after the whole page is parsed; start together with the other scripts' DOMContentLoaded work.
+  if (document.readyState === 'complete') start();
+  else document.addEventListener('DOMContentLoaded', start);
 })();

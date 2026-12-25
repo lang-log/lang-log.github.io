@@ -34,8 +34,8 @@ def page(title, body, up, scripts=()):
         + SITE_NAME_META
         + pwa_head(up)
         + stylesheets(up)
-        + script("theme-toggle", up)
-        + f'<script src="{up}i18n.js"></script>'
+        + script("theme-toggle", up, defer=False)
+        + f'<script src="{up}i18n.js" defer></script>'
         + script("language-menu", up)
         + script("shortcuts", up)
         + account_menu_script(up)

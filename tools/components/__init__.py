@@ -77,6 +77,10 @@ def stylesheets(up=""):
     )
 
 
-def script(name, up="", attrs=""):
-    """The <script> tag of a component's script."""
+def script(name, up="", attrs="", defer=True):
+    """The <script> tag of a component's script. Scripts are deferred, so the browser fetches
+    them all at once: Chromium's preload scanner does not look ahead past a <meta>
+    Content-Security-Policy, so blocking scripts were fetched one after another. Only a script
+    that must run before the page is drawn passes defer=False."""
+    attrs += " defer" if defer else ""
     return f'<script src="{escape(asset(name, "js", up))}"{attrs}></script>'
