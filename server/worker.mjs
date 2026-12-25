@@ -8,4 +8,5 @@
 import FRAME from '../build/record-frame.json' with { type: 'json' };
 import { pages } from './pages.mjs';
 
-export default { fetch: pages(FRAME) };
+// Its pages' trees read their branch from its database (server/pages.mjs).
+export default { fetch: pages({ ...FRAME, branches: 'server' }) };

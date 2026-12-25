@@ -36,6 +36,8 @@ text:
     source_tagged_placements: "注明出处的归类"
     conflicting_clade_pairs_between_studies: "研究之间相互冲突的分支对"
     stats_lang_log_by_yoshi: "统计 · Lang Log by yoshi"
+    all_languoids: "所有 Languoids"
+    all_languoids_lang_log_by_yoshi: "所有 Languoids · Lang Log by yoshi"
   releases:
     releases: "发布"
     releases_lang_log_by_yoshi: "发布 · Lang Log by yoshi"

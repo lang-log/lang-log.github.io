@@ -36,6 +36,8 @@ text:
     source_tagged_placements: "การจัดวางที่ระบุแหล่งที่มา"
     conflicting_clade_pairs_between_studies: "คู่เคลดที่ขัดกันระหว่างการศึกษา"
     stats_lang_log_by_yoshi: "สถิติ · Lang Log by yoshi"
+    all_languoids: "Languoids ทั้งหมด"
+    all_languoids_lang_log_by_yoshi: "Languoids ทั้งหมด · Lang Log by yoshi"
   releases:
     releases: "รุ่นเผยแพร่"
     releases_lang_log_by_yoshi: "รุ่นเผยแพร่ · Lang Log by yoshi"

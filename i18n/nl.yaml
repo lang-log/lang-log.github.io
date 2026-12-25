@@ -36,6 +36,8 @@ text:
     source_tagged_placements: "Indelingen met bron"
     conflicting_clade_pairs_between_studies: "Tegenstrijdige cladeparen tussen studies"
     stats_lang_log_by_yoshi: "Statistieken · Lang Log by yoshi"
+    all_languoids: "Alle languoids"
+    all_languoids_lang_log_by_yoshi: "Alle languoids · Lang Log by yoshi"
   releases:
     releases: "Releases"
     releases_lang_log_by_yoshi: "Releases · Lang Log by yoshi"

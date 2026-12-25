@@ -50,6 +50,7 @@ STYLES = [
     "source-credit",
     "map",
     "globe",
+    "point-list",
     "data-table",
     "ipa-chart",
     "source-switch",

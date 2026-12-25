@@ -70,6 +70,10 @@ SITES = {p.stem for p in (DIST / "site-icons").iterdir()}
 UD_CODES = set(
     json.loads((SOURCE_DATA / "universal-dependencies.json").read_text(encoding="utf-8"))["codes"]
 )
+# Text recognition for each script (source-data/lang-log/ocr.json), and the recognition
+# models made for each language (tools/update_ocr_models.py).
+OCR = json.loads((SOURCE_DATA / "lang-log" / "ocr.json").read_text(encoding="utf-8"))
+OCR_MODELS = json.loads((SOURCE_DATA / "ocr-models.json").read_text(encoding="utf-8"))["models"]
 
 OUT = DIST
 # Top-level names in dist/ that a family or source slug must not take.
@@ -79,6 +83,7 @@ RESERVED = {
     "i18n",
     "stats",
     "sources",
+    "languoids",
     "features",
     "schema",
     "components",
@@ -611,9 +616,31 @@ def records(i, f):
     }
 
 
-def materials(n):
+def ocr(iso, scripts):
+    """The OCR links of the materials table, each [address, text, site]: Tesseract's model and
+    the programs made for each of the record's scripts, and the models made for its language."""
+    tesseract = OCR["tesseract"]
+    models = [
+        [
+            f"{tesseract['repository']}/blob/{tesseract['commit']}/script/{name}.traineddata",
+            f"Tesseract {name}",
+            "github",
+        ]
+        for name in dict.fromkeys(name for s in scripts for name in tesseract["scripts"].get(s, []))
+    ]
+    models += [
+        [m["url"], m["title"], "zenodo"] for m in OCR_MODELS if iso and iso in m["languages"]
+    ]
+    software = [
+        [f"https://github.com/{repo}", repo, "github"]
+        for repo in dict.fromkeys(r for s in scripts for r in OCR["software"].get(s, []))
+    ]
+    return {"models": models, "software": software}
+
+
+def materials(n, f):
     """What the materials table links by (tools/components/materials_table.mjs): the
-    record's codes, and its Universal Dependencies code when it has a treebank."""
+    record's codes, its Universal Dependencies code when it has a treebank, and its OCR."""
     iso = n.get("iso", "")
     iso1 = iso_639_1.get(iso, "")
     return {
@@ -622,6 +649,7 @@ def materials(n):
         "iso": iso,
         "iso1": iso1,
         "ud": next((c for c in (iso1, iso) if c and c in UD_CODES), ""),
+        "ocr": ocr(iso, list(dict.fromkeys(s["script"] for s in f["scripts"]))),
     }
 
 
@@ -668,7 +696,7 @@ def record_values(i, sid):
         "vitality": vitality(f),
         "features": features(n, f),
         "records": records(i, f),
-        "materials": materials(n),
+        "materials": materials(n, f),
         "links": links(i, f),
     }
 
@@ -775,6 +803,7 @@ def page_scripts(up):
             "lineage-paths.js",
             "hf-iso-map.js",
             asset("hf-models", "js"),
+            asset("point-list", "js"),
             asset("tree", "js"),
             asset("list-view", "js"),
             asset("source-switch", "js"),
@@ -937,7 +966,10 @@ def frame():
     components the Python generators share."""
     return {
         "page": page("{{up}}", "{{title}}", "{{main}}"),
-        "atlas": atlas_html("{{up}}", root="{{root}}", src="{{src}}"),
+        "atlas": atlas_html("{{up}}", root="{{root}}", src="{{src}}", branches="{{branches}}"),
+        # Where the tree's branch comes from: "" in the built pages (the whole atlas), "server"
+        # in the pages the page server writes (its database; server/worker.mjs).
+        "branches": "",
         "symbolOut": symbol("out"),
         # The attributes of every link to another site (.claude/rules/security.md).
         "newTab": NEW_TAB,

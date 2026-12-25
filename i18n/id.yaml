@@ -36,6 +36,8 @@ text:
     source_tagged_placements: "Penempatan bersumber"
     conflicting_clade_pairs_between_studies: "Pasangan klad yang bertentangan antarstudi"
     stats_lang_log_by_yoshi: "Statistik · Lang Log by yoshi"
+    all_languoids: "Semua languoid"
+    all_languoids_lang_log_by_yoshi: "Semua languoid · Lang Log by yoshi"
   releases:
     releases: "Rilis"
     releases_lang_log_by_yoshi: "Rilis · Lang Log by yoshi"

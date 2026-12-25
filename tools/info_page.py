@@ -23,7 +23,8 @@ from site_brand import (
 
 def page(title, body, up, scripts=()):
     """The whole HTML of an information page. `body` is already escaped HTML; `scripts`
-    are extra files from dist/ loaded in <head> after the language menu's script."""
+    are extra files from dist/ loaded in <head> after the language menu's script, deferred
+    so they run in order once the page is parsed."""
     return (
         '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         + SECURITY_HEAD

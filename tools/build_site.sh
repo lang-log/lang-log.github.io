@@ -28,6 +28,15 @@ python3 tools/finish_unified.py
 python3 tools/glyph_pictures.py --check
 python3 tools/build_visual.py
 python3 tools/validate_visual.py
+# Counts every English name the site shows (every record of dist/data.json,
+# dist/integrated.json and dist/signs-and-scripts.json, and the groups left out
+# of the tree) by the categories of tools/name-audit.json, and writes
+# dist/name-audit.json (not committed). Its tests run with the others below.
+python3 tools/name_audit.py
+# Lists the files in source-data/ that no source register names, registered
+# files that are missing, and listed sources no record cites; writes
+# dist/source-audit.json (not committed). It only reports.
+python3 tools/source_audit.py
 # Writes the top page dist/index.html (the top-level families in a list,
 # a map and a tree), dist/random.json (the records its Random buttons draw
 # from) and the pages linked under the Random row: dist/stats/ and
@@ -55,6 +64,10 @@ python3 tools/check_not_languoids.py
 # the atlas tree, the search text and the names split into SHARDS files
 # (the number is set in dist/atlas-data.js).
 python3 tools/split_data.py
+# Writes build/branches.sql (not committed): each top-level record's branch of the atlas,
+# which pages.yml loads into the page server's database for record pages' trees
+# (.claude/rules/server.md).
+python3 tools/build_branches.py
 # Writes the data of the top page's map view and its conditions
 # (dist/data/features/, not committed) from source-data/wals/,
 # source-data/wals.csv, source-data/languages.csv, dist/data.json and

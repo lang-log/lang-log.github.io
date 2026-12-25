@@ -123,7 +123,7 @@ jobs:
         with:
           node-version-file: .nvmrc
       - if: steps.ready.outputs.ready == 'true'
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: github-releases
           path: build
@@ -134,3 +134,5 @@ jobs:
           bash tools/build_site.sh
           python3 tools/server_assets.py
           npx wrangler deploy
+          npx wrangler d1 migrations apply lang-log-atlas --remote
+          npx wrangler d1 execute lang-log-atlas --remote --yes --file build/branches.sql

@@ -40,9 +40,6 @@
   overscroll-behavior: contain;
   background: var(--bg);
 }
-.explore-view.list-full {
-  margin-top: 0;
-}
 @media (max-width: 700px) {
   .toolbar .list-view-btn {
     min-width: 44px;

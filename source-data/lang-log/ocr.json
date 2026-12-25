@@ -1,0 +1,46 @@
+{
+ "_comment": "Text recognition (OCR) for each script, linked from the Languoid materials table of the record pages (tools/build_paths.py, tools/components/materials_table.mjs) for every record written in that script. Keys are ISO 15924 codes, as the record's scripts are. Only links to pages that exist. tesseract: the script models of Tesseract's tessdata_best repository at one commit, by file name under script/ (Vietnamese.traineddata is left out: it is a model for one language, not a script). software: OCR programs made for one script only, by their GitHub repository. Recognition models made for one language are in source-data/ocr-models.json (tools/update_ocr_models.py).",
+ "tesseract": {
+  "repository": "https://github.com/tesseract-ocr/tessdata_best",
+  "commit": "e12c65a915945e4c28e237a9b52bc4a8f39a0cec",
+  "scripts": {
+   "Arab": ["Arabic"],
+   "Armn": ["Armenian"],
+   "Beng": ["Bengali"],
+   "Cans": ["Canadian_Aboriginal"],
+   "Cher": ["Cherokee"],
+   "Cyrl": ["Cyrillic"],
+   "Deva": ["Devanagari"],
+   "Ethi": ["Ethiopic"],
+   "Geor": ["Georgian"],
+   "Grek": ["Greek"],
+   "Gujr": ["Gujarati"],
+   "Guru": ["Gurmukhi"],
+   "Hang": ["Hangul", "Hangul_vert"],
+   "Hans": ["HanS", "HanS_vert"],
+   "Hant": ["HanT", "HanT_vert"],
+   "Hebr": ["Hebrew"],
+   "Jpan": ["Japanese", "Japanese_vert"],
+   "Knda": ["Kannada"],
+   "Khmr": ["Khmer"],
+   "Kore": ["Hangul", "Hangul_vert"],
+   "Laoo": ["Lao"],
+   "Latf": ["Fraktur"],
+   "Latn": ["Latin"],
+   "Mlym": ["Malayalam"],
+   "Mymr": ["Myanmar"],
+   "Orya": ["Oriya"],
+   "Sinh": ["Sinhala"],
+   "Syrc": ["Syriac"],
+   "Taml": ["Tamil"],
+   "Telu": ["Telugu"],
+   "Thaa": ["Thaana"],
+   "Thai": ["Thai"],
+   "Tibt": ["Tibetan"]
+  }
+ },
+ "software": {
+  "Jpan": ["ndl-lab/ndlocr-lite", "ndl-lab/ndlkotenocr-lite"],
+  "Tibt": ["buda-base/tibetan-ocr-app"]
+ }
+}

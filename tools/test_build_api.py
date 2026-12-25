@@ -1,5 +1,5 @@
 """fold(), words() and key() in tools/build_api.py give the cases of mcp/fold-cases.json,
-which the MCP server's own test (mcp/worker.test.mjs) checks against its copy of the rules."""
+which the MCP server's own test (mcp/worker.test.mjs) checks against its copy of the rules (mcp/langlog.mjs)."""
 
 import json
 import unittest

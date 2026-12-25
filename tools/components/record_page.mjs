@@ -69,7 +69,9 @@ function mapHtml(f, up, m) {
   }
   const keyHtml = key.length ? `<ul class="lmap-key">${key.join('')}</ul>` : '';
   // No caption under the map (owner): the sources are credited on the Sources page.
-  return `<figure class="lmap-figure">${svg}${keyHtml}</figure>`;
+  // lmap-host: the map view takes the whole figure, so the list under the map
+  // (dist/components/point-list/) comes with it.
+  return `<figure class="lmap-figure lmap-host">${svg}${keyHtml}</figure>`;
 }
 
 // The top of a record page: its map and, when it has descendants (`withTree`), under it the
@@ -83,7 +85,12 @@ function recordViews(f, up, id, sid, theMap, withTree) {
 }
 
 const atlas = (f, up, id, sid) =>
-  fill(f.atlas, { up: escape(up), root: escape(id), src: escape(sid) });
+  fill(f.atlas, {
+    up: escape(up),
+    root: escape(id),
+    src: escape(sid),
+    branches: escape(f.branches),
+  });
 
 // The branch below a record, drawn by dist/components/tree/tree.js when the visitor asks for
 // it. Hidden without JavaScript; the Members list gives the same records.
