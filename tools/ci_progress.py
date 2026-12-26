@@ -49,6 +49,10 @@ POLL_S = 60
 # Seconds to wait for the preview comment after site.yml passed, before the
 # preview counts as failed (previews.yml usually links it within a few minutes).
 PREVIEW_WAIT_S = 20 * 60
+# Looks in a row that may fail with a server error (HTTP 5xx) before the report
+# gives up. GitHub's API is sometimes down for a few minutes, longer than the
+# retries of one request in github_api.py.
+MAX_FAILED_LOOKS = 10
 
 DONE, FAILED, NOT_RUN, RUNNING = "done", "failed", "not run", "running"
 FINAL = (DONE, FAILED, NOT_RUN)
@@ -207,6 +211,11 @@ def write(number, comments, body):
         github_api.request("PATCH", repo_path(f"/issues/comments/{old['id']}"), body={"body": body})
 
 
+def look_again(error, failed_looks):
+    """Whether a look that failed with `error` is tried again at the next poll."""
+    return error.status is not None and error.status >= 500 and failed_looks < MAX_FAILED_LOOKS
+
+
 def main():
     number = os.environ.get("PR_NUMBER", "")
     sha = os.environ.get("HEAD_SHA", "")
@@ -217,9 +226,19 @@ def main():
     if (pull.get("head") or {}).get("sha") != sha or pull.get("state") != "open":
         print(f"{sha} is not the latest commit of open pull request {number}; nothing to report")
         return
+    failed_looks = 0
     while True:
-        site_run, group_states, comments = look(number, sha, run_id)
-        write(number, comments, render(sha, group_states, site_run.get("html_url", "")))
+        try:
+            site_run, group_states, comments = look(number, sha, run_id)
+            write(number, comments, render(sha, group_states, site_run.get("html_url", "")))
+        except ApiError as error:
+            if not look_again(error, failed_looks):
+                raise
+            failed_looks += 1
+            print(f"{error}; looking again in {POLL_S} s", file=sys.stderr)
+            time.sleep(POLL_S)
+            continue
+        failed_looks = 0
         print(", ".join(f"{n}: {s}" for n, s in zip(GROUPS, group_states, strict=True)))
         if finished(group_states):
             return
