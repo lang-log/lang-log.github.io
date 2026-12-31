@@ -17,6 +17,10 @@ The owner's decision: record pages are one frame filled with each record's value
 - The database is the owner's decision, so a record page reads only its own branch instead of the whole atlas. It holds only what the build already wrote; the build stays the source, and the database is rewritten on every deployment. Only the pages the Worker writes ask for a branch (`data-branches="server"`, set in `server/worker.mjs`); the built pages, on GitHub Pages and in previews, load the whole atlas, and so does `tree.js` when the branch does not come, so the tree never depends on the database.
 - `lang-log.com/auth/*` (`lang-log/lang-log-backend`) is a more specific route and keeps going to its own Worker.
 
+## Plan
+
+- The Cloudflare account is on the free Workers plan (the owner's decision). The free plan allows 20,000 static asset files per Worker version, and the upload (`tools/server_assets.py` prints its count) holds far more, so the page server is not deployed: the owner leaves the environment `server` unset, and GitHub Pages serves the full pages. Deploying it needs Workers Paid (100,000 files) or fewer files, both the owner's decision.
+
 ## Deploying
 
 - `pages.yml` job `server` deploys `main` after `quality`, with `npx wrangler deploy`, then applies `server/migrations/` and rewrites the branches with `build/branches.sql` (one row per part, which `tools/build_branches.py` prints; it must stay well inside D1's free daily writes). It reads `CLOUDFLARE_SERVER_TOKEN` (only "Account / Workers Scripts / Edit", "Account / D1 / Edit" and "Zone / Workers Routes / Edit" for `lang-log.com`) and `CLOUDFLARE_ACCOUNT_ID` from the environment `server`, which only the default branch may use. Without them it leaves a notice and deploys nothing. Never reuse the Pages, DNS or backend tokens.
