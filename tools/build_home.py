@@ -57,6 +57,7 @@ from components.header import header
 from components.random_row import random_row
 from components.search_box import search_box
 from components.symbol import symbol
+from components.data_flow import data_flow
 from components.tree import atlas_html
 from locations import DIST
 import build_paths as bp
@@ -264,6 +265,7 @@ def sources_section():
     )
     text = text.replace("<!-- source-register -->", register)
     text = text.replace("<!-- source-credit -->", bp.SOURCE_CREDIT)
+    text = text.replace("<!-- data-flow -->", data_flow("../"))
     if "<!-- " in text:
         raise SystemExit(
             "sources-and-scope.html: unknown placeholder " + text[text.index("<!-- ") :][:40]

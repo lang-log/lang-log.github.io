@@ -1,0 +1,178 @@
+/* The data flow on the Sources page (tools/components/data_flow.py): the sources, the five
+   build steps and the site in one row of boxes joined by arrows, with the name sources'
+   line under them; one column on phones. Every page loads this file (STYLES in
+   tools/components/__init__.py). */
+.data-flow {
+  /* The width of the site's box, which the names' line turns up into. */
+  --data-flow-site: 8rem;
+  --data-flow-gap: 12px;
+  display: grid;
+  /* Sources, then an arrow and a box for each of the five steps (STEPS), an arrow and the site. */
+  grid-template-columns:
+    max-content repeat(5, auto minmax(0, 1fr))
+    auto var(--data-flow-site);
+  align-items: center;
+  column-gap: 4px;
+  row-gap: var(--data-flow-gap);
+  margin: 0 0 20px;
+  font-size: var(--font-size-paragraph);
+  line-height: 1.4;
+}
+.data-flow > *,
+.data-flow-names > * {
+  grid-row: 2;
+}
+.data-flow-names {
+  display: contents;
+}
+.data-flow-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: stretch;
+  min-height: 3.5em;
+  padding: 6px 4px;
+  border: var(--border-width) solid var(--ink);
+  border-radius: 6px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.data-flow-number {
+  font-weight: bold;
+}
+.data-flow-sources {
+  display: flex;
+  flex-direction: column;
+  gap: var(--data-flow-gap);
+}
+.data-flow-site {
+  border-color: var(--primary);
+}
+.data-flow-site .logo {
+  width: 100%;
+  height: auto;
+}
+.data-flow-arrow {
+  color: var(--primary);
+  line-height: 0;
+}
+.data-flow .symbol {
+  width: 1.4em;
+  height: 1.4em;
+  margin: 0;
+}
+/* The bracket over the steps the Python scripts run: steps 2 to 4 (grid columns 5 to 9). */
+.data-flow-python {
+  grid-row: 1;
+  grid-column: 5 / 10;
+  align-self: end;
+  text-align: center;
+}
+.data-flow-python::after {
+  content: '';
+  display: block;
+  height: 8px;
+  margin-top: 4px;
+  border: var(--border-width) solid var(--ink);
+  border-bottom: 0;
+}
+/* The names go straight to the site: a line from their box along the row and up into the
+   site's box. */
+.data-flow-names > .data-flow-box {
+  grid-row: 3;
+  grid-column: 1;
+}
+.data-flow-line {
+  position: relative;
+  grid-row: 3;
+  grid-column: 2 / -1;
+  align-self: start;
+  height: calc(50% + var(--data-flow-gap));
+  margin-top: calc(-1 * var(--data-flow-gap));
+  margin-inline-end: calc(var(--data-flow-site) / 2);
+  border-bottom: var(--border-width) solid var(--primary);
+  border-inline-end: var(--border-width) solid var(--primary);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  color: var(--primary);
+}
+.data-flow-line span {
+  color: var(--ink);
+  padding-bottom: 2px;
+}
+.data-flow-line .symbol {
+  color: var(--primary);
+  position: absolute;
+  top: 0;
+  inset-inline-end: calc(-0.7em - var(--border-width) / 2);
+  transform: rotate(-90deg);
+}
+.data-flow-steps li + li {
+  margin-top: 6px;
+}
+@media (max-width: 700px) {
+  .data-flow {
+    --data-flow-site: 12rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 6px;
+  }
+  .data-flow > *,
+  .data-flow-names > * {
+    grid-row: auto;
+    grid-column: 1;
+  }
+  .data-flow-sources {
+    flex-direction: row;
+    justify-content: center;
+  }
+  .data-flow-sources .data-flow-box {
+    flex: 1;
+  }
+  .data-flow-arrow {
+    justify-self: center;
+  }
+  .data-flow-arrow .symbol {
+    transform: rotate(90deg);
+  }
+  .data-flow-site {
+    justify-self: center;
+    width: var(--data-flow-site);
+  }
+  /* Rows: the sources, then an arrow and a box for each step (steps 2 to 4 are rows 5 to 9),
+     an arrow and the site (row 13), then the names. */
+  .data-flow-python {
+    grid-row: 5 / 10;
+    grid-column: 2;
+    align-self: stretch;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+  }
+  .data-flow-python::after {
+    align-self: stretch;
+    width: 8px;
+    height: auto;
+    margin: 0;
+    margin-inline-end: 4px;
+    border: var(--border-width) solid var(--ink);
+    border-inline-start: 0;
+  }
+  .data-flow-line {
+    grid-row: 14;
+    height: auto;
+    margin: 0;
+    border: 0;
+    justify-self: center;
+    align-items: center;
+    gap: 4px;
+  }
+  .data-flow-line .symbol {
+    position: static;
+  }
+  .data-flow-names > .data-flow-box {
+    grid-row: 15;
+    justify-self: center;
+    width: var(--data-flow-site);
+  }
+}
