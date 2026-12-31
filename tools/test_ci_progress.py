@@ -148,5 +148,17 @@ class Workflows(unittest.TestCase):
         self.assertEqual(progress[True]["workflow_run"]["workflows"], [site["name"]])
 
 
+class LookAgainTest(unittest.TestCase):
+    def test_server_errors_are_tried_again_up_to_the_limit(self):
+        error = cp.ApiError("GET /x: HTTP 503", 503)
+        self.assertTrue(cp.look_again(error, 0))
+        self.assertTrue(cp.look_again(error, cp.MAX_FAILED_LOOKS - 1))
+        self.assertFalse(cp.look_again(error, cp.MAX_FAILED_LOOKS))
+
+    def test_other_errors_end_the_report(self):
+        self.assertFalse(cp.look_again(cp.ApiError("GET /x: HTTP 404", 404), 0))
+        self.assertFalse(cp.look_again(cp.ApiError("GET /x: expected an object"), 0))
+
+
 if __name__ == "__main__":
     unittest.main()

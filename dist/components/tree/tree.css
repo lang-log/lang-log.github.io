@@ -1,5 +1,5 @@
 /* The atlas host (tools/components/tree.py, dist/components/tree/tree.js): the toolbar,
-   the outline of the records and the zoomable tree. Every page loads this file (STYLES in
+   the outline of the records. Every page loads this file (STYLES in
    tools/components/__init__.py). */
 .workspace {
   display: flex;
@@ -14,94 +14,21 @@
   flex-wrap: wrap;
   align-items: center;
   padding: 12px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--border-width) solid var(--muted);
 }
 .toolbar button {
-  font-size: 10px;
+  font-size: var(--font-size-paragraph);
   padding: 7px;
   border: 0;
 }
 .toolbar label {
-  font-size: 10px;
-  color: var(--c-6c7772);
+  font-size: var(--font-size-paragraph);
+  color: var(--muted);
   margin-inline-end: 8px;
 }
 .toolbar input {
-  accent-color: var(--teal);
+  accent-color: var(--primary);
   vertical-align: middle;
-}
-.tree-viewport {
-  position: relative;
-  flex: 1;
-  min-height: 300px;
-  overflow: hidden;
-  background: radial-gradient(ellipse, var(--c-fdfef9), var(--c-f3f5ed));
-}
-canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-  touch-action: none;
-  cursor: grab;
-}
-canvas:active {
-  cursor: grabbing;
-}
-.canvas-title {
-  position: absolute;
-  top: 20px;
-  inset-inline-start: 22px;
-  pointer-events: none;
-  background: var(--c-f7f9f0db);
-  padding: 8px 12px;
-  border-radius: 4px;
-  max-width: 80%;
-}
-.canvas-title h2 {
-  font: 24px var(--font);
-  margin: 0 0 6px;
-}
-.canvas-title .eyebrow {
-  font-size: 8px;
-  margin-bottom: 7px;
-}
-.canvas-title p:last-child {
-  font-size: 10px;
-  color: var(--muted);
-  margin: 0;
-}
-.zoom {
-  position: absolute;
-  bottom: 35px;
-  inset-inline-end: 18px;
-  display: flex;
-  background: var(--c-fffefa);
-  border: 1px solid var(--line);
-  border-radius: 4px;
-}
-.zoom button {
-  border: 0;
-  border-radius: 0;
-  padding: 7px 10px;
-  font-size: 13px;
-}
-.canvas-note {
-  position: absolute;
-  bottom: 13px;
-  inset-inline-start: 16px;
-  font-size: 9px;
-  color: var(--muted);
-  pointer-events: none;
-}
-.tree-tooltip {
-  position: absolute;
-  background: var(--c-243c3bee);
-  color: var(--c-ffffff);
-  padding: 9px 12px;
-  font-size: 11px;
-  pointer-events: none;
-  border-radius: 4px;
-  max-width: 250px;
 }
 @media (max-width: 1100px) {
   .workspace,
@@ -118,22 +45,12 @@ canvas:active {
     padding: 9px 5px;
   }
   .toolbar button {
-    font-size: 9px;
+    font-size: var(--font-size-paragraph);
     padding: 7px 5px;
   }
   .toolbar label {
-    font-size: 9px;
+    font-size: var(--font-size-paragraph);
     margin: 0;
-  }
-  .canvas-title {
-    inset-inline-start: 10px;
-    top: 12px;
-  }
-  .canvas-title h2 {
-    font-size: 20px;
-  }
-  .canvas-note {
-    font-size: 8px;
   }
 }
 .tree-outline {
@@ -142,7 +59,7 @@ canvas:active {
   min-height: 250px;
   padding: 14px 15px 40px;
   scroll-behavior: smooth;
-  background: var(--c-fcfcf7);
+  background: var(--bg);
 }
 .tree-node {
   min-width: 250px;
@@ -151,6 +68,11 @@ canvas:active {
 .tree-node > summary {
   list-style: none;
   cursor: pointer;
+}
+/* A record with members opens (summary); a record without them is a plain row (.tree-row in
+   a .tree-leaf, dist/components/tree/tree.js), laid out the same, with no marker. */
+.tree-node > summary,
+.tree-leaf > .tree-row {
   padding: 10px 9px;
   border-radius: 4px;
   display: flex;
@@ -158,17 +80,22 @@ canvas:active {
   gap: 9px;
   min-height: 41px;
   line-height: 1.4;
-  border-bottom: 1px solid var(--c-eef0e9);
+  border-bottom: var(--border-width) solid var(--muted);
 }
 .tree-node > summary::-webkit-details-marker {
   display: none;
 }
-.tree-node > summary::before {
+.tree-node > summary::before,
+.tree-leaf > .tree-row::before {
   content: '▸';
-  font-size: 12px;
-  color: var(--c-7b9086);
+  font-size: var(--font-size-paragraph);
+  color: var(--muted);
   flex-shrink: 0;
   width: 10px;
+}
+/* An empty marker keeps a row without members in line with its siblings. */
+.tree-leaf > .tree-row::before {
+  content: '';
 }
 .tree-node[open] > summary::before {
   content: '▾';
@@ -178,37 +105,40 @@ canvas:active {
 }
 @media (hover: hover) {
   .tree-node > summary:hover {
-    background: var(--c-edf2e7);
+    outline: var(--border-width) solid var(--ink);
+    outline-offset: calc(-1 * var(--border-width));
   }
 }
-.tree-node.selected-node > summary {
-  background: var(--c-e0ebd9);
+.tree-node.selected-node > summary,
+.tree-node.selected-node > .tree-row {
+  outline: var(--border-width) solid var(--ink);
+  outline-offset: calc(-1 * var(--border-width));
 }
 .rowname {
   font-weight: 600;
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
 }
 .native-inline {
   font-weight: 400;
-  font-size: 12px;
-  color: var(--c-41756b);
+  font-size: var(--font-size-paragraph);
+  color: var(--primary);
   unicode-bidi: plaintext;
 }
 .rowmeta {
-  font-size: 9px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
   margin-inline-start: auto;
   white-space: nowrap;
 }
 .node-children {
-  border-inline-start: 1px solid var(--c-dbe4d4);
+  border-inline-start: var(--border-width) solid var(--muted);
   margin-inline-start: 14px;
   padding-inline-start: 16px;
 }
 .node-information {
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
   padding: 3px 10px 12px 29px;
-  color: var(--c-637a6c);
+  color: var(--muted);
   line-height: 1.6;
 }
 .node-information p {
@@ -216,22 +146,22 @@ canvas:active {
 }
 .node-information .inspect {
   padding: 4px 7px;
-  font-size: 10px;
+  font-size: var(--font-size-paragraph);
   margin: 6px 0;
 }
 .name-group {
-  border-bottom: 1px solid var(--c-e1e7da);
+  border-bottom: var(--border-width) solid var(--muted);
   padding: 7px 0;
   line-height: 1.5;
 }
 .name-group b {
   font-weight: 500;
-  color: var(--c-2d4940);
+  color: var(--ink);
   unicode-bidi: plaintext;
 }
 .name-group small {
   display: block;
-  font-size: 9px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
 }
 .name-list {
@@ -242,25 +172,25 @@ canvas:active {
 }
 .recorded-names {
   margin: 9px 0;
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
 }
 .recorded-names summary {
   cursor: pointer;
   padding: 7px 0;
-  color: var(--teal);
+  color: var(--primary);
 }
 .own-name {
-  font-size: 18px;
+  font-size: var(--font-size-subheading);
   line-height: 1.5;
-  color: var(--c-275f51);
+  color: var(--primary);
   unicode-bidi: plaintext;
 }
 .missing-name {
-  font-size: 10px !important;
-  color: var(--c-89958d) !important;
+  font-size: var(--font-size-paragraph) !important;
+  color: var(--muted) !important;
 }
 .tree-node summary:focus-visible {
-  outline: 2px solid var(--orange);
+  outline: var(--focus-width) solid var(--secondary);
   outline-offset: 1px;
 }
 .detail .recorded-names {
@@ -281,14 +211,15 @@ canvas:active {
     padding-inline-start: 12px;
     margin-inline-start: 9px;
   }
-  .tree-node > summary {
+  .tree-node > summary,
+  .tree-leaf > .tree-row {
     gap: 6px;
   }
   .native-inline {
-    font-size: 11px;
+    font-size: var(--font-size-paragraph);
   }
   .rowmeta {
-    font-size: 8px;
+    font-size: var(--font-size-paragraph);
   }
   .workspace {
     height: 610px;
@@ -298,32 +229,32 @@ canvas:active {
   }
 }
 .unified-badge {
-  font-size: 10px;
+  font-size: var(--font-size-paragraph);
   font-weight: 600;
-  color: var(--c-2a6656);
+  color: var(--primary);
   padding: 8px;
-  background: var(--c-e5eedf);
+  border: var(--border-width) solid var(--muted);
   border-radius: 4px;
 }
 .source-branch {
-  border: 1px dashed var(--c-b6c9a7);
+  border: var(--border-width) solid var(--muted);
   border-radius: 5px;
   padding: 4px;
   margin: 9px 0;
-  background: var(--c-f2f6e9);
+  background: var(--bg);
 }
 .source-branch > summary {
   cursor: pointer;
   padding: 10px;
-  font-size: 11px;
-  color: var(--c-446d35);
+  font-size: var(--font-size-paragraph);
+  color: var(--primary);
   line-height: 1.5;
 }
 .source-branch > div {
   padding-inline-start: 10px;
 }
 .source-branch .paper-link {
-  font-size: 10px;
+  font-size: var(--font-size-paragraph);
   display: block;
   margin: 6px 12px;
 }
@@ -333,8 +264,8 @@ canvas:active {
 }
 .all-source-label {
   display: block;
-  font-size: 9px;
-  color: var(--c-87957e);
+  font-size: var(--font-size-paragraph);
+  color: var(--muted);
   line-height: 1.4;
 }
 .rowname {
@@ -342,11 +273,11 @@ canvas:active {
 }
 .root-context {
   padding: 16px 0 4px;
-  font-size: 11px;
-  color: var(--c-76846e);
+  font-size: var(--font-size-paragraph);
+  color: var(--muted);
 }
 .node-information h3 {
-  font-size: 10px;
+  font-size: var(--font-size-subheading);
   margin: 15px 0 8px;
   letter-spacing: 1px;
   text-transform: uppercase;
@@ -364,7 +295,7 @@ canvas:active {
 }
 @media (max-width: 700px) {
   .unified-badge {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
     line-height: 1.5;
   }
   .toolbar {
@@ -379,7 +310,7 @@ canvas:active {
     min-width: 0;
   }
   .toolbar button {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
     min-height: 44px;
     padding: 10px 8px;
     line-height: 1.6;
@@ -388,7 +319,7 @@ canvas:active {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
     min-height: 44px;
   }
   .toolbar input {
@@ -402,44 +333,46 @@ canvas:active {
     padding: 10px 8px 30px;
     overscroll-behavior: contain;
   }
-  .tree-node > summary {
+  .tree-node > summary,
+  .tree-leaf > .tree-row {
     min-height: 50px;
     padding: 12px 8px;
     flex-wrap: wrap;
     gap: 5px 8px;
     line-height: 1.5;
   }
-  .tree-node > summary::before {
-    font-size: 16px;
+  .tree-node > summary::before,
+  .tree-leaf > .tree-row::before {
+    font-size: var(--font-size-paragraph);
     width: 12px;
   }
   .rowname {
-    font-size: 17px;
+    font-size: var(--font-size-paragraph);
     min-width: 0;
   }
   .native-inline {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
     overflow-wrap: anywhere;
   }
   .rowmeta {
-    font-size: 13px;
+    font-size: var(--font-size-paragraph);
     white-space: normal;
     overflow-wrap: anywhere;
   }
   .node-information {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
     padding: 8px 8px 16px 20px;
     line-height: 1.7;
     overflow-wrap: anywhere;
   }
   .node-information h3,
   .detail h3 {
-    font-size: 14px;
+    font-size: var(--font-size-subheading);
     letter-spacing: 1px;
     line-height: 1.6;
   }
   .recorded-names {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
   }
   .recorded-names summary {
     min-height: 44px;
@@ -447,71 +380,43 @@ canvas:active {
   }
   .name-group small,
   .all-source-label {
-    font-size: 13px;
+    font-size: var(--font-size-paragraph);
     line-height: 1.6;
   }
   .own-name {
-    font-size: 22px;
+    font-size: var(--font-size-heading);
   }
   .missing-name {
-    font-size: 14px !important;
-    color: var(--c-637166) !important;
+    font-size: var(--font-size-paragraph) !important;
+    color: var(--muted) !important;
   }
   .node-information .inspect {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
     min-height: 44px;
     padding: 9px 10px;
     white-space: normal;
   }
   .evidence-card a,
   .source-branch .paper-link {
-    font-size: 15px;
+    font-size: var(--font-size-paragraph);
     min-height: 44px;
     padding: 8px 0;
     overflow-wrap: anywhere;
   }
   .small-disclaimer,
   .root-context {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
     line-height: 1.7;
-    color: var(--c-5c6c57);
+    color: var(--muted);
   }
   .source-branch > summary {
-    font-size: 16px;
+    font-size: var(--font-size-paragraph);
     min-height: 48px;
     line-height: 1.6;
   }
   .empty,
   .outline-empty {
-    font-size: 16px;
-  }
-  .canvas-title {
-    max-width: calc(100% - 20px);
-  }
-  .canvas-title h2 {
-    font-size: 26px;
-  }
-  .canvas-title .eyebrow {
-    font-size: 12px;
-  }
-  .canvas-title p:last-child {
-    font-size: 13px;
-    line-height: 1.5;
-  }
-  .canvas-note {
-    font-size: 12px;
-    line-height: 1.5;
-    max-width: calc(100% - 24px);
-    bottom: 10px;
-  }
-  .zoom {
-    bottom: 64px;
-    inset-inline-end: 12px;
-  }
-  .zoom button {
-    font-size: 17px;
-    min-width: 44px;
-    min-height: 44px;
+    font-size: var(--font-size-paragraph);
   }
 }
 .toolbar {
@@ -522,9 +427,9 @@ canvas:active {
 .toolbar button,
 .toolbar summary,
 .toolbar label {
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   padding: 6px 7px;
-  border: 1px solid transparent;
+  border: var(--border-width) solid transparent;
   border-radius: 5px;
   margin: 0;
   min-height: 0;
@@ -544,20 +449,20 @@ canvas:active {
   .toolbar button,
   .toolbar summary,
   .toolbar label {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
     min-height: 40px;
     padding: 8px 10px;
     display: inline-flex;
     align-items: center;
   }
 }
-/* The outline and tree of dist/components/tree/tree.js inside the top page and the record pages. */
+/* The outline of dist/components/tree/tree.js inside the top page and the record pages. */
 .atlas-embed {
   height: auto;
   min-height: 0;
-  border: 1px solid var(--line);
+  border: var(--border-width) solid var(--muted);
   border-radius: 6px;
-  background: var(--c-fcfcf7);
+  background: var(--bg);
   overflow: hidden;
 }
 /* The top page's Download menu, alone (atlas_html() in tools/build_paths.py): no box, so the
@@ -577,15 +482,11 @@ canvas:active {
   max-height: 70vh;
   min-height: 200px;
 }
-.atlas-embed .tree-viewport {
-  flex: none;
-  height: min(70vh, 640px);
-}
 .atlas-embed .toolbar select {
   width: auto;
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   padding: 5px 6px;
-  border: 1px solid var(--line);
+  border: var(--border-width) solid var(--muted);
   border-radius: 5px;
   background: transparent;
   color: inherit;
@@ -593,10 +494,10 @@ canvas:active {
 }
 .atlas-embed .how-to-read {
   padding: 6px 16px 12px;
-  font-size: 13px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.6;
   color: var(--muted);
-  border-top: 1px solid var(--line);
+  border-top: var(--border-width) solid var(--muted);
 }
 .atlas-embed .how-to-read p {
   margin: 6px 0;
@@ -607,26 +508,29 @@ canvas:active {
 }
 @media (max-width: 700px) {
   .atlas-embed .toolbar select {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
     min-height: 44px;
   }
   .atlas-embed .how-to-read {
-    font-size: 15px;
+    font-size: var(--font-size-paragraph);
   }
 }
-.home-section .record-links > li.openable > .tree-node {
+/* Inside a card of the top-page list, every level fits the card's width and wraps. */
+.home-section .record-links > li.outline-row .tree-node {
   min-width: 0;
 }
-.home-section .record-links > li.openable > .tree-node > summary {
+.home-section .record-links > li.outline-row .tree-node > summary > *,
+.home-section .record-links > li.outline-row .tree-leaf > .tree-row > * {
+  min-width: 0;
+}
+.home-section .record-links > li.outline-row > .tree-node > summary,
+.home-section .record-links > li.outline-row > .tree-leaf > .tree-row {
   flex-wrap: nowrap;
   padding: 12px;
   border-bottom: 0;
   line-height: 1.5;
 }
-.home-section .record-links > li.openable > .tree-node > summary > * {
-  min-width: 0;
-}
-.home-section .record-links > li.openable > .tree-node > .node-children {
+.home-section .record-links > li.outline-row > .tree-node > .node-children {
   padding-block-end: 8px;
   margin-inline-end: 12px;
 }
@@ -634,6 +538,6 @@ canvas:active {
 .v-name a {
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: var(--c-a6b9ac);
+  text-decoration-color: var(--muted);
   text-underline-offset: 3px;
 }

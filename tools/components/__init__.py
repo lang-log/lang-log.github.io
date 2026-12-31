@@ -2,7 +2,8 @@
 
 A component's look and behaviour live in dist/components/<name>/: <name>.css, and
 <name>.js when it has a script. When the build writes its markup, the function that
-writes it is in tools/components/<name>.py. Pages and generators only call them; a
+writes it is in tools/components/<name>.py, or <name>.mjs for the parts of
+record pages (tools/components/record_page.mjs). Pages and generators only call them; a
 change to a component is made there once and reaches every page
 (.claude/rules/ui-design.md, docs/components.md).
 
@@ -21,6 +22,11 @@ COMPONENTS = DIST / "components"
 
 # Every component with a stylesheet, in cascade order.
 STYLES = [
+    "atlas-panels",
+    "visually-hidden",
+    "home-page",
+    "info-page",
+    "search-page",
     "header",
     "tree",
     "footer",
@@ -33,6 +39,7 @@ STYLES = [
     "search-box",
     "theme-toggle",
     "language-menu",
+    "account-menu",
     "random-row",
     "search-results",
     "page-section",
@@ -42,9 +49,18 @@ STYLES = [
     "release-list",
     "source-credit",
     "map",
+    "globe",
+    "point-list",
     "data-table",
+    "ipa-chart",
+    "source-switch",
+    "site-icon",
+    "symbol",
     "conditions-panel",
     "list-view",
+    "shortcuts",
+    "signs-and-scripts",
+    "record-page",
 ]
 
 
@@ -61,6 +77,10 @@ def stylesheets(up=""):
     )
 
 
-def script(name, up="", attrs=""):
-    """The <script> tag of a component's script."""
+def script(name, up="", attrs="", defer=True):
+    """The <script> tag of a component's script. Scripts are deferred, so the browser fetches
+    them all at once: Chromium's preload scanner does not look ahead past a <meta>
+    Content-Security-Policy, so blocking scripts were fetched one after another. Only a script
+    that must run before the page is drawn passes defer=False."""
+    attrs += " defer" if defer else ""
     return f'<script src="{escape(asset(name, "js", up))}"{attrs}></script>'

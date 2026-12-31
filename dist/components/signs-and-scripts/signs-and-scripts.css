@@ -1,0 +1,376 @@
+/* Signs and scripts: the outline of sign languages and writing systems (.v-node, .v-card),
+   the script samples (.v-glyphs, .v-picture) and the layout of dist/signs-and-scripts.html
+   (body.visual-atlas); run by signs-and-scripts.js here and drawn on record pages by
+   tools/build_paths.py. */
+.domain-nav {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 20px 34px 0;
+}
+.domain-nav a {
+  padding: 11px 16px;
+  border: var(--border-width) solid var(--muted);
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: var(--font-size-paragraph);
+}
+.domain-nav a[aria-current='page'] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.visual-atlas .intro {
+  padding-top: 32px;
+}
+.visual-atlas main {
+  align-items: start;
+}
+.visual-atlas .workspace {
+  min-width: 0;
+  overflow: hidden;
+}
+.visual-atlas .detail {
+  overflow-wrap: anywhere;
+}
+.visual-atlas .stats b {
+  font-size: var(--font-size-heading);
+}
+.tree-help {
+  font-size: var(--font-size-paragraph);
+  color: var(--muted);
+  padding: 0 20px;
+  line-height: 1.6;
+}
+#visual-outline {
+  padding: 12px;
+  max-height: 78vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 350px;
+}
+.v-group > summary {
+  font-weight: 700;
+  padding: 16px 8px;
+  font-size: var(--font-size-subheading);
+  cursor: pointer;
+}
+.v-group > p {
+  line-height: 1.6;
+  margin: 8px;
+  color: var(--muted);
+}
+.v-node {
+  margin: 4px 0 4px 14px;
+  border-inline-start: var(--border-width) solid var(--muted);
+}
+.v-node > summary {
+  padding: 12px;
+  cursor: pointer;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+  .v-node > summary:hover {
+    outline: var(--border-width) solid var(--ink);
+    outline-offset: calc(-1 * var(--border-width));
+  }
+}
+.v-node > summary .v-name {
+  font-size: var(--font-size-paragraph);
+  font-weight: 600;
+}
+.v-node summary button {
+  margin-inline-start: 9px;
+  padding: 6px 9px;
+  font-size: var(--font-size-paragraph);
+  min-height: 36px;
+}
+.v-evidence {
+  font-size: var(--font-size-paragraph);
+  display: block;
+  margin: 5px 0 0 17px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.v-evidence a {
+  display: inline-block;
+}
+.v-status {
+  color: var(--ink);
+  font-weight: 700;
+}
+.v-children {
+  padding-inline-start: 8px;
+}
+.v-empty {
+  margin: 0;
+  padding: 8px 18px;
+  color: var(--muted);
+  font-size: var(--font-size-paragraph);
+}
+/* Script samples: a picture of a few letters (tools/glyph_images.py), in the text colour.
+   Its height follows the font size; its width follows the picture. */
+.v-glyphs {
+  font-size: var(--font-size-heading);
+  line-height: 1.8;
+}
+.v-glyphs svg {
+  display: block;
+  height: 1.5em;
+  width: auto;
+  max-width: 100%;
+  fill: currentColor;
+}
+/* Script samples no font can draw yet: a free-licensed picture (tools/glyph_pictures.py), as
+   published, on its own background in either theme. */
+.v-picture img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.v-card {
+  border-top: var(--border-width) solid var(--muted);
+  padding: 14px 0;
+  line-height: 1.65;
+}
+.v-card p {
+  margin: 8px 0;
+}
+.v-card button {
+  max-width: 100%;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.v-card small {
+  display: block;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.v-source {
+  line-height: 1.6;
+  padding: 12px 0;
+  border-bottom: var(--border-width) solid var(--muted);
+}
+.v-source p {
+  margin: 8px 0;
+  font-size: var(--font-size-paragraph);
+}
+.v-aliases {
+  max-height: 240px;
+  overflow: auto;
+  padding-inline-start: 20px;
+}
+.v-usage {
+  max-height: 250px;
+  overflow: auto;
+}
+.v-usage li {
+  margin: 8px 0;
+}
+.visual-atlas #results button {
+  display: block;
+  width: 100%;
+  text-align: start;
+  border: none;
+  border-bottom: var(--border-width) solid var(--muted);
+  border-radius: 0;
+  line-height: 1.5;
+  padding: 15px 3px;
+}
+.visual-atlas #results small {
+  display: block;
+  color: var(--muted);
+}
+.visual-atlas .detail p,
+.visual-atlas .detail li {
+  line-height: 1.65;
+}
+.visual-atlas .detail h3 {
+  margin-top: 26px;
+}
+.visual-atlas .detail .note {
+  line-height: 1.65;
+}
+#visual-outline.horizontal .v-node[open] {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  margin: 12px 0;
+}
+#visual-outline.horizontal .v-node > summary {
+  width: 280px;
+  flex: 0 0 280px;
+  list-style: disclosure-closed;
+}
+#visual-outline.horizontal .v-node[open] > summary {
+  list-style: disclosure-open;
+}
+#visual-outline.horizontal .v-children {
+  border-inline-start: var(--border-width) solid var(--muted);
+  padding-inline-start: 28px;
+}
+#visual-outline.horizontal .v-group {
+  width: max-content;
+  min-width: 100%;
+}
+#visual-outline.horizontal .v-node > summary .v-evidence {
+  max-width: 245px;
+}
+#visual-outline.horizontal .v-empty {
+  max-width: 200px;
+}
+.visual-atlas #sources {
+  max-width: 850px;
+}
+.visual-atlas [hidden] {
+  display: none !important;
+}
+@media (max-width: 900px) {
+  .domain-nav {
+    margin: 14px 18px 0;
+    gap: 7px;
+  }
+  .domain-nav a {
+    font-size: var(--font-size-paragraph);
+    padding: 11px 12px;
+  }
+  .visual-atlas .intro {
+    padding-top: 25px;
+  }
+  .visual-atlas .stats b {
+    font-size: var(--font-size-heading);
+  }
+  .visual-atlas .detail {
+    position: static;
+    max-height: none;
+  }
+  .visual-atlas .branch-menu {
+    font-size: var(--font-size-paragraph);
+    min-height: 48px;
+  }
+  .visual-atlas .explore {
+    display: none;
+  }
+  .visual-atlas .explore.mobile-open {
+    display: block;
+  }
+  .visual-atlas .v-node > summary .v-name {
+    font-size: var(--font-size-paragraph);
+  }
+  .visual-atlas .v-evidence {
+    font-size: var(--font-size-paragraph);
+  }
+  .visual-atlas .v-node summary button {
+    min-height: 44px;
+    font-size: var(--font-size-paragraph);
+  }
+  .visual-atlas .v-node {
+    margin-inline-start: 7px;
+  }
+  .visual-atlas .v-children {
+    padding-inline-start: 3px;
+  }
+  .visual-atlas .tree-help {
+    font-size: var(--font-size-paragraph);
+  }
+  .visual-atlas .detail {
+    font-size: var(--font-size-paragraph);
+  }
+  .visual-atlas #visual-outline {
+    max-height: 72vh;
+  }
+  .visual-atlas .toolbar {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .visual-atlas input {
+    font-size: var(--font-size-paragraph);
+  }
+  .visual-atlas #results button {
+    font-size: var(--font-size-paragraph);
+  }
+  .visual-atlas .stats span {
+    font-size: var(--font-size-paragraph);
+  }
+  .visual-atlas .intro h1 {
+    font-size: var(--font-size-heading);
+  }
+}
+
+.visual-atlas main {
+  height: auto;
+}
+.visual-atlas .workspace {
+  height: auto;
+  min-height: 600px;
+}
+.visual-atlas .explore {
+  height: 80vh;
+}
+.visual-atlas .detail {
+  max-height: 95vh;
+}
+.visual-atlas .small {
+  display: block;
+}
+.visual-atlas .integration-note {
+  font-size: var(--font-size-paragraph);
+  line-height: 1.65;
+}
+.visual-atlas .detail p {
+  font-size: var(--font-size-paragraph);
+}
+.visual-atlas .note {
+  font-size: var(--font-size-paragraph);
+}
+.visual-atlas .detail h3 {
+  font-size: var(--font-size-subheading);
+}
+.visual-atlas .toolbar button,
+.visual-atlas .exportlink {
+  font-size: var(--font-size-paragraph);
+  min-height: 44px;
+}
+.visual-atlas #starts button {
+  font-size: var(--font-size-paragraph);
+  min-height: 44px;
+}
+@media (max-width: 900px) {
+  .visual-atlas main {
+    display: flex;
+    flex-direction: column;
+  }
+  .visual-atlas .workspace,
+  .visual-atlas .detail,
+  .visual-atlas .explore {
+    width: 100%;
+  }
+  .visual-atlas .branch-menu {
+    display: flex;
+    width: 100%;
+    gap: 12px;
+  }
+  .visual-atlas #branch-search {
+    height: auto;
+    max-height: none;
+  }
+  .visual-atlas #branch-search.mobile-open {
+    display: flex;
+  }
+  .visual-atlas #branch-search:not(.mobile-open) {
+    display: none;
+  }
+  .visual-atlas #results {
+    max-height: 300px;
+  }
+  .visual-atlas .detail {
+    max-height: none;
+  }
+  .visual-atlas .detail p,
+  .visual-atlas .note {
+    font-size: var(--font-size-paragraph);
+  }
+  .visual-atlas .small {
+    font-size: var(--font-size-paragraph);
+  }
+}

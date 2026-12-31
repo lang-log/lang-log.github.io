@@ -9,21 +9,21 @@
   width: 100%;
   height: auto;
   aspect-ratio: 2/1;
-  background: var(--c-f9faf7);
-  border: 1px solid var(--line);
+  background: var(--bg);
+  border: var(--border-width) solid var(--muted);
   border-radius: 6px;
 }
 .lmap-sphere {
-  fill: var(--c-e6eeec);
+  fill: var(--map-sea);
 }
 .lmap-land {
-  fill: var(--c-cdd6cf);
+  fill: var(--map-land);
 }
 /* Every point of every map (record pages and the top page's map view, dist/components/explorer/explorer.js):
    a white outline that keeps its width at every zoom, and a darker one under the pointer. */
 .lmap circle,
 .lmap .lmap-ctx rect {
-  stroke: var(--c-ffffff);
+  stroke: var(--bg);
   stroke-width: 0.6px;
   vector-effect: non-scaling-stroke;
   cursor: pointer;
@@ -35,7 +35,7 @@
   }
 }
 .lmap-ctx rect {
-  fill: var(--c-8fa29c);
+  fill: var(--map-context);
   stroke-width: 1.5px;
 }
 /* The point whose box is open (dist/components/map/map.js, PICK_SHARE also draws it larger): a thick ring
@@ -54,10 +54,7 @@
    tools/build_site.sh fails if either sets a fill of its own. */
 .lmap-main circle,
 .lmap-self circle {
-  fill: var(--orange);
-}
-.lmap-main circle {
-  fill-opacity: 0.85;
+  fill: var(--secondary);
 }
 .lmap-self circle {
   stroke-width: 1.5px;
@@ -68,15 +65,14 @@
   display: none;
 }
 .lmap-inset .lmap-sphere {
-  fill: var(--c-f2f5f3);
-  stroke: var(--c-9fb0aa);
+  fill: var(--map-inset-sea);
+  stroke: var(--map-line);
   stroke-width: 1px;
   vector-effect: non-scaling-stroke;
 }
 .lmap-inset rect {
-  fill: var(--orange);
-  fill-opacity: 0.25;
-  stroke: var(--orange);
+  fill: none;
+  stroke: var(--secondary);
   stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
 }
@@ -111,19 +107,14 @@
   outline: none;
 }
 .lmap:focus-visible {
-  outline: 3px solid var(--c-ce8654);
+  outline: var(--focus-width) solid var(--secondary);
   outline-offset: 2px;
 }
-.lmap-border,
-.lmap-disputed {
-  stroke: var(--c-9fb0aa);
+.lmap-border {
+  stroke: var(--map-line);
   stroke-width: 0.6px;
 }
-.lmap-disputed {
-  stroke-dasharray: 3 2;
-}
-.lmap-inset .lmap-border,
-.lmap-inset .lmap-disputed {
+.lmap-inset .lmap-border {
   display: none;
 }
 .lmap-tools {
@@ -135,6 +126,12 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: 4px;
+  /* The border and corners of every button in the bar; the map view scales them (below). Set
+     here, not on each button, so the pair rules further down keep their straight inner sides
+     and single line in the map view too. The border is always --border-width (dist/style.css),
+     times this factor. */
+  --lmap-btn-grow: 1;
+  --lmap-btn-radius: 5px;
 }
 /* The bar stays at the right on right-to-left pages too, with its buttons in reverse order;
    wrapped rows still end at the right. */
@@ -142,26 +139,56 @@
   justify-self: start;
   justify-content: flex-start;
 }
-.lmap-tools button {
+.lmap-tools > button,
+.lmap-tools .lmap-pair button,
+.lmap-tools .downloads summary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 32px;
   height: 32px;
   padding: 0 8px;
-  font-size: 16px;
+  font-size: var(--font-size-paragraph);
   line-height: 1;
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  background: var(--c-ffffff);
+  border: calc(var(--border-width) * var(--lmap-btn-grow)) solid var(--muted);
+  border-radius: var(--lmap-btn-radius);
+  background: var(--bg);
   color: var(--ink);
 }
 /* Every button in the bar shows an SVG icon (icon() in dist/components/map/map.js), not text, so it
    looks and sits the same in every font and browser (the owner's request, 2026-11-23). */
 @media (hover: hover) {
-  .lmap-tools button:hover {
-    background: var(--c-e3e9df);
+  .lmap-tools > button:hover,
+  .lmap-tools .lmap-pair button:hover,
+  .lmap-tools .downloads summary:hover {
+    outline: var(--border-width) solid var(--ink);
+    outline-offset: calc(-1 * var(--border-width));
   }
+}
+/* The Download menu (downloadMenu() in dist/components/map/map.js, the menu of
+   dist/components/download-menu/): its button looks like the other buttons of the bar, and its
+   entries like those of every Download menu. The bar is at the right on every page, right to
+   left too, so the menu opens leftwards from its right edge and stays inside the map. */
+.lmap-tools .downloads {
+  position: relative;
+}
+.lmap-tools .downloads summary {
+  list-style: none;
+  cursor: pointer;
+}
+.lmap-tools .downloads summary::-webkit-details-marker {
+  display: none;
+}
+.lmap-tools .downloads[open] summary {
+  outline: var(--border-width) solid var(--ink);
+  outline-offset: calc(-1 * var(--border-width));
+}
+.lmap-tools .downloads .menu-panel {
+  left: auto;
+  right: 0;
+  /* As wide as its two short entries, so it fits under any button of the bar. */
+  min-width: 0;
+  width: max-content;
 }
 /* Two buttons as one box split by a line, [ - | + ] and [ < | > ] (pair() in dist/components/map/map.js):
    the halves touch, the first keeps its end border as the line, and only the outer corners are
@@ -211,10 +238,17 @@
   margin: 0;
   border: 0;
   border-radius: 0;
-  background: var(--c-f9faf7);
+  background: var(--bg);
 }
 .lmap-full .lmap-wrap {
   height: 100%;
+}
+/* While the list under the map (dist/components/point-list/) shows records, the map takes what
+   it leaves of the window: a grid row whose height is definite, so the map's percentage
+   height resolves in every engine. */
+.lmap-full:has(> .point-list:not([hidden])) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
 }
 .lmap-full .lmap {
   width: 100%;
@@ -249,30 +283,29 @@
   top: calc(12px * var(--lmap-screen-grow) * var(--lmap-screen-shrink));
   right: calc(12px * var(--lmap-screen-grow) * var(--lmap-screen-shrink));
   gap: calc(6px * var(--lmap-screen-grow));
+  --lmap-btn-grow: var(--lmap-screen-grow);
+  --lmap-btn-radius: calc(5px * var(--lmap-screen-grow));
   transform: scale(var(--lmap-screen-shrink));
   transform-origin: top right;
 }
-.lmap-full .lmap-tools button {
+.lmap-full .lmap-tools > button,
+.lmap-full .lmap-tools .lmap-pair button,
+.lmap-full .lmap-tools .downloads summary {
   min-width: calc(44px * var(--lmap-screen-grow));
   height: calc(44px * var(--lmap-screen-grow));
   padding: 0 calc(8px * var(--lmap-screen-grow));
-  border-width: calc(1px * var(--lmap-screen-grow));
-  border-radius: calc(5px * var(--lmap-screen-grow));
 }
 .lmap-full .lmap-tools .lmap-full-btn {
   padding: 0;
 }
-.lmap-full .lmap-tools button svg {
+.lmap-full .lmap-tools > button svg,
+.lmap-full .lmap-tools .lmap-pair button svg,
+.lmap-full .lmap-tools .downloads summary svg {
   zoom: var(--lmap-screen-grow);
 }
 /* The lines of the map in the map view: borders and the locator's frames. */
-.lmap-full .lmap-border,
-.lmap-full .lmap-disputed {
+.lmap-full .lmap-border {
   stroke-width: calc(0.6px * var(--lmap-screen-grow) * var(--lmap-screen-shrink));
-}
-.lmap-full .lmap-disputed {
-  stroke-dasharray: calc(3px * var(--lmap-screen-grow) * var(--lmap-screen-shrink))
-    calc(2px * var(--lmap-screen-grow) * var(--lmap-screen-shrink));
 }
 .lmap-full .lmap-inset .lmap-sphere {
   stroke-width: calc(1px * var(--lmap-screen-grow) * var(--lmap-screen-shrink));
@@ -289,9 +322,9 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.5;
-  color: var(--c-61726d);
+  color: var(--muted);
 }
 .lmap-key li {
   display: flex;
@@ -307,11 +340,11 @@
   height: 12px;
 }
 .lmap-key-main::before {
-  background: var(--orange);
+  background: var(--secondary);
   border-radius: 50%;
 }
 .lmap-key-ctx::before {
-  background: var(--c-8fa29c);
+  background: var(--map-context);
 }
 /* An entry of the top page's colour key (dist/components/explorer/explorer.js): the value's colour and its count. */
 .lmap-key-value::before {
@@ -319,7 +352,7 @@
   border-radius: 50%;
 }
 .lmap-key small {
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
 }
 /* A key entry with points is a button (dist/components/map/map.js): it goes to its points. */
 .lmap-key-btn {
@@ -353,8 +386,8 @@
   padding: calc(8px * var(--lmap-screen-grow)) calc(12px * var(--lmap-screen-grow));
   flex-direction: column;
   gap: calc(4px * var(--lmap-screen-grow)) calc(16px * var(--lmap-screen-grow));
-  background: var(--c-ffffff);
-  border: calc(1px * var(--lmap-screen-grow)) solid var(--line);
+  background: var(--bg);
+  border: calc(var(--border-width) * var(--lmap-screen-grow)) solid var(--muted);
   border-radius: calc(6px * var(--lmap-screen-grow));
   color: var(--ink);
   /* Keeps its size on the screen like the buttons (--lmap-screen-base above). */
@@ -367,49 +400,7 @@
 .lmap-full .lmap-key > li {
   zoom: var(--lmap-screen-grow);
 }
-/* The records of a tapped point, each linked to its page. */
-.lmap-pop {
-  position: absolute;
-  z-index: 2;
-  width: max-content;
-  max-width: min(290px, calc(100% - 16px));
-  max-height: min(320px, calc(100% - 16px));
-  overflow: auto;
-  padding-block: 10px;
-  padding-inline: 14px 40px;
-  background: var(--c-ffffff);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  font-size: 14px;
-  line-height: 1.5;
-}
-.lmap-pop ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.lmap-pop li {
-  padding: 3px 0;
-  overflow-wrap: anywhere;
-}
-.lmap-pop a {
-  font-weight: 600;
-}
-.lmap-pop-close {
-  position: absolute;
-  top: 4px;
-  inset-inline-end: 4px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-}
-/* The map's frame, points and key are the record maps' (record.css); this box only holds
+/* The map's frame, points and key are the record maps' (dist/components/record-page/record-page.css); this box only holds
    the map for the map view. */
 .wm-map {
   position: relative;
@@ -419,24 +410,24 @@
   inset-inline-start: 10px;
   bottom: 6px;
   margin: 0;
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
   pointer-events: none;
   max-width: 60%;
 }
 .wm-legend {
-  border: 1px solid var(--line);
+  border: var(--border-width) solid var(--muted);
   border-radius: 8px;
   padding: 12px 14px;
-  background: var(--c-fafbf6);
+  background: var(--bg);
 }
 .wm-legend section + section {
-  border-top: 1px solid var(--line);
+  border-top: var(--border-width) solid var(--muted);
   margin-top: 12px;
   padding-top: 10px;
 }
 .wm-legend h2 {
-  font-size: 13px;
+  font-size: var(--font-size-subheading);
   line-height: 1.4;
   margin: 0 0 6px;
 }
@@ -449,7 +440,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  border-bottom: 1px solid var(--c-eef0e9);
+  border-bottom: var(--border-width) solid var(--muted);
 }
 .wm-legend label {
   display: flex;
@@ -458,7 +449,7 @@
   flex: 1;
   min-width: 0;
   padding: 7px 0;
-  font-size: 13px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.35;
   cursor: pointer;
 }
@@ -469,17 +460,17 @@
 }
 .wm-legend label small {
   color: var(--muted);
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
 }
 .wm-legend input {
-  accent-color: var(--teal);
+  accent-color: var(--primary);
   margin: 0;
   width: 16px;
   height: 16px;
   flex-shrink: 0;
 }
 .wm-ring {
-  border: 2px solid var(--muted);
+  border: var(--border-width) solid var(--muted);
 }
 @media (max-width: 700px) {
   .wm-hint {
@@ -491,10 +482,12 @@
   }
 }
 .wm-legend select {
-  font-size: 13px;
+  font-size: var(--font-size-paragraph);
+  /* The chosen value is not bold, even inside a bold label, like every other menu. */
+  font-weight: 400;
   padding: 8px 6px;
   min-height: 40px;
-  background: var(--c-ffffff);
+  background: var(--bg);
 }
 .wm-legend input[type='number'],
 .wm-legend input[type='search'] {
@@ -504,20 +497,20 @@
   box-sizing: border-box;
   min-height: 40px;
   padding: 8px 6px;
-  border: 1px solid var(--line);
+  border: var(--border-width) solid var(--muted);
   border-radius: 4px;
-  background: var(--c-ffffff);
+  background: var(--bg);
   color: inherit;
   /* 16px keeps iOS Safari from zooming into the box. */
   font: inherit;
-  font-size: 16px;
+  font-size: var(--font-size-paragraph);
   font-weight: 400;
   accent-color: auto;
 }
 .wm-legend li[hidden] {
   display: none;
 }
-/* Map view: the map and its record box fill the window (record.css .lmap-full; relative above would win). */
+/* Map view: the map and the list under it fill the window (record-page.css .lmap-full; relative above would win). */
 .wm-map.lmap-full {
   position: fixed;
   top: 0;

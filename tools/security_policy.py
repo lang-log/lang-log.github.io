@@ -22,7 +22,8 @@ from here. The hand-written pages in dist/ carry the same text; run
 `python3 tools/security_policy.py --write` after changing the policy.
 `--check` (run by tools/build_site.sh) fails if any page in dist/ lacks the
 current HEAD, has a second policy, or has a style="..." attribute or an
-inline script, which the policy would block.
+inline script, which the policy would block, or a link to another site that does
+not open in a new tab with rel="noopener noreferrer" (NEW_TAB in tools/site_brand.py).
 """
 
 import re
@@ -30,6 +31,7 @@ import sys
 import urllib.request
 
 from locations import DIST
+from site_brand import NEW_TAB, SITE_URL
 
 
 # A new script, style, image or connection source changes this list, in the
@@ -76,7 +78,7 @@ LIVE_HEADERS = {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": REFERRER,
     # Every feature the site does not use is turned off. The clipboard is left out:
-    # record pages copy their address (dist/record.js).
+    # record pages copy their address (dist/components/record-view/record-view.js).
     "Permissions-Policy": ", ".join(
         f"{feature}=()"
         for feature in [
@@ -112,6 +114,10 @@ ANY_POLICY = re.compile(
 INLINE_STYLE = re.compile(r"<[^>]*\sstyle=")
 INLINE_SCRIPT = re.compile(r'<script(?![^>]*\ssrc=)(?![^>]*type="application/ld\+json")[^>]*>')
 INLINE_HANDLER = re.compile(r"<[^>]*\son[a-z]+=", re.I)
+# A link to another site: an http(s) address that is not the live site's.
+EXTERNAL_LINK = re.compile(
+    r'<a\s[^>]*href="https?://(?!' + re.escape(SITE_URL.split("://")[1]) + r")[^>]*>"
+)
 
 
 def problems(text):
@@ -129,6 +135,9 @@ def problems(text):
         out.append("has an inline event handler")
     if "<base" in text:
         out.append("has a <base> element")
+    for link in EXTERNAL_LINK.findall(text):
+        if NEW_TAB not in link:
+            out.append(f"has a link to another site without {NEW_TAB}: {link}")
     return out
 
 

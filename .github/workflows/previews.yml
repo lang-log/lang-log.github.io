@@ -28,7 +28,7 @@ jobs:
         Top page|
         Language families|#families
         Signs and scripts|signs-and-scripts.html
-        A record page|afro-asiatic/berber/
+        A record page|afroasiatic/berber/
         Releases|releases.html
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

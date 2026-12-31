@@ -3,29 +3,29 @@
 .exportlink {
   display: inline-block;
   text-decoration: none;
-  font-size: 10px;
+  font-size: var(--font-size-paragraph);
   padding: 7px 5px;
 }
 @media (max-width: 700px) {
   .exportlink {
-    font-size: 9px;
+    font-size: var(--font-size-paragraph);
     padding: 7px 4px;
   }
 }
 @media (max-width: 700px) {
   .branch-menu .menu-status {
     margin-inline-start: auto;
-    font-size: 10px;
+    font-size: var(--font-size-paragraph);
     font-weight: 400;
-    color: var(--teal);
+    color: var(--primary);
   }
 }
 @media (max-width: 700px) {
   .branch-menu .menu-status {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
   }
   .exportlink {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
     min-height: 44px;
     padding: 10px 8px;
     line-height: 1.6;
@@ -37,17 +37,18 @@
 .toolbar .menu summary {
   list-style: none;
   cursor: pointer;
-  border-color: var(--line);
+  border-color: var(--muted);
 }
 .toolbar .menu summary::-webkit-details-marker {
   display: none;
 }
 .toolbar .menu summary::after {
   content: ' ▾';
-  font-size: 10px;
+  font-size: var(--font-size-paragraph);
 }
 .toolbar .menu[open] summary {
-  background: var(--c-e3e9df);
+  outline: var(--border-width) solid var(--ink);
+  outline-offset: calc(-1 * var(--border-width));
 }
 .toolbar .downloads {
   margin-inline-start: auto;
@@ -57,8 +58,8 @@
   inset-inline-end: 0;
   top: calc(100% + 4px);
   z-index: 20;
-  background: var(--c-fafbf6);
-  border: 1px solid var(--line);
+  background: var(--bg);
+  border: var(--border-width) solid var(--muted);
   border-radius: 6px;
   padding: 6px;
   min-width: 190px;
@@ -70,7 +71,7 @@
 .menu-panel .exportlink {
   text-align: start;
   border: 0;
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   padding: 8px 10px;
 }
 .help .menu-panel {
@@ -79,9 +80,9 @@
   gap: 0;
 }
 .help .menu-panel p {
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.6;
-  color: var(--c-42594f);
+  color: var(--muted);
   margin: 8px 0;
   padding: 0;
   background: none;
@@ -98,15 +99,15 @@
   }
   .menu-panel button,
   .menu-panel .exportlink {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
     min-height: 44px;
   }
   .help .menu-panel p {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
   }
 }
 /* The Download menu's button: the map's download symbol (download_icon() in
-   tools/build_paths.py, the look of .lmap-tools buttons in record.css), never the word
+   tools/build_paths.py, the look of .lmap-tools buttons in record-page.css), never the word
    (the owner's rule, 2026-11-23); 44 px on phones, for a finger. */
 .toolbar .downloads summary {
   display: inline-flex;
@@ -115,8 +116,8 @@
   min-width: 32px;
   height: 32px;
   padding: 0 8px;
-  border-color: var(--line);
-  background: var(--c-ffffff);
+  border-color: var(--muted);
+  background: var(--bg);
   color: var(--ink);
 }
 .toolbar .downloads summary::after {
@@ -124,11 +125,13 @@
 }
 @media (hover: hover) {
   .toolbar .downloads summary:hover {
-    background: var(--c-e3e9df);
+    outline: var(--border-width) solid var(--ink);
+    outline-offset: calc(-1 * var(--border-width));
   }
 }
 .toolbar .downloads[open] summary {
-  background: var(--c-e3e9df);
+  outline: var(--border-width) solid var(--ink);
+  outline-offset: calc(-1 * var(--border-width));
 }
 /* The menu opens from the button's end, which is the end of the line, so it stays inside the
    page and the toolbar's box on phones too. */

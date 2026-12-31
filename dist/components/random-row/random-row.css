@@ -16,21 +16,21 @@
   min-height: 44px;
   padding: 9px 18px;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
 .home-random .random-any {
-  background: var(--teal);
-  border-color: var(--teal);
-  color: var(--c-ffffff);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
   font-weight: 700;
 }
 @media (hover: hover) {
   .home-random .random-any:hover {
-    background: var(--teal);
-    opacity: 0.9;
+    outline: var(--border-width) solid var(--ink);
+    outline-offset: 1px;
   }
 }
 .home-actions .home-random {

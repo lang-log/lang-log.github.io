@@ -12,7 +12,7 @@ def header(home, up="", current=False):
     address from there, and `current` marks the top page itself."""
     mark = ' aria-current="page"' if current else ""
     return (
-        f'<header><div class="brand"><a class="home" href="{escape(home)}"{mark}>'
+        f'<header><div class="brand"><a class="home" href="{escape(home)}" data-shortcut="home"{mark}>'
         f'<svg class="logo" role="img" aria-label="LANG LOG"><use href="{escape(up)}logo.svg#logo"/></svg></a> '
         f"{by_yoshi()}</div></header>"
     )

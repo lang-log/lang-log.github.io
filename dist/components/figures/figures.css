@@ -3,10 +3,10 @@
    tools/components/__init__.py). */
 .stats-group {
   padding: 22px 0;
-  border-top: 1px solid var(--line);
+  border-top: var(--border-width) solid var(--muted);
 }
 .stats-group h2 {
-  font-size: 14px;
+  font-size: var(--font-size-subheading);
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--muted);
@@ -26,15 +26,15 @@
 }
 .stat-hero dd {
   margin: 0;
-  font-size: clamp(34px, 5vw, 52px);
+  font-size: var(--font-size-heading);
   line-height: 1;
   letter-spacing: -1px;
   font-variant-numeric: tabular-nums;
-  color: var(--teal);
+  color: var(--primary);
 }
 .stat-hero dt {
-  font-size: 15px;
-  color: var(--c-52625c);
+  font-size: var(--font-size-paragraph);
+  color: var(--muted);
   overflow-wrap: anywhere;
 }
 .bars {
@@ -51,7 +51,7 @@
   display: contents;
 }
 .bar-label {
-  font-size: 15px;
+  font-size: var(--font-size-paragraph);
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
@@ -61,7 +61,7 @@
   height: 14px;
 }
 .bar rect {
-  fill: var(--teal);
+  fill: var(--primary);
 }
 @media (prefers-reduced-motion: no-preference) {
   .stats-motion .bar rect {
@@ -78,7 +78,7 @@
   transform: scaleX(-1);
 }
 .bar-value {
-  font-size: 15px;
+  font-size: var(--font-size-paragraph);
   font-variant-numeric: tabular-nums;
   text-align: end;
   min-width: 3.5em;
@@ -88,11 +88,11 @@
   min-height: 44px;
   display: flex;
   align-items: center;
-  font-size: 15px;
-  color: var(--teal);
+  font-size: var(--font-size-paragraph);
+  color: var(--primary);
 }
 .all-figures h3 {
-  font-size: 13px;
+  font-size: var(--font-size-subheading);
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--muted);
@@ -107,14 +107,14 @@
   justify-content: space-between;
   gap: 16px;
   padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 15px;
+  border-bottom: var(--border-width) solid var(--muted);
+  font-size: var(--font-size-paragraph);
   line-height: 1.5;
 }
 .stat-list dt {
   min-width: 0;
   overflow-wrap: anywhere;
-  color: var(--c-52625c);
+  color: var(--muted);
 }
 .stat-list dd {
   margin: 0;

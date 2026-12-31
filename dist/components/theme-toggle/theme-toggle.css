@@ -16,12 +16,13 @@ header .theme-toggle {
   justify-content: center;
   background: transparent;
   color: var(--ink);
-  border: 1px solid var(--line);
+  border: var(--border-width) solid var(--muted);
   border-radius: 999px;
 }
 @media (hover: hover) {
   header .theme-toggle:hover {
-    background: var(--line);
+    outline: var(--border-width) solid var(--ink);
+    outline-offset: -2px;
   }
 }
 .theme-toggle svg {

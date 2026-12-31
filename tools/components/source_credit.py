@@ -1,9 +1,7 @@
-"""The source credit at the foot of the record pages (footer.credit,
-dist/components/source-credit/): one source per line, then the contact line."""
+"""The source credit on the Sources page (dist/components/source-credit/): one source per
+line, each with the license it is used under."""
 
-from site_brand import contact_line
-
-NEW_TAB = 'target="_blank" rel="noopener noreferrer"'
+from site_brand import NEW_TAB
 
 
 def credit_line(what, name, url, license_name=None, license_url=None, cite=""):
@@ -21,6 +19,4 @@ def credit_line(what, name, url, license_name=None, license_url=None, cite=""):
 
 def source_credit(lines):
     """The credit: `lines` are credit_line()s, in order."""
-    return (
-        f'<footer class="credit"><ul class="credit-list">{lines}</ul>{contact_line("p")}</footer>'
-    )
+    return f'<ul class="credit-list">{lines}</ul>'

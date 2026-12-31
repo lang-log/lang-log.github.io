@@ -5,6 +5,7 @@ import collections
 import hashlib
 import pathlib
 
+from build_name_translations import wikidata_names
 from modality import labels
 from not_languoids import NOT_LANGUOIDS, lift
 from source_versions import GLOTTOLOG, GLOTTOLOG_VERSION
@@ -12,10 +13,20 @@ from source_versions import GLOTTOLOG, GLOTTOLOG_VERSION
 src = pathlib.Path("source-data")
 out = pathlib.Path("dist")
 rows = list(csv.DictReader(open(src / "languages.csv")))
+
+
+def url_name(r):
+    label = wikidata_names().get((r["ID"], "en"))
+    return label if label and label != r["Name"] else None
+
+
 nodes = {
     r["ID"]: {
         "id": r["ID"],
         "name": r["Name"],
+        # The name the record's URL is made from (tools/build_paths.py): Wikidata's English
+        # label, where it differs from Glottolog's name (the owner's decision).
+        "urlName": url_name(r),
         "level": r["Level"],
         "area": r["Macroarea"],
         "iso": r["ISO639P3code"],

@@ -4,7 +4,17 @@ scheme = ["https", "http", "file"]
 # Links between pages are relative; they are resolved against the built site.
 root_dir = "dist"
 # The live site itself, and the Hugging Face API that dist/hf-models.js calls in the browser.
-exclude = ["^https://lang-log\\.github\\.io", "^https://huggingface\\.co/api/"]
+# Also the search links that the materials table (tools/components/materials_table.mjs) builds
+# from each record's name or code on Hugging Face, CLARIN and GitHub: several searches for every
+# record, which no source can break one by one. Checking them sent an automated search per record
+# to those sites every week and ran past the 6-hour limit of a job.
+exclude = [
+  "^https://lang-log\\.github\\.io",
+  "^https://huggingface\\.co/api/",
+  "^https://huggingface\\.co/(datasets|models|spaces)\\?",
+  "^https://vlo\\.clarin\\.eu/search\\?",
+  "^https://github\\.com/search\\?",
+]
 # Publishers and university sites answer automated requests slowly or rate-limit them.
 max_retries = 3
 timeout = 30

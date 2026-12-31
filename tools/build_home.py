@@ -7,13 +7,13 @@ each of them (owner, 2026-11-06).
 
 The top page is also the top of the language-families tree (owner,
 2026-11-06): every Glottolog record and every source-only record has its own
-page below it (tools/build_paths.py), and this page lists the top-level
-families and isolates in two views: a list (works without JavaScript), whose
-rows open to show their members (dist/components/tree/tree.js; the list and the former Tree
-view were merged, owner 2026-11-20, issue #93), and a map of every language,
-with conditions on WALS and Lang Log features that both share
-(dist/components/explorer/explorer.js; this replaced the separate feature map page and the "Whole
-tree" section). There is no separate atlas page.
+page below it (tools/build_paths.py). This page shows a map of every language,
+with conditions on WALS and Lang Log features (dist/components/explorer/explorer.js),
+and under the map the records of a tapped point and the languages that match the
+conditions (dist/components/point-list/). The list of every top-level family and
+isolate is a page of its own, All languoids (dist/languoids/; works without
+JavaScript), whose rows open to show their members (dist/components/tree/tree.js;
+the list and the former Tree view were merged, owner 2026-11-20, issue #93).
 
 Stats and sources are pages of their own, not sections of the top
 page (owner, 2026-11-07): dist/stats/ and dist/sources/ (the "Sources & scope"
@@ -22,7 +22,7 @@ text, source-data/sources-and-scope.html). The Updates page was removed
 links next to the Random button. Every count on the Stats page is counted from the
 data here, at build time; no number is typed by hand.
 
-The list and the texts work without JavaScript. The search box is a GET form to
+The texts work without JavaScript. The search box is a GET form to
 the search results page, dist/q.html at <site>/q?q=<terms> (dist/components/search-results/search-results.js,
 owner 2026-11-08). Top-page addresses with ?q=<terms> (old links, search shortcuts
 set up by hand) are sent there by dist/search-redirect.js, loaded in <head> so the top
@@ -37,16 +37,17 @@ one tree, not three domains). dist/components/random-row/random-row.js shows the
 drawn from dist/random.json, which this script writes (not committed):
 
 - language: page paths of Glottolog languages and dialects of every
-  modality (sign languages included), without bookkeeping records;
+  modality (sign languages included), without bookkeeping records, by
+  Glottocode (Random draws from the languages that match the conditions);
 - scripts: writing systems, without special and collection codes (not yet
   in the one tree, so they open record.html).
 """
 
 from html import escape
 import re
-import datetime
 import json
 
+from components.account_menu import account_menu_script
 from components import asset, script, stylesheets
 from components.big_logo import big_logo
 from components.family_list import continent_group, family_row
@@ -55,12 +56,13 @@ from components.guide_row import guide_row
 from components.header import header
 from components.random_row import random_row
 from components.search_box import search_box
+from components.symbol import symbol
 from components.tree import atlas_html
 from locations import DIST
 import build_paths as bp
 from components.explorer import explore_open
 from build_wals_map import condition_languages, glottolog
-from components.map import frame, world_view_box
+from components.map import world_map
 import info_page
 from pwa import head_tags as pwa_head
 from security_policy import HEAD as SECURITY_HEAD
@@ -68,10 +70,10 @@ from site_brand import (
     GOOGLE_SITE_VERIFICATION,
     HOME_TITLE,
     SITE_NAME_META,
+    SOURCES_PAGE,
     WEBSITE_JSONLD,
     icon_links,
 )
-from source_versions import GLOTTOLOG
 
 # TODO: sections planned for the top page, not built yet (owner, 2026-11-06):
 # - Data sources band: names (and logos only where each source's brand terms
@@ -83,12 +85,14 @@ from source_versions import GLOTTOLOG
 def random_pools():
     nodes = json.loads((DIST / "data.json").read_text(encoding="utf-8"))["nodes"]
     visual = json.loads((DIST / "signs-and-scripts.json").read_text(encoding="utf-8"))["nodes"]
+    # Languages by Glottocode, so the Random row can draw from the languages that match the
+    # top page's conditions (dist/components/random-row/random-row.js).
     return {
-        "language": sorted(
-            bp.path_of(n["id"]) + ("" if "/#" in bp.path_of(n["id"]) else "/")
-            for n in nodes.values()
+        "language": {
+            n["id"]: bp.path_of(n["id"]) + ("" if "/#" in bp.path_of(n["id"]) else "/")
+            for n in sorted(nodes.values(), key=lambda n: n["id"])
             if n.get("level") in ("language", "dialect") and n.get("category") != "Bookkeeping"
-        ),
+        },
         "scripts": sorted(
             n["id"]
             for n in visual.values()
@@ -97,10 +101,15 @@ def random_pools():
     }
 
 
+# The page with every top-level record (the owner's request: the top page shows the map and the
+# languages that match its conditions; the whole list is a page of its own).
+LANGUOIDS_PAGE = "languoids"
+LANGUOIDS_TITLE = "All languoids"
+
 # Links next to the Random button on the top page: (page, label).
 GUIDE_LINKS = [
+    (f"{LANGUOIDS_PAGE}/", "All languoids"),
     ("stats/", "Stats"),
-    ("sources/", "Sources"),
     ("releases.html", "Releases"),
 ]
 
@@ -149,53 +158,59 @@ def continent_of_roots():
 
 
 def families_html():
-    """The top-level records of Glottolog, each linked to its page, under the
-    continent where most of their languages are (continent_of_roots())."""
+    """The top page's explorer: the conditions shared with the list under the map
+    (tools/components/explorer.py), then the map. dist/components/explorer/explorer.js runs
+    it; the map's points are drawn by the script, so its view starts hidden. A tapped point's
+    records and the languages that match the conditions are listed under the map, inside its
+    box, so the map view shows them too (dist/components/point-list/)."""
+    total = len(condition_languages(glottolog()))
+    return (
+        explore_open("home-section home-views", "", total, section_id="families")
+        + '<div class="explore-view" data-view="map" hidden><div class="wm-map lmap-host">'
+        + world_map(
+            "World map of the languages that match the conditions",
+            ' id="map"',
+            '<g id="points"></g>',
+        )
+        # The key of the colours, filled by dist/components/explorer/explorer.js: the same key as under a record's
+        # map (tools/build_paths.py), which dist/components/map/map.js moves into the map box.
+        + '<ul id="colour-legend" class="lmap-key" hidden></ul>'
+        "</div></div>"
+        "</section>"
+    )
+
+
+def languoids_body():
+    """The All languoids page: the top-level records of Glottolog, each linked to its page,
+    under the continent where most of their languages are (continent_of_roots()), then the
+    trees across families. Each row opens into its members with scripts
+    (dist/components/family-list/family-list.js); the tree's Download menu gives the whole
+    tree (issue #93). The page is one level below the root."""
+    up = "../"
     roots = sorted(bp.data["roots"], key=lambda r: bp.nodes[r]["name"].lower())
     continent_of = continent_of_roots()
     # No kind label (family, isolate) after the name: every record is a languoid.
     groups = "".join(
         continent_group(
-            continent, "".join(root_row(r) for r in roots if continent_of[r] == continent)
+            continent, "".join(root_row(r, up) for r in roots if continent_of[r] == continent)
         )
         for continent in (*CONTINENTS, NO_CONTINENT)
         if continent in continent_of.values()
     )
     unplaced = bp.unified["anchors"].get("__unplaced__", [])
     rows_unplaced = "".join(
-        f'<li><a href="{escape(bp.path_of(a["root"]))}/">{escape(bp.sources[a["source"]]["title"])}</a> '
+        f'<li><a href="{escape(up + bp.path_of(a["root"]))}/">{escape(bp.sources[a["source"]]["title"])}</a> '
         f'<span class="muted">{"catalog grouping" if a["type"] == "catalog" else "sampled study tree"}</span></li>'
         for a in unplaced
     )
     downloads = (
-        '<a class="exportlink" href="language-families.xml" download title="Complete Glottolog and WALS trees, all imported names and source tags">XML</a>'
-        '<a class="exportlink" href="language-families.opml" download title="Complete outline for compatible outliner tools">OPML</a>'
+        f'<a class="exportlink" href="{up}language-families.xml" download title="Complete Glottolog and WALS trees, all imported names and source tags">XML</a>'
+        f'<a class="exportlink" href="{up}language-families.opml" download title="Complete outline for compatible outliner tools">OPML</a>'
     )
-    # Two views of every top-level record, shown together (owner, 2026-11-28): the
-    # conditions shared by the views (tools/components/explorer.py), the map, then the
-    # list. dist/components/explorer/explorer.js runs them; without JavaScript only the list
-    # is shown (the map's points are drawn by the script, so its view starts hidden). The
-    # list carries the tree's Download menu (issue #93); its canvas stays hidden on this
-    # page and is drawn only for the SVG export (dist/components/tree/tree.js).
-    total = len(condition_languages(glottolog()))
     return (
-        explore_open("home-section home-views", "", total, section_id="families")
-        + '<div class="explore-view" data-view="map" hidden><div class="wm-map lmap-host">'
-        + frame(
-            "map/",
-            world_view_box(),
-            "World map of the languages that match the conditions",
-            attrs=' id="map"',
-            body='<g id="points"></g>',
-        )
-        # The key of the colours, filled by dist/components/explorer/explorer.js: the same key as under a record's
-        # map (tools/build_paths.py), which dist/components/map/map.js moves into the map box.
-        + '<ul id="colour-legend" class="lmap-key" hidden></ul>'
-        "</div></div>"
-        + f'<div class="explore-view" data-view="list">{atlas_html("", downloads=downloads)}{groups}'
-        '<div class="outgroups"><h3>Cross-family / outgroup source trees</h3>'
+        f'<div class="family-list">{atlas_html(up, downloads=downloads)}{groups}'
+        '<div class="outgroups"><h3>Trees across families</h3>'
         f'<ul class="record-links">{rows_unplaced}</ul></div></div>'
-        "</section>"
     )
 
 
@@ -204,24 +219,28 @@ def families_html():
 SEARCH_PAGE = "q"
 
 
-def root_row(r):
+def root_row(r, up):
     """A top-level record in the List view: its name linked to its page, then (as in
     the tree of the former whole-tree section) up to two native names, the number of
     sources that place it when more than one, and a flag when study trees conflict
-    over it. data-root lets dist/components/explorer/explorer.js hide the records no matching language
-    belongs to."""
+    over it. data-root and data-opens let dist/components/family-list/family-list.js open it
+    into its members. `up` is the path from the page to the site root."""
     n = bp.nodes[r]
     native = list(dict.fromkeys(x["text"] for x in n.get("nativeNames", [])))[:2]
     sources = {p["source"] for p in bp.unified["placements"].get(r, [])}
-    meta = " · ".join(
-        m
-        for m in (
-            f"{len(sources)} sources" if len(sources) > 1 else "",
-            "⚑" if r in bp.unified["conflictIndex"] else "",
-        )
-        if m
+    meta = f"{len(sources)} sources" if len(sources) > 1 else ""
+    # What dist/components/tree/tree.js opens it into (membersOf()): its Glottolog members,
+    # else the other sources' trees attached to it.
+    opens = "members" if n.get("children") else "trees" if bp.unified["anchors"].get(r) else ""
+    return family_row(
+        r,
+        f"{up}{bp.path_of(r)}/",
+        n["name"],
+        " / ".join(native),
+        meta,
+        opens,
+        flagged=r in bp.unified["conflictIndex"],
     )
-    return family_row(r, f"{bp.path_of(r)}/", n["name"], " / ".join(native), meta)
 
 
 def sources_section():
@@ -233,8 +252,8 @@ def sources_section():
     text = re.sub(r'href="(?!https?:|#|\.\./)', 'href="../', text)
     register = "".join(
         f'<div class="registry-source"><strong><a href="../{escape(bp.SOURCE_SLUG[s["id"]])}/">{escape(s["title"])}</a></strong><br>{escape(s["citation"])}<br>'
-        f'<a href="{escape(s["url"])}" target="_blank" rel="noopener noreferrer">Paper ↗</a> · '
-        f'<a href="{escape(s["dataset"])}" target="_blank" rel="noopener noreferrer">Source tree &amp; data ↗</a>'
+        f'<a href="{escape(s["url"])}" target="_blank" rel="noopener noreferrer">Paper{symbol("out")}</a> · '
+        f'<a href="{escape(s["dataset"])}" target="_blank" rel="noopener noreferrer">Source tree &amp; data{symbol("out")}</a>'
         f"<small>{escape(s['family'])} · {escape(s['license'])} · summary tree imported</small>"
         + "</div>"
         for s in u["sources"].values()
@@ -244,6 +263,7 @@ def sources_section():
         f'<p><a href="../{bp.SOURCE_SLUG["wals"]}/">WALS families in Lang Log</a></p>' + register
     )
     text = text.replace("<!-- source-register -->", register)
+    text = text.replace("<!-- source-credit -->", bp.SOURCE_CREDIT)
     if "<!-- " in text:
         raise SystemExit(
             "sources-and-scope.html: unknown placeholder " + text[text.index("<!-- ") :][:40]
@@ -410,8 +430,6 @@ def sub_page(slug, title, body, scripts=()):
 
 
 def main():
-    st = bp.unified["stats"]
-    retrieved = datetime.date.fromisoformat(bp.data["retrieved"]).strftime("%-d %b %Y")
     description = (
         "Lang Log: an atlas of language families, sign languages and writing systems, "
         "with source-linked classifications, alternative hypotheses and exportable data."
@@ -429,10 +447,11 @@ def main():
         + pwa_head("")
         + WEBSITE_JSONLD
         + stylesheets()
-        + '<link rel="stylesheet" href="record.css">'
-        + script("theme-toggle")
-        + '<script src="i18n.js"></script>'
+        + script("theme-toggle", defer=False)
+        + '<script src="i18n.js" defer></script>'
         + script("language-menu")
+        + script("shortcuts")
+        + account_menu_script()
         + '<link rel="search" type="application/opensearchdescription+xml" title="Lang Log" href="opensearch.xml">'
         '</head><body class="home-page">\n' + header("./", current=True) + "\n"
         '<main class="home-main">'
@@ -443,24 +462,33 @@ def main():
         "</section>\n"
         f"{families_html()}"
         "</main>\n"
-        + footer(
-            f"{GLOTTOLOG} + WALS + {st['summaryTrees']} Phlorest summary trees · Retrieved {retrieved}",
-            "Sources: Glottolog, WALS, published study trees and script catalogs, each under its own license",
-        )
+        + footer("")
         + "\n"
         + script("random-row")
         + script("search-box")
-        + '<script src="atlas-data.js"></script><script src="lineage-paths.js"></script>'
+        + '<script src="atlas-data.js" defer></script><script src="lineage-paths.js" defer></script>'
+        + script("globe")
         + script("map")
-        + script("tree")
+        + script("point-list")
         + script("explorer")
-        + script("list-view")
         + "\n"
         "</body></html>\n"
     )
     (DIST / "index.html").write_text(html, encoding="utf-8")
     sub_page("stats", "Stats", stats_body(), scripts=(asset("figures", "js"),))
-    sub_page("sources", "Sources & scope", sources_section())
+    sub_page(
+        LANGUOIDS_PAGE,
+        LANGUOIDS_TITLE,
+        languoids_body(),
+        scripts=(
+            "atlas-data.js",
+            "lineage-paths.js",
+            asset("tree", "js"),
+            asset("list-view", "js"),
+            asset("family-list", "js"),
+        ),
+    )
+    sub_page(SOURCES_PAGE.rstrip("/"), "Sources & scope", sources_section())
     (DIST / "random.json").write_text(
         json.dumps(random_pools(), separators=(",", ":")), encoding="utf-8"
     )

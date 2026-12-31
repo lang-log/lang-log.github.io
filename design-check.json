@@ -1,0 +1,78 @@
+{
+  "_comment": "Lang Log's settings for the owner's design check (research-aide tools/design_check.py, rules in research-aide tools/design-rules.json and .claude/rules/design-check.md), run by .github/workflows/design.yml.",
+  "hosts": ["lang-log.com", "www.lang-log.com"],
+  "palette_why": "The owner's choices for Lang Log: the page background is a very light beige in the light theme and a dark brown in the dark theme (--bg), the text and lines are the light grey #f3f3f3 in the dark theme (--ink, --muted), and the map keeps its own sea, land, border and point colours (--map-*, --value-other, --value-none) in dist/style.css (.claude/rules/ui-design.md).",
+  "palette": {
+    "primary": "#386e6d",
+    "secondary": "#ce8654",
+    "background-light": "#f5f4ee",
+    "background-dark": "#292720",
+    "text-dark": "#f3f3f3",
+    "map-sea-light": "#e6eeec",
+    "map-inset-sea-light": "#f2f5f3",
+    "map-land-light": "#cdd6cf",
+    "map-context-light": "#8fa29c",
+    "map-line-light": "#9fb0aa",
+    "value-other-light": "#9ba8a4",
+    "value-none-light": "#a5aeb0",
+    "map-sea-dark": "#272e2c",
+    "map-inset-sea-dark": "#212522",
+    "map-land-dark": "#3b413c",
+    "map-context-dark": "#64736e",
+    "map-line-dark": "#596662",
+    "value-other-dark": "#5f6a66",
+    "value-none-dark": "#596062"
+  },
+  "data_colours": {
+    "why": "The --value-* tokens of dist/style.css tell apart the values a map is coloured by (data, not decoration; .claude/rules/ui-design.md).",
+    "colours": [
+      "#2a78d6",
+      "#eb6834",
+      "#1baf7a",
+      "#eda100",
+      "#e87ba4",
+      "#008300",
+      "#6250d6",
+      "#e34948",
+      "#3987e5",
+      "#d95926",
+      "#199e70",
+      "#c98500",
+      "#d55181",
+      "#9085e9",
+      "#e66767"
+    ]
+  },
+  "title_suffix": " by yoshi",
+  "profile_ref": "langlog",
+  "font_source": {
+    "file": "style.css",
+    "property": "--font"
+  },
+  "font_sizes": {
+    "file": "style.css",
+    "properties": ["--font-size-heading", "--font-size-subheading", "--font-size-paragraph"]
+  },
+  "line_widths": {
+    "file": "style.css",
+    "border": "--border-width",
+    "focus": "--focus-width"
+  },
+  "skip_why": "Data, not interface: the data files the pages load (names, search, atlas, lineage paths, the map's ISO table) and other sites' icons that mark links to them (.claude/rules/license.md).",
+  "skip": ["data/**", "i18n/names-*.js", "lineage-paths.js", "hf-iso-map.js", "site-icons/**"],
+  "data_classes_why": "Elements marked notranslate hold quoted data (names, codes, IPA and tone letters from the sources), which keeps its own characters and punctuation (research-aide languages.md).",
+  "data_classes": ["notranslate"],
+  "site_checks": {
+    "text-no-source-names": {
+      "why": "Which texts in i18n/<code>.yaml are credits or citations (where a source may be named) is not marked; reviewed by eye (.claude/rules/interface-text.md)."
+    },
+    "text-every-language": "tools/build_i18n.py fails when a language lacks a text",
+    "text-header-suffix": "tools/site_brand.py --check",
+    "look-logo": "tools/build_site.sh fails on a page without dist/logo.svg or with a text logo",
+    "parts-only-components": "tools/check_components.py",
+    "parts-one-value": "tools/check_single_source.py",
+    "browser-engines": ".github/workflows/browsers.yml (research-aide browser-check.yml)",
+    "safe-no-inline": "tools/security_policy.py --check",
+    "safe-policies": "tools/security_policy.py --check"
+  }
+}

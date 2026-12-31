@@ -1,7 +1,8 @@
 'use strict';
 // URL of each Glottolog record's own page, which follows its classification:
 // <family>/<subgroup>/.../<language>/ below the atlas root. Same rules as build_paths.py:
-// ASCII slugs of names, and "-<glottocode>" on both siblings when slugs collide.
+// ASCII slugs of the URL name (urlName, else name), and "-<glottocode>" on both siblings
+// when slugs collide.
 window.LineagePaths = (() => {
   let nodes = {},
     roots = [];
@@ -10,13 +11,15 @@ window.LineagePaths = (() => {
   const slug = (s) =>
     String(s)
       .normalize('NFKD')
+      // Punctuation, spaces and symbols separate words, as in build_paths.py.
+      .replace(/[\p{P}\p{Z}\p{S}]/gu, ' ')
       // eslint-disable-next-line no-control-regex -- [^\x00-\x7f] drops every non-ASCII character
       .replace(/[^\x00-\x7f]/g, '')
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '');
   function fill(ids) {
-    const base = new Map(ids.map((i) => [i, slug(nodes[i].name) || i])),
+    const base = new Map(ids.map((i) => [i, slug(nodes[i].urlName || nodes[i].name) || i])),
       count = new Map();
     for (const s of base.values()) count.set(s, (count.get(s) || 0) + 1);
     for (const [i, s] of base) seg.set(i, count.get(s) === 1 ? s : s + '-' + i);

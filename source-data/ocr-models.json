@@ -1,0 +1,463 @@
+{
+ "source": "https://zenodo.org/communities/ocr_models",
+ "retrieved": "2026-12-22",
+ "models": [
+  {
+   "title": "Bastarda HTR model related to the Augustinian canonesses in Inzigkofen",
+   "url": "https://zenodo.org/records/18207779",
+   "languages": [
+    "deu"
+   ],
+   "scripts": [
+    "Latn"
+   ]
+  },
+  {
+   "title": "CATMuS Medieval",
+   "url": "https://zenodo.org/records/21488839",
+   "languages": [
+    "dum",
+    "frm",
+    "fro",
+    "ita",
+    "lat",
+    "oci",
+    "osp"
+   ],
+   "scripts": [
+    "Latn"
+   ]
+  },
+  {
+   "title": "CLLG Polytonic Greek Model (Recognition)",
+   "url": "https://zenodo.org/records/23999544",
+   "languages": [
+    "grc",
+    "lat"
+   ],
+   "scripts": [
+    "Grek",
+    "Latf",
+    "Latn"
+   ]
+  },
+  {
+   "title": "Cursive HTR model related to the Augustinian canonesses in Inzigkofen",
+   "url": "https://zenodo.org/records/18207767",
+   "languages": [
+    "deu"
+   ],
+   "scripts": [
+    "Latn"
+   ]
+  },
+  {
+   "title": "Fanny loves Wilhelm. HTR Model trained on letters and notes by Fanny Mendelssohn (Fanny Hensel)",
+   "url": "https://zenodo.org/records/18207676",
+   "languages": [
+    "deu"
+   ],
+   "scripts": [
+    "Latn"
+   ]
+  },
+  {
+   "title": "FoNDUE-GD",
+   "url": "https://zenodo.org/records/21536798",
+   "languages": [
+    "deu",
+    "fra",
+    "lat",
+    "nld",
+    "spa"
+   ],
+   "scripts": [
+    "Latn"
+   ]
+  },
+  {
+   "title": "Fête multilingual page-level handwritten and printed text recognition model",
+   "url": "https://zenodo.org/records/24602222",
+   "languages": [
+    "ara",
+    "cat",
+    "ces",
+    "chu",
+    "cos",
+    "dan",
+    "deu",
+    "dum",
+    "eng",
+    "fas",
+    "fin",
+    "fra",
+    "frm",
+    "grc",
+    "heb",
+    "hun",
+    "ita",
+    "kat",
+    "lat",
+    "mal",
+    "nld",
+    "nor",
+    "oci",
+    "ota",
+    "por",
+    "rus",
+    "slk",
+    "spa",
+    "swe",
+    "syr",
+    "ukr",
+    "urd",
+    "yid"
+   ],
+   "scripts": [
+    "Arab",
+    "Cyrl",
+    "Geor",
+    "Grek",
+    "Hebr",
+    "Latn",
+    "Mlym",
+    "Syrc"
+   ]
+  },
+  {
+   "title": "HTR model for 19th-20th century French-Vietnamese historical documents with Vietnamese tone mark support",
+   "url": "https://zenodo.org/records/17690418",
+   "languages": [
+    "fra",
+    "vie"
+   ],
+   "scripts": [
+    "Latn"
+   ]
+  },
+  {
+   "title": "HTR model for AM 305 fol (Járnsíða/Magnúsbók, Old Norse law, 13th c.)",
+   "url": "https://zenodo.org/records/20529753",
+   "languages": [
+    "non"
+   ],
+   "scripts": [
+    "Latn"
+   ]
+  },
+  {
+   "title": "HTR model for AM 56 4to (Jónsbók, Old Norse law, 14th c.)",
+   "url": "https://zenodo.org/records/20544313",
+   "languages": [
+    "non"
+   ],
+   "scripts": [
+    "Latn"
+   ]
+  },
+  {
+   "title": "HTR model for German manuscripts in Kurrent writing",
+   "url": "https://zenodo.org/records/21747522",
+   "languages": [
+    "deu"
+   ],
+   "scripts": [
+    "Latf"
+   ]
+  },
+  {
+   "title": "Kraken recognition model for older Swedish Fraktur (1626-1816), fine-tuned from german_print.",
+   "url": "https://zenodo.org/records/20702142",
+   "languages": [
+    "swe"
+   ],
+   "scripts": [
+    "Latf"
+   ]
+  },
+  {
+   "title": "Multilingual Party model for European languages",
+   "url": "https://zenodo.org/records/15764161",
+   "languages": [
+    "cat",
+    "ces",
+    "chu",
+    "cos",
+    "deu",
+    "dum",
+    "eng",
+    "fin",
+    "fra",
+    "frm",
+    "gle",
+    "grc",
+    "lat",
+    "lit",
+    "nld",
+    "nor",
+    "oci",
+    "pcd",
+    "pol",
+    "por",
+    "ron",
+    "rus",
+    "slv",
+    "spa",
+    "srp",
+    "ukr"
+   ],
+   "scripts": [
+    "Cyrl",
+    "Cyrs",
+    "Glag",
+    "Grek",
+    "Latf",
+    "Latn"
+   ]
+  },
+  {
+   "title": "OICEN-HTR: Old Icelandic / Norse Handwritten Text Recognition (CATMuS)",
+   "url": "https://zenodo.org/records/23018274",
+   "languages": [
+    "non"
+   ],
+   "scripts": [
+    "Latn"
+   ]
+  },
+  {
+   "title": "PP-OCRv6 (medium) multilingual handwritten and printed text recognition model",
+   "url": "https://zenodo.org/records/21788410",
+   "languages": [
+    "ara",
+    "cat",
+    "ces",
+    "chu",
+    "cos",
+    "dan",
+    "deu",
+    "dum",
+    "eng",
+    "fas",
+    "fin",
+    "fra",
+    "frm",
+    "gez",
+    "gle",
+    "grc",
+    "heb",
+    "hun",
+    "ita",
+    "kat",
+    "lat",
+    "lav",
+    "lit",
+    "mal",
+    "nld",
+    "nor",
+    "oci",
+    "ota",
+    "pcd",
+    "pol",
+    "por",
+    "ron",
+    "rus",
+    "slk",
+    "slv",
+    "spa",
+    "srp",
+    "swe",
+    "syr",
+    "ukr",
+    "urd",
+    "xcl",
+    "yid"
+   ],
+   "scripts": [
+    "Arab",
+    "Armn",
+    "Cyrl",
+    "Ethi",
+    "Geor",
+    "Grek",
+    "Hebr",
+    "Latn",
+    "Mlym",
+    "Syrc"
+   ]
+  },
+  {
+   "title": "PP-OCRv6 (small) multilingual handwritten and printed text recognition model",
+   "url": "https://zenodo.org/records/21788405",
+   "languages": [
+    "ara",
+    "cat",
+    "ces",
+    "chu",
+    "cos",
+    "dan",
+    "deu",
+    "dum",
+    "eng",
+    "fas",
+    "fin",
+    "fra",
+    "frm",
+    "gez",
+    "gle",
+    "grc",
+    "heb",
+    "hun",
+    "ita",
+    "kat",
+    "lat",
+    "lav",
+    "lit",
+    "mal",
+    "nld",
+    "nor",
+    "oci",
+    "ota",
+    "pcd",
+    "pol",
+    "por",
+    "ron",
+    "rus",
+    "slk",
+    "slv",
+    "spa",
+    "srp",
+    "swe",
+    "syr",
+    "ukr",
+    "urd",
+    "xcl",
+    "yid"
+   ],
+   "scripts": [
+    "Arab",
+    "Armn",
+    "Cyrl",
+    "Ethi",
+    "Geor",
+    "Grek",
+    "Hebr",
+    "Latn",
+    "Mlym",
+    "Syrc"
+   ]
+  },
+  {
+   "title": "PP-OCRv6 (tiny) multilingual handwritten and printed text recognition model",
+   "url": "https://zenodo.org/records/21788403",
+   "languages": [
+    "ara",
+    "cat",
+    "ces",
+    "chu",
+    "cos",
+    "dan",
+    "deu",
+    "dum",
+    "eng",
+    "fas",
+    "fin",
+    "fra",
+    "frm",
+    "gez",
+    "gle",
+    "grc",
+    "heb",
+    "hun",
+    "ita",
+    "kat",
+    "lat",
+    "lav",
+    "lit",
+    "mal",
+    "nld",
+    "nor",
+    "oci",
+    "ota",
+    "pcd",
+    "pol",
+    "por",
+    "ron",
+    "rus",
+    "slk",
+    "slv",
+    "spa",
+    "srp",
+    "swe",
+    "syr",
+    "ukr",
+    "urd",
+    "xcl",
+    "yid"
+   ],
+   "scripts": [
+    "Arab",
+    "Armn",
+    "Cyrl",
+    "Ethi",
+    "Geor",
+    "Grek",
+    "Hebr",
+    "Latn",
+    "Mlym",
+    "Syrc"
+   ]
+  },
+  {
+   "title": "Printed Urdu Base Model Trained on the OpenITI Corpus",
+   "url": "https://zenodo.org/records/14585602",
+   "languages": [
+    "urd"
+   ],
+   "scripts": [
+    "Arab"
+   ]
+  },
+  {
+   "title": "Textualis HTR model related to the Augustinian canonesses in Inzigkofen",
+   "url": "https://zenodo.org/records/18207719",
+   "languages": [
+    "deu"
+   ],
+   "scripts": [
+    "Latn"
+   ]
+  },
+  {
+   "title": "The RevCity Model: HTR Recognition Model trained on 18th century English handwriting",
+   "url": "https://zenodo.org/records/19238205",
+   "languages": [
+    "eng"
+   ],
+   "scripts": [
+    "Latn"
+   ]
+  },
+  {
+   "title": "Vocalized East Syriac print recognition for the Mosul Peshitta (Dominican Press, 1887–1891)",
+   "url": "https://zenodo.org/records/24615674",
+   "languages": [
+    "syc",
+    "syr"
+   ],
+   "scripts": [
+    "Syrc"
+   ]
+  },
+  {
+   "title": "Zofka – HTR Model for Slovenian Manuscripts",
+   "url": "https://zenodo.org/records/24158630",
+   "languages": [
+    "slv"
+   ],
+   "scripts": [
+    "Latn"
+   ]
+  }
+ ]
+}

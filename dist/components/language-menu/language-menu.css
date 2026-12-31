@@ -15,9 +15,9 @@ header details.langmenu > summary {
   display: flex;
   align-items: center;
   cursor: pointer;
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
   color: var(--ink);
-  border: 1px solid var(--line);
+  border: var(--border-width) solid var(--muted);
   border-radius: 999px;
   box-sizing: border-box;
   height: var(--ctl);
@@ -34,7 +34,8 @@ header details.langmenu > summary::after {
 }
 @media (hover: hover) {
   header details.langmenu > summary:hover {
-    background: var(--line);
+    outline: var(--border-width) solid var(--ink);
+    outline-offset: -2px;
   }
 }
 .langmenu .panel {
@@ -47,7 +48,7 @@ header details.langmenu > summary::after {
   max-height: 70dvh;
   overflow-y: auto;
   background: var(--bg);
-  border: 1px solid var(--line);
+  border: var(--border-width) solid var(--muted);
   border-radius: 10px;
   padding: 6px;
 }
@@ -67,19 +68,20 @@ header details.langmenu > summary::after {
   border: 0;
   border-radius: 6px;
   padding: 7px 10px;
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
   color: var(--ink);
   background: transparent;
   min-height: 0;
 }
 @media (hover: hover) {
   .langmenu li button:hover {
-    background: var(--line);
+    outline: var(--border-width) solid var(--ink);
+    outline-offset: -2px;
   }
 }
 .langmenu li span {
   font-weight: 700;
-  color: var(--teal);
+  color: var(--primary);
 }
 .langmenu .short {
   display: none;

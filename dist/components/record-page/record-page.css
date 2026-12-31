@@ -1,0 +1,213 @@
+/* Record page frame: the layout of record pages (body.variant-page; tools/build_paths.py,
+   dist/record.html, dist/404.html, dist/q.html) and their parts (.aliases, .record-group,
+   .record-views, .record-links); record-page.js here fills in what needs the browser. */
+.variant-page main {
+  display: block;
+  height: auto;
+  min-height: 300px;
+  max-width: 1100px;
+  margin: 28px auto;
+  padding: 30px;
+  overflow: visible;
+}
+.variant-page h1 {
+  font-size: var(--font-size-heading);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  letter-spacing: -1px;
+}
+/* The other names under a record's name (aliases_html() in tools/build_paths.py). */
+.variant-page .aliases {
+  margin: 4px 0 0;
+  font-size: var(--font-size-paragraph);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.variant-page h2 {
+  font: var(--font-size-heading) var(--font);
+  margin: 0 0 16px;
+}
+.variant-page h3 {
+  font-size: var(--font-size-subheading);
+}
+.variant-page p,
+.variant-page li {
+  font-size: var(--font-size-paragraph);
+  line-height: 1.7;
+}
+.variant-page .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  color: var(--muted);
+  margin: 16px 0;
+}
+.variant-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0;
+}
+.variant-actions a,
+.variant-actions button {
+  display: inline-flex;
+  align-items: center;
+  padding: 12px 15px;
+  border: var(--border-width) solid var(--muted);
+  border-radius: 5px;
+  text-decoration: none;
+  min-height: 46px;
+  font-size: var(--font-size-paragraph);
+}
+.variant-page section {
+  padding: 24px 0;
+  overflow-wrap: anywhere;
+}
+.variant-page .evidence-card {
+  font-size: var(--font-size-paragraph);
+}
+.variant-page .record-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+}
+.variant-page .record-links {
+  padding: 0;
+  list-style: none;
+}
+.variant-page .record-links > div,
+.variant-page .record-links > li {
+  padding: 12px;
+  border: var(--border-width) solid var(--muted);
+  border-radius: 4px;
+  line-height: 1.5;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.variant-page .record-links > div > a:first-child,
+.variant-page .record-links > li > a:first-child {
+  display: block;
+}
+.variant-page .record-links small {
+  display: block;
+}
+.variant-page .name-list {
+  max-height: 400px;
+}
+.variant-page .name-list li {
+  padding: 8px 0;
+  border-bottom: var(--border-width) solid var(--muted);
+}
+.variant-page .muted {
+  color: var(--muted);
+}
+.variant-page .v-glyphs {
+  font-size: var(--font-size-heading);
+}
+.variant-page .note,
+.variant-page .small-disclaimer {
+  font-size: var(--font-size-paragraph);
+}
+.variant-page details > summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-size: var(--font-size-subheading);
+}
+.variant-page a {
+  overflow-wrap: anywhere;
+}
+.variant-page header .tools > a {
+  font-size: var(--font-size-paragraph);
+}
+.node-detail-link {
+  display: inline-block;
+  padding: 8px 0;
+  min-height: 36px;
+}
+@media (max-width: 700px) {
+  .variant-page main {
+    margin: 18px 12px;
+    padding: 20px 16px;
+  }
+  .variant-page header {
+    gap: 14px;
+  }
+  .variant-page .record-links {
+    grid-template-columns: 1fr;
+  }
+  .variant-page .meta {
+    font-size: var(--font-size-paragraph);
+  }
+  .variant-page h1 {
+    letter-spacing: 0;
+  }
+  .variant-page p,
+  .variant-page li {
+    font-size: var(--font-size-paragraph);
+  }
+}
+/* Record pages after the merge with the atlas (tools/build_paths.py): the branch tree and the
+   Hugging Face models. */
+.variant-page .classification h4 {
+  margin-top: 24px;
+}
+/* The map and the tree of descendants at the top of a record page (record_views() in
+   tools/build_paths.py), the tree under the map. */
+.variant-page .record-views .workspace {
+  margin-top: 16px;
+}
+/* A group of a record page (group() in tools/build_paths.py) and the parts inside it. */
+.variant-page .record-group section,
+.variant-page .record-views section {
+  padding: 8px 0;
+}
+.variant-page .record-group h3,
+.variant-page .record-views h3 {
+  margin: 16px 0 8px;
+}
+.variant-page .show-tree {
+  font-size: var(--font-size-paragraph);
+  padding: 12px 16px;
+  min-height: 46px;
+}
+.variant-page .hf-models {
+  padding: 24px 0;
+  margin: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.variant-page > .domain-nav,
+body > .domain-nav {
+  max-width: 1100px;
+  margin: 16px auto 0;
+  padding: 0;
+}
+@media (max-width: 1164px) {
+  .variant-page > .domain-nav,
+  body > .domain-nav {
+    margin: 16px 32px 0;
+  }
+}
+@media (max-width: 700px) {
+  .variant-page > .domain-nav,
+  body > .domain-nav {
+    margin: 12px 12px 0;
+  }
+}
+.variant-page .toolbar details > summary {
+  font-size: var(--font-size-paragraph);
+  padding: 6px 7px;
+}
+@media (max-width: 700px) {
+  .variant-page .toolbar details > summary {
+    font-size: var(--font-size-paragraph);
+    min-height: 44px;
+    padding: 10px 8px;
+  }
+}
+
+/* Offline PDF: one record after another, each on a new page (tools/offline_zip.js). */
+.offline-record + .offline-record {
+  break-before: page;
+}

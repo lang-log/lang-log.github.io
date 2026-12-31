@@ -1,0 +1,841 @@
+{
+  "_comment": "How tools/name_audit.py sorts every English name Lang Log shows. Each category matches a name by one of: 'pattern' (a Python regular expression searched in the name), 'words' (whole words; 'ignore' is a pattern removed from the name first) or 'kind' (a computation written in tools/name_audit.py). A 'chars' list marks the symbols a category covers, so 'unlisted-symbols' counts every other symbol. 'none-of-section' counts names that no category of that section matches. The 'hierarchy' and 'formation' sections also read where each record sits in the tree (dist/data.json): a dialect's language is its nearest ancestor that is a language, and the words of a name are its letters outside parentheses, compared without case and without the words in 'language_word_ignore'.",
+  "letters": "A-Za-zÀ-ɏḀ-ỿ",
+  "groups": [
+    "family",
+    "language",
+    "dialect",
+    "sign",
+    "left-out group",
+    "typological only",
+    "study tree",
+    "script",
+    "manual alphabet"
+  ],
+  "sections": [
+    {
+      "id": "symbols",
+      "label": "Symbols",
+      "categories": [
+        {
+          "id": "S01",
+          "label": "Hyphen (-)",
+          "pattern": "-",
+          "chars": ["-"]
+        },
+        {
+          "id": "S02",
+          "label": "En dash (–)",
+          "pattern": "–",
+          "chars": ["–"]
+        },
+        {
+          "id": "S03",
+          "label": "Parentheses (all)",
+          "pattern": "\\(",
+          "chars": ["(", ")"]
+        },
+        {
+          "id": "S04",
+          "label": "Parentheses: place, country or other name",
+          "kind": "parenthesis",
+          "of": "other"
+        },
+        {
+          "id": "S05",
+          "label": "Parentheses: (Retired)",
+          "kind": "parenthesis",
+          "of": "retired"
+        },
+        {
+          "id": "S06",
+          "label": "Parentheses: dates",
+          "kind": "parenthesis",
+          "of": "date"
+        },
+        {
+          "id": "S07",
+          "label": "Parentheses: classification codes",
+          "kind": "parenthesis",
+          "of": "code"
+        },
+        {
+          "id": "S08",
+          "label": "Parentheses: another record has the same name without them",
+          "kind": "parenthesis-collision"
+        },
+        {
+          "id": "S09",
+          "label": "Apostrophe (')",
+          "pattern": "'",
+          "chars": ["'"]
+        },
+        {
+          "id": "S10",
+          "label": "Apostrophe: possessive 's",
+          "pattern": "'s\\b"
+        },
+        {
+          "id": "S11",
+          "label": "Apostrophe: a sound",
+          "pattern": "'(?!s\\b)"
+        },
+        {
+          "id": "S12",
+          "label": "Right quotation mark (’)",
+          "pattern": "’",
+          "chars": ["’"]
+        },
+        {
+          "id": "S13",
+          "label": "Click stand-ins and slashes (| / ! =)",
+          "pattern": "[|/!=]",
+          "chars": ["|", "/", "!", "="]
+        },
+        {
+          "id": "S14",
+          "label": "Click letters (ǀ ǁ ǃ ǂ ʘ)",
+          "pattern": "[ǀǁǃǂʘ]"
+        },
+        {
+          "id": "S15",
+          "label": "Comma (,)",
+          "pattern": ",",
+          "chars": [","]
+        },
+        {
+          "id": "S16",
+          "label": "Full stop (.)",
+          "pattern": "\\.",
+          "chars": ["."]
+        },
+        {
+          "id": "S17",
+          "label": "Digits",
+          "pattern": "\\d",
+          "chars": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+        },
+        {
+          "id": "S18",
+          "label": "Low line (_)",
+          "pattern": "_",
+          "chars": ["_"]
+        },
+        {
+          "id": "S19",
+          "label": "Colon (:)",
+          "pattern": ":",
+          "chars": [":"]
+        },
+        {
+          "id": "S20",
+          "label": "Ellipsis (…)",
+          "pattern": "…",
+          "chars": ["…"]
+        },
+        {
+          "id": "S21",
+          "label": "Middle dot (·)",
+          "pattern": "·",
+          "chars": ["·"]
+        },
+        {
+          "id": "S22",
+          "label": "Plus (+)",
+          "pattern": "\\+",
+          "chars": ["+"]
+        },
+        {
+          "id": "S23",
+          "label": "Superscript digits (¹ ² ³)",
+          "pattern": "[¹²³]",
+          "chars": ["¹", "²", "³"]
+        },
+        {
+          "id": "S24",
+          "label": "Quotation marks, braces, corner brackets",
+          "pattern": "[\"“”{}「」]",
+          "chars": ["\"", "“", "”", "{", "}", "「", "」"]
+        },
+        {
+          "id": "S25",
+          "label": "Any other symbol",
+          "kind": "unlisted-symbols"
+        },
+        {
+          "id": "S26",
+          "label": "Spacing (leading, trailing or double spaces)",
+          "pattern": "^\\s|\\s$|\\s\\s"
+        }
+      ]
+    },
+    {
+      "id": "letters",
+      "label": "Letters",
+      "categories": [
+        {
+          "id": "C01",
+          "label": "Letters with diacritics or outside ASCII (click letters aside)",
+          "kind": "non-ascii-letters"
+        },
+        {
+          "id": "C02",
+          "label": "A word starting in lower case",
+          "kind": "lower-case-word"
+        },
+        {
+          "id": "C03",
+          "label": "A capital inside a word (MayaProper)",
+          "pattern": "[a-zà-ÿ][A-Z]"
+        },
+        {
+          "id": "C04",
+          "label": "A word of two or more capitals",
+          "pattern": "(?<![A-Za-z])[A-Z]{2,}(?![A-Za-z])"
+        }
+      ]
+    },
+    {
+      "id": "wording",
+      "label": "Wording",
+      "categories": [
+        {
+          "id": "W01",
+          "label": "North, South, East, West",
+          "words": ["North", "South", "East", "West"],
+          "ignore": "(?<![A-Za-zÀ-ɏḀ-ỿ])(North|South|East|West|Northern|Southern|Eastern|Western|Northeast|Northwest|Southeast|Southwest|Northeastern|Northwestern|Southeastern|Southwestern|Central|Mid|Middle)-(North|South|East|West|Northern|Southern|Eastern|Western|Northeast|Northwest|Southeast|Southwest|Northeastern|Northwestern|Southeastern|Southwestern|Central|Mid|Middle)(?![A-Za-zÀ-ɏḀ-ỿ])"
+        },
+        {
+          "id": "W02",
+          "label": "Northern, Southern, Eastern, Western",
+          "words": ["Northern", "Southern", "Eastern", "Western"],
+          "ignore": "(?<![A-Za-zÀ-ɏḀ-ỿ])(North|South|East|West|Northern|Southern|Eastern|Western|Northeast|Northwest|Southeast|Southwest|Northeastern|Northwestern|Southeastern|Southwestern|Central|Mid|Middle)-(North|South|East|West|Northern|Southern|Eastern|Western|Northeast|Northwest|Southeast|Southwest|Northeastern|Northwestern|Southeastern|Southwestern|Central|Mid|Middle)(?![A-Za-zÀ-ɏḀ-ỿ])"
+        },
+        {
+          "id": "W03",
+          "label": "Northeast and the like (one word)",
+          "words": ["Northeast", "Northwest", "Southeast", "Southwest"],
+          "ignore": "(?<![A-Za-zÀ-ɏḀ-ỿ])(North|South|East|West|Northern|Southern|Eastern|Western|Northeast|Northwest|Southeast|Southwest|Northeastern|Northwestern|Southeastern|Southwestern|Central|Mid|Middle)-(North|South|East|West|Northern|Southern|Eastern|Western|Northeast|Northwest|Southeast|Southwest|Northeastern|Northwestern|Southeastern|Southwestern|Central|Mid|Middle)(?![A-Za-zÀ-ɏḀ-ỿ])"
+        },
+        {
+          "id": "W04",
+          "label": "Northeastern and the like (one word)",
+          "words": ["Northeastern", "Northwestern", "Southeastern", "Southwestern"],
+          "ignore": "(?<![A-Za-zÀ-ɏḀ-ỿ])(North|South|East|West|Northern|Southern|Eastern|Western|Northeast|Northwest|Southeast|Southwest|Northeastern|Northwestern|Southeastern|Southwestern|Central|Mid|Middle)-(North|South|East|West|Northern|Southern|Eastern|Western|Northeast|Northwest|Southeast|Southwest|Northeastern|Northwestern|Southeastern|Southwestern|Central|Mid|Middle)(?![A-Za-zÀ-ɏḀ-ỿ])"
+        },
+        {
+          "id": "W05",
+          "label": "Directions joined by a hyphen (North-East, South-Eastern, East-Central)",
+          "pattern": "(?<![A-Za-zÀ-ɏḀ-ỿ])(North|South|East|West|Northern|Southern|Eastern|Western|Northeast|Northwest|Southeast|Southwest|Northeastern|Northwestern|Southeastern|Southwestern|Central|Mid|Middle)-(North|South|East|West|Northern|Southern|Eastern|Western|Northeast|Northwest|Southeast|Southwest|Northeastern|Northwestern|Southeastern|Southwestern|Central|Mid|Middle)(?![A-Za-zÀ-ɏḀ-ỿ])"
+        },
+        {
+          "id": "W06",
+          "label": "Central",
+          "words": ["Central"],
+          "ignore": "(?<![A-Za-zÀ-ɏḀ-ỿ])(North|South|East|West|Northern|Southern|Eastern|Western|Northeast|Northwest|Southeast|Southwest|Northeastern|Northwestern|Southeastern|Southwestern|Central|Mid|Middle)-(North|South|East|West|Northern|Southern|Eastern|Western|Northeast|Northwest|Southeast|Southwest|Northeastern|Northwestern|Southeastern|Southwestern|Central|Mid|Middle)(?![A-Za-zÀ-ɏḀ-ỿ])"
+        },
+        {
+          "id": "W07",
+          "label": "Directions from other languages",
+          "words": ["Occidental", "Oriental", "Meridional", "Septentrional", "Austral"]
+        },
+        {
+          "id": "W08",
+          "label": "Directions in lower case",
+          "words": [
+            "north",
+            "south",
+            "east",
+            "west",
+            "northern",
+            "southern",
+            "eastern",
+            "western",
+            "northeast",
+            "northwest",
+            "southeast",
+            "southwest",
+            "northeastern",
+            "northwestern",
+            "southeastern",
+            "southwestern",
+            "central"
+          ]
+        },
+        {
+          "id": "W09",
+          "label": "Upper, Lower",
+          "words": ["Upper", "Lower"]
+        },
+        {
+          "id": "W10",
+          "label": "High, Low",
+          "words": ["High", "Low"]
+        },
+        {
+          "id": "W11",
+          "label": "Mid",
+          "words": ["Mid"],
+          "ignore": "(?<![A-Za-zÀ-ɏḀ-ỿ])(North|South|East|West|Northern|Southern|Eastern|Western|Northeast|Northwest|Southeast|Southwest|Northeastern|Northwestern|Southeastern|Southwestern|Central|Mid|Middle)-(North|South|East|West|Northern|Southern|Eastern|Western|Northeast|Northwest|Southeast|Southwest|Northeastern|Northwestern|Southeastern|Southwestern|Central|Mid|Middle)(?![A-Za-zÀ-ɏḀ-ỿ])"
+        },
+        {
+          "id": "W12",
+          "label": "Middle (an era or a place)",
+          "words": ["Middle"],
+          "ignore": "(?<![A-Za-zÀ-ɏḀ-ỿ])(North|South|East|West|Northern|Southern|Eastern|Western|Northeast|Northwest|Southeast|Southwest|Northeastern|Northwestern|Southeastern|Southwestern|Central|Mid|Middle)-(North|South|East|West|Northern|Southern|Eastern|Western|Northeast|Northwest|Southeast|Southwest|Northeastern|Northwestern|Southeastern|Southwestern|Central|Mid|Middle)(?![A-Za-zÀ-ɏḀ-ỿ])"
+        },
+        {
+          "id": "W13",
+          "label": "Other positions",
+          "words": [
+            "Inner",
+            "Outer",
+            "Interior",
+            "Peripheral",
+            "Periphery",
+            "Far",
+            "Extreme",
+            "Hinterland",
+            "Midland",
+            "Distal",
+            "Proximal",
+            "Ulterior",
+            "Inward",
+            "Downward",
+            "Transversal",
+            "Upriver",
+            "Upstream",
+            "Upcountry"
+          ]
+        },
+        {
+          "id": "W14",
+          "label": "Coasts and islands",
+          "words": [
+            "Coastal",
+            "Coast",
+            "Littoral",
+            "Maritime",
+            "Maritimes",
+            "Inland",
+            "Insular",
+            "Mainland",
+            "Island",
+            "Islands",
+            "Isle",
+            "Peninsula",
+            "Peninsular"
+          ]
+        },
+        {
+          "id": "W15",
+          "label": "Mountains and plains",
+          "words": [
+            "Highland",
+            "Highlands",
+            "Lowland",
+            "Lowlands",
+            "Mountain",
+            "Mountains",
+            "Hill",
+            "Hills",
+            "Plain",
+            "Plains",
+            "Plateau",
+            "Valley",
+            "Desert",
+            "Forest",
+            "Steppe",
+            "Grassland",
+            "Tundra",
+            "Savanna",
+            "Prairie",
+            "Oasis",
+            "Oases",
+            "Escarpment",
+            "Slope",
+            "Range",
+            "Basin",
+            "Watershed"
+          ]
+        },
+        {
+          "id": "W16",
+          "label": "Rivers, lakes and seas",
+          "words": [
+            "River",
+            "Riverine",
+            "Riverain",
+            "Riverside",
+            "Lake",
+            "Bay",
+            "Gulf",
+            "Delta",
+            "Sea",
+            "Strait",
+            "Cape",
+            "Point",
+            "Creek",
+            "Sound",
+            "Lagoon",
+            "Reef",
+            "Inlet",
+            "Shore",
+            "Marsh",
+            "Canyon"
+          ]
+        },
+        {
+          "id": "W17",
+          "label": "Towns and divisions",
+          "words": [
+            "City",
+            "Town",
+            "Village",
+            "Urban",
+            "Rural",
+            "Province",
+            "State",
+            "District",
+            "Regency",
+            "Republic",
+            "Democratic",
+            "Country",
+            "Parish",
+            "Union",
+            "United",
+            "Border",
+            "Frontier",
+            "Area",
+            "Zone",
+            "Zonal",
+            "Community",
+            "Division",
+            "Parts"
+          ]
+        },
+        {
+          "id": "W18",
+          "label": "Nuclear",
+          "words": ["Nuclear"]
+        },
+        {
+          "id": "W19",
+          "label": "Core",
+          "words": ["Core"]
+        },
+        {
+          "id": "W20",
+          "label": "Size",
+          "words": [
+            "Greater",
+            "Great",
+            "Lesser",
+            "Little",
+            "Big",
+            "Grand",
+            "Small",
+            "Large",
+            "Narrow",
+            "Wide"
+          ]
+        },
+        {
+          "id": "W21",
+          "label": "Macro, Meso",
+          "words": ["Macro", "Meso"]
+        },
+        {
+          "id": "W22",
+          "label": "Proper",
+          "words": ["Proper"]
+        },
+        {
+          "id": "W23",
+          "label": "Unclassified, Unknown",
+          "words": ["Unclassified", "Unknown"]
+        },
+        {
+          "id": "W24",
+          "label": "linkage",
+          "words": ["linkage", "Linkage"]
+        },
+        {
+          "id": "W25",
+          "label": "Group words",
+          "words": [
+            "Group",
+            "group",
+            "Subgroup",
+            "subgroup",
+            "Cluster",
+            "cluster",
+            "Complex",
+            "complex",
+            "Branch",
+            "Family",
+            "family"
+          ]
+        },
+        {
+          "id": "W26",
+          "label": "Other classification words",
+          "words": [
+            "General",
+            "Common",
+            "Mainstream",
+            "Mainline",
+            "Outlier",
+            "Transitional",
+            "Intermediate",
+            "Extended"
+          ]
+        },
+        {
+          "id": "W27",
+          "label": "A number at the end (digits or Roman)",
+          "pattern": "\\s(\\d+|[IVX]+)$"
+        },
+        {
+          "id": "W28",
+          "label": "A single capital letter that tells records apart",
+          "pattern": "(?<![A-Za-zÀ-ɏḀ-ỿ.'’|!/=])[A-HJ-UW-Z](?![A-Za-zÀ-ɏḀ-ỿ.'’|!/=])"
+        },
+        {
+          "id": "W29",
+          "label": "Old, Older",
+          "words": ["Old", "Older"]
+        },
+        {
+          "id": "W30",
+          "label": "Early, Late",
+          "words": ["Early", "Earlier", "Late", "Later"]
+        },
+        {
+          "id": "W31",
+          "label": "Other eras",
+          "words": [
+            "Classical",
+            "Ancient",
+            "Archaic",
+            "Medieval",
+            "Primitive",
+            "Original",
+            "Historical",
+            "Vestigial",
+            "Imperial",
+            "Biblical"
+          ]
+        },
+        {
+          "id": "W32",
+          "label": "Modern, Neo",
+          "words": ["Modern", "Neo"]
+        },
+        {
+          "id": "W33",
+          "label": "Standard",
+          "words": ["Standard"]
+        },
+        {
+          "id": "W34",
+          "label": "Other registers",
+          "words": [
+            "Literary",
+            "Vernacular",
+            "Colloquial",
+            "Vulgar",
+            "Patois",
+            "Conservative",
+            "Innovative",
+            "Pure",
+            "Mixed",
+            "Hybrid",
+            "Broken",
+            "Compromise",
+            "Unshifted",
+            "Grammatical"
+          ]
+        },
+        {
+          "id": "W35",
+          "label": "Sign Language(s)",
+          "pattern": "Sign Languages?\\b"
+        },
+        {
+          "id": "W36",
+          "label": "Sign without Language",
+          "pattern": "\\bSign\\b(?! Languages?\\b)"
+        },
+        {
+          "id": "W37",
+          "label": "Language(s) other than Sign Language",
+          "pattern": "(?<!Sign )\\b[Ll]anguages?\\b"
+        },
+        {
+          "id": "W38",
+          "label": "Dialect(s), -ben",
+          "pattern": "\\b[Dd]ialects?\\b|-ben\\b"
+        },
+        {
+          "id": "W39",
+          "label": "Pidgin, Creole",
+          "words": ["Pidgin", "Creole", "pidgin", "creole"]
+        },
+        {
+          "id": "W40",
+          "label": "Trade and contact words",
+          "words": ["Jargon", "Trade", "Trading", "Plantation", "Vehicular", "Lingua"]
+        },
+        {
+          "id": "W41",
+          "label": "Constructed language words",
+          "words": ["Auxiliary", "Artificial", "International"]
+        },
+        {
+          "id": "W42",
+          "label": "Speaker words",
+          "words": ["Heritage", "Settler", "Home"]
+        },
+        {
+          "id": "W43",
+          "label": "Script words",
+          "pattern": "\\b(Scripts?|Alphabets?|alphabet|Syllabar(y|ies)|Abugida|Hieroglyph(s|ic)?|Cuneiform|Runic|Ideographs?|Symbols?|Notation|Braille|[Vv]ariant)\\b"
+        },
+        {
+          "id": "W44",
+          "label": "Religion words",
+          "words": [
+            "Christian",
+            "Jewish",
+            "Judeo",
+            "Muslim",
+            "Hindu",
+            "Sunni",
+            "Zoroastrian",
+            "Buddhist",
+            "Ismaili",
+            "Monastic"
+          ]
+        },
+        {
+          "id": "W45",
+          "label": "Ways of life",
+          "words": ["Nomad", "Nomadic", "Sedentary", "Pastoral", "Farmer", "Hunter", "Tribe"]
+        },
+        {
+          "id": "W46",
+          "label": "Colours",
+          "words": ["White", "Black", "Red", "Blue", "Yellow", "Grey", "Brown", "Green"]
+        },
+        {
+          "id": "W47",
+          "label": "Clade: names Lang Log writes for unnamed study clades",
+          "pattern": "^Clade:"
+        },
+        {
+          "id": "W48",
+          "label": "Sample and replicate names Lang Log writes",
+          "pattern": "\\b(sample|replicate|sample group)\\b"
+        },
+        {
+          "id": "W49",
+          "label": "root (the root of a study tree)",
+          "pattern": "^root$"
+        },
+        {
+          "id": "W50",
+          "label": "English function words",
+          "words": ["of", "and", "the", "The", "in", "an"]
+        },
+        {
+          "id": "W51",
+          "label": "Function words of other languages",
+          "words": [
+            "de",
+            "del",
+            "do",
+            "da",
+            "das",
+            "dos",
+            "di",
+            "en",
+            "la",
+            "La",
+            "el",
+            "El",
+            "los",
+            "las",
+            "le",
+            "les",
+            "al",
+            "du"
+          ]
+        },
+        {
+          "id": "W52",
+          "label": "None of the words above",
+          "kind": "none-of-section"
+        }
+      ]
+    },
+    {
+      "id": "hierarchy",
+      "label": "Dialect levels",
+      "categories": [
+        {
+          "id": "H01",
+          "label": "Dialect whose parent is a dialect",
+          "kind": "dialect-under-dialect"
+        },
+        {
+          "id": "H02",
+          "label": "Dialect three or more levels below its language",
+          "kind": "dialect-depth",
+          "min": 3
+        },
+        {
+          "id": "H03",
+          "label": "Dialect with dialects under it",
+          "kind": "dialect-with-dialects"
+        },
+        {
+          "id": "H04",
+          "label": "Language whose dialects sit at different levels",
+          "kind": "language-mixed-depths"
+        },
+        {
+          "id": "H05",
+          "label": "Language where some dialect names hold its name and some do not",
+          "kind": "language-mixed-naming"
+        }
+      ]
+    },
+    {
+      "id": "formation",
+      "label": "How names are formed",
+      "categories": [
+        {
+          "id": "F01",
+          "label": "Dialect name without any word of its language's name",
+          "kind": "dialect-without-language-word"
+        },
+        {
+          "id": "F02",
+          "label": "Dialect name of one word without its language's name",
+          "kind": "dialect-without-language-word",
+          "max_words": 1
+        },
+        {
+          "id": "F03",
+          "label": "Sino-Tibetan name with a pinyin word ending in hua, yu or fangyan",
+          "kind": "pinyin"
+        },
+        {
+          "id": "F04",
+          "label": "Another language's word for language or speech",
+          "words": ["Boli", "Bhasha", "Bahasa", "Zaban", "Lengua", "Lingua", "Patois"]
+        },
+        {
+          "id": "F05",
+          "label": "Same name as another record",
+          "kind": "same-name"
+        },
+        {
+          "id": "F06",
+          "label": "Differs from another record's name only in accents, case, symbols or spaces",
+          "kind": "near-name"
+        }
+      ]
+    }
+  ],
+  "language_word_ignore": [
+    "language",
+    "languages",
+    "dialect",
+    "dialects",
+    "sign",
+    "old",
+    "new",
+    "modern",
+    "standard",
+    "proto",
+    "north",
+    "south",
+    "east",
+    "west",
+    "northern",
+    "southern",
+    "eastern",
+    "western",
+    "central",
+    "middle",
+    "upper",
+    "lower"
+  ],
+  "pinyin": {
+    "_comment": "Syllables are any initial (or none) followed by any final; 'endings' are the last syllable or word that marks a name as a Chinese word for 'speech' (hua), 'language' (yu) or 'dialect' (fangyan).",
+    "root": "sino1245",
+    "initials": [
+      "b",
+      "p",
+      "m",
+      "f",
+      "d",
+      "t",
+      "n",
+      "l",
+      "g",
+      "k",
+      "h",
+      "j",
+      "q",
+      "x",
+      "zh",
+      "ch",
+      "sh",
+      "r",
+      "z",
+      "c",
+      "s",
+      "y",
+      "w"
+    ],
+    "finals": [
+      "a",
+      "o",
+      "e",
+      "i",
+      "u",
+      "v",
+      "ai",
+      "ei",
+      "ao",
+      "ou",
+      "an",
+      "en",
+      "ang",
+      "eng",
+      "ong",
+      "er",
+      "ia",
+      "ie",
+      "iao",
+      "iu",
+      "ian",
+      "in",
+      "iang",
+      "ing",
+      "iong",
+      "ua",
+      "uo",
+      "uai",
+      "ui",
+      "uan",
+      "un",
+      "uang",
+      "ue"
+    ],
+    "endings": ["hua", "yu", "fangyan"]
+  }
+}

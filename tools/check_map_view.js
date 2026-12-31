@@ -41,7 +41,7 @@ const PHONE = { width: 390, height: 844 }; // CSS pixels
 const FINGER_PX = 44; // buttons on a touch screen (map.css)
 const PAGES = [
   // A record's map and the top page's map, which share dist/components/map/map.js and dist/components/map/map.css.
-  { path: '/afro-asiatic/berber/#map-view', key: true },
+  { path: '/afroasiatic/berber/#map-view', key: true },
   { path: '/#map-view', key: false },
 ];
 const VARIANTS = [
@@ -54,9 +54,10 @@ function measure() {
   const d = window.devicePixelRatio,
     host = document.querySelector('.lmap-full');
   if (!host) return null;
-  const svg = host.querySelector('svg.lmap'),
+  // The flat map (the globe of dist/components/globe/ is an svg.lmap too, without data-map).
+  const svg = host.querySelector('svg.lmap[data-map]'),
     key = host.querySelector('.lmap-key:not([hidden])'),
-    button = host.querySelector('.lmap-tools .lmap-png'),
+    button = host.querySelector('.lmap-tools .downloads summary'),
     line = svg.querySelector('.lmap-border');
   const box = (e) => {
     const r = e.getBoundingClientRect();
@@ -82,18 +83,28 @@ function toolsOutside() {
   const out = [],
     SUBPIXEL = 0.5; // rounding of box edges, in CSS pixels
   document.querySelectorAll('.lmap-wrap').forEach((wrap) => {
-    const m = wrap.querySelector('svg.lmap').getBoundingClientRect();
-    wrap.querySelectorAll('.lmap-tools button').forEach((b) => {
-      if (!b.offsetWidth) return; // hidden, such as Reset before the map moves
-      const r = b.getBoundingClientRect();
-      if (
-        r.left < m.left - SUBPIXEL ||
-        r.right > m.right + SUBPIXEL ||
-        r.top < m.top - SUBPIXEL ||
-        r.bottom > m.bottom + SUBPIXEL
+    // The map shown: the flat map, or the globe in its place.
+    const m = Array.prototype.find
+      .call(wrap.querySelectorAll('svg.lmap'), (s) =>
+        s.checkVisibility({ visibilityProperty: true }),
       )
-        out.push(b.getAttribute('aria-label'));
-    });
+      .getBoundingClientRect();
+    wrap
+      .querySelectorAll(
+        // The bar's own controls; the Download menu's entries are inside its closed <details>.
+        '.lmap-tools > button, .lmap-tools .lmap-pair button, .lmap-tools .downloads summary',
+      )
+      .forEach((b) => {
+        if (!b.offsetWidth) return; // hidden, such as Reset before the map moves
+        const r = b.getBoundingClientRect();
+        if (
+          r.left < m.left - SUBPIXEL ||
+          r.right > m.right + SUBPIXEL ||
+          r.top < m.top - SUBPIXEL ||
+          r.bottom > m.bottom + SUBPIXEL
+        )
+          out.push(b.getAttribute('aria-label'));
+      });
   });
   return out;
 }
@@ -262,7 +273,7 @@ let base = '';
         const back = await tab.evaluate(measure);
         if (back.view !== ref.view)
           failures.push(`${at}: view ${back.view} after zooming back, ${ref.view} at the start`);
-        await tab.focus('.lmap-full svg.lmap');
+        await tab.focus('.lmap-full svg.lmap[data-map]');
         for (const k of ['+', '+', '+', '-', '-', '-', '-', '+']) {
           await tab.keyboard.press(k);
           await tab.waitForTimeout(350);

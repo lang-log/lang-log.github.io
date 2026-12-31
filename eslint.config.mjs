@@ -28,10 +28,29 @@ export default [
     },
   },
   {
-    files: ['*.mjs'],
+    // The MCP server, an ES module run by Cloudflare Workers (mcp/worker.mjs), and its tests,
+    // run by Node.js.
+    files: ['mcp/**/*.mjs'],
+    languageOptions: {
+      ecmaVersion: 2024,
+      sourceType: 'module',
+      globals: { ...globals.serviceworker, ...globals.node },
+    },
+  },
+  {
+    // ES modules run with Node.js: the build's markup (tools/components/*.mjs, also bundled
+    // into the page server), its scripts and the page server's tests.
+    files: ['*.mjs', 'tools/**/*.mjs', 'server/**/*.mjs'],
     languageOptions: {
       sourceType: 'module',
       globals: { ...globals.node },
+    },
+  },
+  {
+    // The page server, a Cloudflare Worker.
+    files: ['server/**/*.mjs'],
+    languageOptions: {
+      globals: { ...globals.serviceworker },
     },
   },
 ];

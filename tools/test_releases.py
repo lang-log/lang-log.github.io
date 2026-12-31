@@ -52,7 +52,8 @@ class Sanitize(unittest.TestCase):
         html = '<h2>What\'s Changed</h2><ul><li><a href="https://github.com/x/y/pull/1">#1</a> by <strong>a</strong></li></ul><pre><code>x &lt; y</code></pre>'
         self.assertEqual(
             br.sanitize(html),
-            '<h4>What&#x27;s Changed</h4><ul><li><a href="https://github.com/x/y/pull/1">#1</a>'
+            '<h4>What&#x27;s Changed</h4><ul><li><a href="https://github.com/x/y/pull/1" '
+            f"{br.NEW_TAB}>#1</a>"
             " by <strong>a</strong></li></ul><pre><code>x &lt; y</code></pre>",
         )
 
@@ -115,9 +116,9 @@ class Normalize(unittest.TestCase):
         self.assertEqual(r["notes"], "## Changes\n\n- one")
         html = page(out)
         self.assertIn('<span class="release-badge">Latest</span>', html)
-        self.assertIn(f'href="{GH}/releases/tag/v1.0.0">View on GitHub</a>', html)
+        self.assertIn(f'href="{GH}/releases/tag/v1.0.0" {br.NEW_TAB}>View on GitHub</a>', html)
         self.assertIn('<time datetime="2026-11-08T03:00:00Z">8 Nov 2026</time>', html)
-        self.assertIn(f'href="{REPOSITORY_URL}/releases">All releases on GitHub', html)
+        self.assertIn(f'href="{REPOSITORY_URL}/releases" {br.NEW_TAB}>All releases on GitHub', html)
 
     def test_many_newest_first_and_drafts_left_out(self):
         out = br.normalize(
@@ -151,7 +152,9 @@ class Normalize(unittest.TestCase):
         self.assertEqual(r["assets"][0]["size"], 2048)
         html = page([r])
         self.assertIn("<h3>Downloads</h3>", html)
-        self.assertIn(f'href="{GH}/releases/download/v1.0.0/atlas.zip">atlas.zip</a>', html)
+        self.assertIn(
+            f'href="{GH}/releases/download/v1.0.0/atlas.zip" {br.NEW_TAB}>atlas.zip</a>', html
+        )
         self.assertNotIn("evil", html)
 
     def test_missing_metadata(self):
@@ -220,7 +223,7 @@ class PageShell(unittest.TestCase):
         html = page([])
         self.assertEqual(policy_problems(html), [])
         self.assertIn('<link rel="stylesheet" href="style.css">', html)
-        self.assertIn('<a class="home" href="./">', html)
+        self.assertIn('<a class="home" href="./" data-shortcut="home">', html)
         self.assertIn(f"<title>Releases{TITLE_SUFFIX}</title>", html)
 
 

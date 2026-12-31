@@ -7,19 +7,19 @@
   align-items: baseline;
   gap: 4px 10px;
   padding: 4px 4px 12px;
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--border-width) solid var(--muted);
 }
 .search-head h2 {
-  font: 20px/1.2 var(--font);
+  font: var(--font-size-subheading)/1.2 var(--font);
   margin: 0;
 }
 .search-head .hit-count {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
 }
 .search-head .hit-query {
-  font-size: 12px;
+  font-size: var(--font-size-paragraph);
   color: var(--ink);
   overflow-wrap: anywhere;
 }
@@ -41,7 +41,7 @@
   gap: 6px;
 }
 .search-actions button {
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
   padding: 6px 10px;
 }
 .hits {
@@ -55,7 +55,7 @@
   align-items: flex-start;
   gap: 10px;
   text-align: start;
-  border-bottom: 1px solid var(--c-eef0e9);
+  border-bottom: var(--border-width) solid var(--muted);
   padding: 11px 6px;
 }
 .hit .dot {
@@ -75,13 +75,13 @@
 }
 .hit-name {
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
   overflow-wrap: anywhere;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 .hit-meta {
-  font-size: 11px;
+  font-size: var(--font-size-paragraph);
   color: var(--muted);
 }
 .hit-meta code {
@@ -89,25 +89,25 @@
 }
 .hit-path {
   flex-basis: 100%;
-  font-size: 11px;
-  color: var(--c-637a6c);
+  font-size: var(--font-size-paragraph);
+  color: var(--muted);
   line-height: 1.5;
   overflow-wrap: anywhere;
 }
 @media (max-width: 700px) {
   .search-head h2 {
-    font-size: 22px;
+    font-size: var(--font-size-heading);
   }
   .search-head .hit-count,
   .search-head .hit-query {
-    font-size: 15px;
+    font-size: var(--font-size-paragraph);
   }
   .search-actions {
     margin-inline-start: 0;
     width: 100%;
   }
   .search-actions button {
-    font-size: 15px;
+    font-size: var(--font-size-paragraph);
     min-height: 44px;
   }
   .hit {
@@ -115,11 +115,11 @@
     min-height: 48px;
   }
   .hit-name {
-    font-size: 17px;
+    font-size: var(--font-size-paragraph);
   }
   .hit-meta,
   .hit-path {
-    font-size: 14px;
+    font-size: var(--font-size-paragraph);
   }
 }
 /* The results grow with the page instead of scrolling in a box of their own; the id beats the
@@ -130,9 +130,9 @@
   max-width: 760px;
   margin: 16px auto 0;
   text-align: start;
-  border: 1px solid var(--line);
+  border: var(--border-width) solid var(--muted);
   border-radius: 8px;
-  background: var(--c-fcfcf7);
+  background: var(--bg);
   padding: 8px 12px;
   max-height: none;
   overflow: visible;
@@ -143,7 +143,8 @@
 }
 @media (hover: hover) {
   .home-results .hit:hover {
-    background: var(--c-edf2e7);
+    outline: var(--border-width) solid var(--ink);
+    outline-offset: calc(-1 * var(--border-width));
   }
 }
 @media (max-width: 700px) {
@@ -153,13 +154,13 @@
 }
 /* One colour for every search-result dot: records are not marked by kind (all are languoids). */
 .hit .dot {
-  background: var(--c-397b7b);
+  background: var(--primary);
 }
 .search-results {
   margin-top: 20px;
 }
 .search-results .search-head h1 {
-  font: 24px/1.2 var(--font);
+  font: var(--font-size-heading)/1.2 var(--font);
   letter-spacing: 0;
   margin: 0;
 }
@@ -169,12 +170,13 @@
 }
 @media (hover: hover) {
   .search-results .hit:hover {
-    background: var(--c-edf2e7);
+    outline: var(--border-width) solid var(--ink);
+    outline-offset: calc(-1 * var(--border-width));
   }
 }
 .search-results .hit-name {
-  font-size: 17px;
-  color: var(--teal);
+  font-size: var(--font-size-paragraph);
+  color: var(--primary);
 }
 @media (max-width: 700px) {
   .search-results .hit {

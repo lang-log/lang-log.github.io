@@ -1,0 +1,71 @@
+{
+  "key_chars": 2,
+  "cases": [
+    {
+      "text": "Japanese",
+      "fold": "japanese",
+      "words": ["japanese"],
+      "key": "6a-61"
+    },
+    {
+      "text": "Ñuu Savi",
+      "fold": "nuu savi",
+      "words": ["nuu", "savi"],
+      "key": "6e-75"
+    },
+    {
+      "text": "Ελληνικά",
+      "fold": "ελληνικα",
+      "words": ["ελληνικα"],
+      "key": "3b5-3bb"
+    },
+    {
+      "text": "日本語",
+      "fold": "日本語",
+      "words": ["日本語"],
+      "key": "65e5-672c"
+    },
+    {
+      "text": "Русский язык",
+      "fold": "русскии язык",
+      "words": ["русскии", "язык"],
+      "key": "440-443"
+    },
+    {
+      "text": "हिन्दी",
+      "fold": "हनद",
+      "words": ["हनद"],
+      "key": "939-928"
+    },
+    {
+      "text": "العربية",
+      "fold": "العربية",
+      "words": ["العربية"],
+      "key": "627-644"
+    },
+    {
+      "text": "Straße",
+      "fold": "straße",
+      "words": ["straße"],
+      "key": "73-74"
+    },
+    {
+      "text": "wals:dab",
+      "fold": "wals:dab",
+      "words": ["wals", "dab"],
+      "key": "77-61"
+    },
+    {
+      "text": "Ǩǩ ǃXóõ",
+      "fold": "kk ǃxoo",
+      "words": ["kk", "ǃxoo"],
+      "key": "6b-6b"
+    },
+    {
+      "text": "İstanbul",
+      "fold": "istanbul",
+      "words": ["istanbul"],
+      "key": "69-73"
+    }
+  ]
+}

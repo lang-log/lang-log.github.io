@@ -36,6 +36,7 @@ window.AtlasData = (() => {
       list[i] = {
         id: ids[i],
         name: c.name[i],
+        urlName: null,
         level: codes.level[c.level[i]],
         area: codes.area[c.area[i]],
         iso: c.iso[i],
@@ -77,6 +78,7 @@ window.AtlasData = (() => {
       if (p >= 0) list[p].size += list[i].size;
     }
     for (const [i, v] of Object.entries(a.nativeNames)) list[i].nativeNames = v;
+    for (const [i, v] of Object.entries(a.urlNames)) list[i].urlName = v;
     for (const n of list) out[n.id] = n;
     const u = { ...a.unified },
       assertions = list
@@ -113,6 +115,14 @@ window.AtlasData = (() => {
           () => {},
         );
       return r;
+    },
+    // One top-level record's branch, for a record page's tree: the same objects as load(),
+    // holding only what that branch shows, and sourcePaths for its source-only records. The page
+    // server answers it from its database (tools/build_branches.py, server/pages.mjs); where it
+    // does not, the promise is rejected and the caller loads the whole atlas.
+    async branch(segment) {
+      const a = await get('branches/' + encodeURIComponent(segment) + '.json');
+      return { ...rebuild(a), sourcePaths: a.sourcePaths };
     },
     names(id) {
       const s = shard(id);

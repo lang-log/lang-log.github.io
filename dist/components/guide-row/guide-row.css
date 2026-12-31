@@ -18,14 +18,15 @@
   align-items: center;
   min-height: 44px;
   padding: 9px 18px;
-  border: 1px solid var(--line);
+  border: var(--border-width) solid var(--muted);
   border-radius: 999px;
-  font-size: 14px;
+  font-size: var(--font-size-paragraph);
   color: var(--ink);
   text-decoration: none;
 }
 @media (hover: hover) {
   .home-guide a:hover {
-    background: var(--c-e3e9df);
+    outline: var(--border-width) solid var(--ink);
+    outline-offset: calc(-1 * var(--border-width));
   }
 }

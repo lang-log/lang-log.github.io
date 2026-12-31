@@ -15,6 +15,11 @@ node_modules/
 /dist/signs-and-scripts.xml
 /dist/signs-and-scripts.opml
 /dist/random.json
+# The count of every English name by category (tools/name_audit.py).
+/dist/name-audit.json
+/dist/name-audit-*.csv
+# Source files no register lists, and sources no record cites (tools/source_audit.py).
+/dist/source-audit.json
 # The Releases page and its data (tools/build_releases.py), and the API answer it
 # is built from.
 /dist/releases.html
@@ -25,11 +30,13 @@ node_modules/
 # The sitemap and robots.txt (tools/build_sitemap.py).
 /dist/sitemap*.xml
 /dist/robots.txt
-# Record pages written by build_paths.py (one directory per top-level family
-# and per source). Committed directories under dist/ are listed with !.
+# Record values and pages written by build_paths.py and render_records.mjs (one
+# directory per top-level family and per source). Committed directories under dist/ are listed with !.
 /dist/*/
 !/dist/map/
 !/dist/components/
+!/dist/site-icons/
+!/dist/symbols/
 /dist/stages.json
 /dist/paths.json
 /dist/source-paths.json
@@ -39,3 +46,7 @@ node_modules/
 /dist/i18n.js
 /dist/i18n/
 .ruff_cache/
+# Wrangler's local state (wrangler dev, wrangler deploy --dry-run).
+/.wrangler/
+# The security headers for the page server (tools/server_assets.py).
+/dist/_headers

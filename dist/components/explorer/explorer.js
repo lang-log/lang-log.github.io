@@ -1,20 +1,11 @@
-// The explorer: two views of the languages, shown together (the map, then the list; owner,
-// 2026-11-28), and the conditions they share (markup from tools/components/explorer.py). It runs on the element
-// marked "explorer": data-base is the path to the site root, and data-langs (record
-// pages) the Glottocodes of the languages it narrows; without it, every language.
-// Top page (tools/build_home.py):
-//   List  the top-level records under their continents (static; works without
-//         JavaScript). Each row opens into its members, as the outline of a record page
-//         does (dist/components/tree/tree.js, LangLogTree.members); the list and the former Tree view
-//         are one (owner, issue #93), and the tree's Download menu sits above the list.
-//         Conditions hide the records no matching language belongs to, and the opened
-//         members keep only the matching languages, their ancestors and their dialects.
+// The explorer of the top page (tools/build_home.py): the map of the languages and the
+// conditions that narrow it (markup from tools/components/explorer.py). Only the top page has
+// it; record pages show their map without conditions (owner). It runs on the element marked
+// "explorer": data-base is the path to the site root.
 //   Map   every Glottolog language with a point, coloured by one feature if chosen.
-// Record pages (record_views() in tools/build_paths.py; owner, 2026-11-24):
-//   List  the tree of the record's descendants (dist/components/tree/tree.js), narrowed like the top
-//         page's opened rows.
-//   Map   the record's map (tools/build_paths.py). With a condition or a colour, its own
-//         points give way to the record's matching languages, drawn as on the top page.
+//   List  under the map (dist/components/point-list/point-list.js): the languages that match
+//         the conditions, which this script sends with langlog:match. The whole list of
+//         top-level records is on the All languoids page (dist/components/family-list/).
 // Data: dist/data/features/ written by tools/build_wals_map.py (WALS features and
 // Lang Log's own evidence features).
 //
@@ -35,35 +26,33 @@
 // and 0 is "No data"; a range is lo~hi, either end may be empty, and ,0 adds "No data";
 // text is URL-encoded; @<Glottocode> names the chosen language; k is the colour feature;
 // m the minimum number of conditions). Other parameters are kept as they are, except the
-// former view=list and view=map, which are dropped; view=tree is dist/components/tree/tree.js's drawn
-// tree on record pages and is kept.
+// former view=list, view=map and view=tree, which are dropped.
 (function () {
   'use strict';
   var $ = function (id) {
     return document.getElementById(id);
   };
   var NS = 'http://www.w3.org/2000/svg';
-  // Categorical colours in fixed order (style.css --c-* variables). A feature with more
+  // Categorical colours in fixed order (the --value-* tokens in style.css). A feature with more
   // values than slots gives the slots to its most common values and the rest are grey.
   var SLOTS = [
-    '--c-2a78d6',
-    '--c-eb6834',
-    '--c-1baf7a',
-    '--c-eda100',
-    '--c-e87ba4',
-    '--c-008300',
-    '--c-6250d6',
-    '--c-e34948',
+    '--value-1',
+    '--value-2',
+    '--value-3',
+    '--value-4',
+    '--value-5',
+    '--value-6',
+    '--value-7',
+    '--value-8',
   ];
-  var OTHER = '--c-9ba8a4';
-  var PLAIN = '--c-386e6d';
-  var NODATA = '--c-a5aeb0'; // colour of a dot without a value
+  var OTHER = '--value-other';
+  var PLAIN = '--primary';
+  var NODATA = '--value-none'; // colour of a dot without a value
   // A list of values longer than this gets a "Find a value" box above it.
   var FIND_MIN = 20;
   // Kilometres in the Earth's mean radius, for the distance between two points.
   var EARTH_KM = 6371;
   var L = null,
-    ROOT = -1, // index of the "root" field in the rows of languages.json
     NAME = -1, // index of the "name" field
     F = null,
     byId = {},
@@ -73,7 +62,8 @@
     folded = null, // every language's name, folded for the Name condition
     walsTable = null; // wals.json, for "WALS values shared with a language"
   // {id, or (joined to the previous by OR), not, shown: Set of values (0 = No data),
-  //  lo, hi (a range; null = open), text, ref (Glottocode of the chosen language), calc}
+  //  lo, hi (a range; null = open), text, ref (Glottocode of the chosen language), calc,
+  //  area (the group of features open in its menu; not kept in the address)}
   var conds = [];
   var minMatch = 0; // 0: AND / OR as set
   var colourBy = '',
@@ -83,25 +73,10 @@
   var svg = root.querySelector('svg.lmap'),
     layer = $('points'),
     BASE = root.dataset.base || '',
-    // The record's languages (record pages): a Set of Glottocodes, or null for all.
-    scope = root.dataset.langs ? new Set(root.dataset.langs.split(' ')) : null,
     idx = [], // indexes of the rows of languages.json the explorer narrows
     mounted = false,
     lastMatch = '';
-  if (!svg) return;
-  // A record map keeps its own points (tools/build_paths.py) until a condition or a colour
-  // asks for the languages: they are drawn in a layer of their own, as on the top page.
-  // While they give way, they are taken out of the map, so dist/components/map/map.js sizes and steps
-  // through the drawn points only.
-  var own = layer ? [] : Array.prototype.slice.call(svg.querySelectorAll('.lmap-main, .lmap-self'));
-  if (!layer) {
-    layer = document.createElementNS(NS, 'g');
-    layer.setAttribute('class', 'explore-points');
-    (own[0] ? own[0].parentNode : svg).insertBefore(layer, own[0] || null);
-  }
-  // The radius a record map gives its points (data-r, tools/components/map.py); the top
-  // page's map has none.
-  var UNIT_R = svg.getAttribute('data-r');
+  if (!svg || !layer) return;
 
   function get(url) {
     if (!cache[url])
@@ -290,7 +265,7 @@
 
   function writeURL() {
     var p = new URLSearchParams(location.search);
-    if (!(scope && p.get('view') === 'tree')) p.delete('view');
+    p.delete('view');
     ['c', 'k', 'm'].forEach(function (key) {
       p.delete(key);
     });
@@ -316,22 +291,78 @@
     return !f.type && !f.multi;
   }
 
-  function featureSelect(value, emptyLabel, only) {
-    var s = el('select', { class: 'wm-feature' }),
-      groups = {};
-    s.appendChild(el('option', { value: '' }, emptyLabel));
+  // The feature menu, in two steps instead of one long menu (the owner's request): a button
+  // per group of features (f.area), then a short menu of that group's features. `o.value`
+  // is the chosen feature, `o.area` the group open at first (else the chosen feature's),
+  // `o.only` keeps the features that may be chosen, `o.none` (the colour step) adds a first
+  // button that chooses no feature, `o.pick(id)` is called with the chosen feature ('' for
+  // none) and `o.open(area)` when a group is opened.
+  function featurePicker(o) {
+    var box = el('div', { class: 'wm-pick' }),
+      areas = el('div', { class: 'wm-areas', role: 'group', 'aria-label': 'Choose a feature' }),
+      sel = el('select', { class: 'wm-feature' }),
+      open = o.area || (o.value ? byId[o.value].area : ''),
+      buttons = [],
+      order = [],
+      inArea = {};
     F.features.forEach(function (f) {
-      if (only && !only(f)) return;
-      if (!groups[f.area]) {
-        groups[f.area] = el('optgroup', { label: f.area });
-        s.appendChild(groups[f.area]);
+      if (o.only && !o.only(f)) return;
+      if (!inArea[f.area]) {
+        inArea[f.area] = [];
+        order.push(f.area);
       }
-      // The menu shows the feature name only, without the WALS id or the number of
-      // languages (the owner's choice, 2026-11-08).
-      groups[f.area].appendChild(el('option', { value: f.id }, f.name));
+      inArea[f.area].push(f);
     });
-    s.value = value || '';
-    return s;
+    function press() {
+      buttons.forEach(function (b) {
+        var on = b.area === null ? !o.value && !open : b.area === open;
+        b.setAttribute('aria-pressed', String(on));
+      });
+    }
+    function fillMenu() {
+      sel.textContent = '';
+      sel.hidden = !open;
+      if (!open) return;
+      // The first entry asks for a feature until one of this group is chosen.
+      sel.appendChild(el('option', { value: '', disabled: '' }, 'Choose a feature'));
+      inArea[open].forEach(function (f) {
+        // The menu shows the feature name only, without the WALS id or the number of
+        // languages (the owner's choice, 2026-11-08).
+        sel.appendChild(el('option', { value: f.id }, f.name));
+      });
+      sel.value = o.value && byId[o.value].area === open ? o.value : '';
+    }
+    function button(area, label) {
+      var b = el('button', { type: 'button' }, label);
+      b.area = area;
+      b.addEventListener('click', function () {
+        if (area === null) {
+          open = '';
+          o.value = '';
+          o.pick('');
+        } else open = area;
+        if (o.open) o.open(open);
+        press();
+        fillMenu();
+        if (area !== null) sel.focus();
+      });
+      buttons.push(b);
+      areas.appendChild(b);
+    }
+    if (o.none) button(null, o.none);
+    order.forEach(function (a) {
+      button(a, a);
+    });
+    sel.addEventListener('change', function () {
+      o.value = sel.value;
+      press();
+      o.pick(sel.value);
+    });
+    press();
+    fillMenu();
+    box.appendChild(areas);
+    box.appendChild(sel);
+    return box;
   }
 
   function colours(f) {
@@ -466,37 +497,28 @@
     c.calc = out;
   }
 
-  // Apply the conditions to every view: the count, the list (with its opened rows) and the
-  // map.
+  // Apply the conditions: the count, the list under the map and the map.
   function apply() {
     var rows = L.rows,
       n = 0,
-      roots = new Set(),
       ids = [];
     idx.forEach(function (j) {
       if (passes(j)) {
         n++;
-        roots.add(rows[j][ROOT]);
         ids.push(rows[j][0]);
       }
     });
     $('count').textContent = 'Showing ' + n + ' of ' + idx.length + ' languages';
     var on = anyCondition();
-    root.querySelectorAll('.explore-view li[data-root]').forEach(function (li) {
-      li.hidden = on && !roots.has(li.dataset.root);
-    });
-    root.querySelectorAll('.explore-view .continent').forEach(function (box) {
-      box.hidden = !box.querySelector('li[data-root]:not([hidden])');
-    });
-    var outgroups = root.querySelector('.outgroups');
-    if (outgroups) outgroups.hidden = on;
-    // Colouring alone changes nothing in the list: only a new set of languages
-    // redraws the tree and closes the opened rows.
+    // Colouring alone changes nothing in the list: only a new set of languages is sent to the
+    // list under the map (dist/components/point-list/point-list.js) and to the Random row
+    // (dist/components/random-row/random-row.js), as null while no condition is set.
     var match = on ? ids.join(',') : '';
     if (match !== lastMatch) {
       lastMatch = match;
-      if (window.LangLogTree) window.LangLogTree.setMatch(on ? ids : null);
-      closeRows();
+      root.dispatchEvent(
+        new CustomEvent('langlog:match', { bubbles: true, detail: { ids: on ? ids : null } }),
+      );
     }
     draw();
   }
@@ -508,17 +530,6 @@
       frag = document.createDocumentFragment();
     var cv = colourBy ? vals[colourBy] : null,
       perValue = {};
-    // A record map shows its own points until a condition or a colour is set.
-    var ownPoints = own.length && !colourBy && !anyCondition();
-    own.forEach(function (g) {
-      if (ownPoints && !g.parentNode) layer.parentNode.insertBefore(g, layer);
-      else if (!ownPoints && g.parentNode) g.remove();
-    });
-    if (ownPoints) {
-      colourLegend(perValue);
-      if (svg.__lmap) svg.__lmap.refresh();
-      return;
-    }
     for (var x = 0; x < idx.length; x++) {
       var i = idx[x];
       // A language without coordinates has no point.
@@ -526,15 +537,13 @@
       var c = document.createElementNS(NS, 'circle');
       c.setAttribute('cx', rows[i][4]);
       c.setAttribute('cy', rows[i][5]);
-      if (UNIT_R) c.setAttribute('r', UNIT_R);
       var v = cv ? cv[i] : 0;
       c.setAttribute('fill', 'var(' + (cv ? (v ? colour[v] : NODATA) : PLAIN) + ')');
-      if (cv && !v) c.setAttribute('class', 'wm-nodata');
       // Its value (0: no data), for the legend entries that step through their points.
       if (cv) c.setAttribute('data-v', v);
       if (cv) perValue[v] = (perValue[v] || 0) + 1;
-      // Its Glottocode: dist/components/map/map.js shows the record box of a tapped dot, as on
-      // the record maps.
+      // Its Glottocode: a tapped dot's records go to the list under the map
+      // (dist/components/point-list/), as on the record maps.
       c.setAttribute('data-g', rows[i][0]);
       // Dots with no colour value go underneath.
       if (cv && !v) frag.insertBefore(c, frag.firstChild);
@@ -560,19 +569,14 @@
     return li;
   }
 
-  // The top page has a key of its own for the colours (#colour-legend); a record map adds the
-  // entries to its key, in place of the entries of its own points while they are hidden.
+  // The key of the colours (#colour-legend), shown while a colour feature is chosen.
   function colourLegend(perValue) {
-    var key = $('colour-legend') || svg.parentNode.querySelector('.lmap-key');
+    var key = $('colour-legend');
     if (!key) return;
     Array.prototype.forEach.call(key.querySelectorAll('.lmap-key-value'), function (li) {
       li.remove();
     });
-    if (key.id === 'colour-legend') key.hidden = !colourBy;
-    else
-      Array.prototype.forEach.call(key.children, function (li) {
-        li.hidden = !!colourBy;
-      });
+    key.hidden = !colourBy;
     if (!colourBy) return;
     var f = byId[colourBy];
     f.values.forEach(function (v) {
@@ -592,63 +596,17 @@
         }).length < 2;
   }
 
-  // Show both views: the views the markup leaves hidden without scripts (the top page's map,
-  // a record page's tree), the colouring and the area in view (the map's controls), the
-  // tree (the top page: its Download menu) and the map, mounted once its box has a size.
+  // Show the map, which the markup leaves hidden without scripts, with the colouring and the
+  // area in view (the map's controls), mounted once its box has a size.
   function showViews() {
     root.querySelectorAll('.explore-view').forEach(function (box) {
       box.hidden = false;
     });
-    root.querySelector('.explore-colour').hidden = false;
-    if (window.LangLogTree) window.LangLogTree.start();
     draw();
     if (!mounted && window.LangLogMap) {
       mounted = true;
       window.LangLogMap.mount(svg);
     }
-  }
-
-  // Each row of the list opens into its members (issue #93). The static row (its link,
-  // native names and notes) becomes the summary of a <details>; the members are drawn by
-  // dist/components/tree/tree.js the first time it opens, so the data loads only when a row is opened.
-  var rows = [];
-  function openableRows() {
-    if (!window.LangLogTree) return;
-    root.querySelectorAll('.explore-view li[data-root]').forEach(function (li) {
-      var box = el('details', { class: 'tree-node' }),
-        sum = el('summary');
-      while (li.firstChild) sum.appendChild(li.firstChild);
-      box.appendChild(sum);
-      li.appendChild(box);
-      li.classList.add('openable');
-      var row = { box: box, id: li.dataset.root, drawn: null };
-      box.addEventListener('toggle', function () {
-        if (box.open && !row.drawn) fill(row);
-      });
-      rows.push(row);
-    });
-  }
-  function fill(row) {
-    var drawn = window.LangLogTree.members(row.id).then(function (kids) {
-      // A change of conditions while the data loaded closed the row: draw nothing.
-      if (row.drawn !== drawn) return;
-      row.box.appendChild(kids);
-    });
-    row.drawn = drawn;
-    drawn.catch(function (e) {
-      if (row.drawn === drawn) row.drawn = null;
-      console.error(e);
-    });
-  }
-  // Conditions changed: close every opened row, so it is drawn again with the new ones.
-  function closeRows() {
-    rows.forEach(function (row) {
-      if (!row.drawn) return;
-      row.drawn = null;
-      row.box.open = false;
-      var kids = row.box.querySelector(':scope > .node-children');
-      if (kids) kids.remove();
-    });
   }
 
   // A checkbox row: a label with the box, the text and a count (or none).
@@ -724,20 +682,6 @@
     return lab;
   }
 
-  // The number of the record's languages with each value of a feature (0: no data).
-  function scopeCounts(id) {
-    var out = {},
-      v = vals[id],
-      multi = byId[id].multi;
-    idx.forEach(function (i) {
-      var x = v[i];
-      (multi ? (x && x.length ? x : [0]) : [x || 0]).forEach(function (n) {
-        out[n] = (out[n] || 0) + 1;
-      });
-    });
-    return out;
-  }
-
   // The values of a category condition: "Select all", one box per value and "No data".
   function valueBoxes(c, f, box) {
     var all = allValues(c.id),
@@ -781,9 +725,6 @@
       });
       box.appendChild(find);
     }
-    // The number of languages with each value: the feature's own counts, or on a record
-    // page the record's languages counted here.
-    var counts = scope ? scopeCounts(c.id) : null;
     // Country names are sorted as the page names them, in its language.
     var shown = f.values.slice();
     if (f.names === 'region')
@@ -792,7 +733,7 @@
       });
     shown.forEach(function (v) {
       var name = valueName(f, v),
-        r = checkRow(name, counts ? counts[v.n] || 0 : v.count, data);
+        r = checkRow(name, v.count, data);
       boxes.push({ cb: r.cb, n: v.n, li: r.li, name: fold(name) });
       r.cb.addEventListener('change', function () {
         if (r.cb.checked) c.shown.add(v.n);
@@ -804,7 +745,7 @@
     });
     box.appendChild(ul);
     // Only a feature some languages lack offers "No data".
-    if (counts ? counts[0] : f.languages < L.rows.length) {
+    if (f.languages < L.rows.length) {
       var rest = el('ul');
       rest.appendChild(noDataRow(c));
       box.appendChild(rest);
@@ -816,20 +757,25 @@
   function condBox(c, idx) {
     var box = el('section', { class: 'wm-cond' });
     var head = el('div', { class: 'wm-cond-head' });
-    var sel = featureSelect(c.id, 'Choose a feature');
-    sel.addEventListener('change', function () {
-      var id = sel.value;
-      load(id).then(function () {
-        c.id = id;
-        c.shown = new Set(id && type(id) === 'category' ? allValues(id) : []);
-        c.lo = c.hi = null;
-        c.text = c.ref = '';
-        c.calc = null;
-        renderConds();
-        update();
-      });
+    var pick = featurePicker({
+      value: c.id,
+      area: c.area,
+      open: function (area) {
+        c.area = area;
+      },
+      pick: function (id) {
+        load(id).then(function () {
+          c.id = id;
+          c.shown = new Set(id && type(id) === 'category' ? allValues(id) : []);
+          c.lo = c.hi = null;
+          c.text = c.ref = '';
+          c.calc = null;
+          renderConds();
+          update();
+        });
+      },
     });
-    head.appendChild(sel);
+    head.appendChild(pick);
     if (c.id) {
       var not = el(
         'button',
@@ -843,11 +789,13 @@
       });
       head.appendChild(not);
     }
-    var rm = el(
-      'button',
-      { type: 'button', class: 'wm-remove', 'aria-label': 'Remove this condition' },
-      '×',
-    );
+    var rm = el('button', {
+      type: 'button',
+      class: 'wm-remove',
+      'aria-label': 'Remove this condition',
+    });
+    // The close symbol (dist/components/symbol/).
+    rm.appendChild(el('span', { class: 'symbol symbol-close', 'aria-hidden': 'true' }));
     rm.addEventListener('click', function () {
       conds.splice(idx, 1);
       if (conds.length) conds[0].or = false;
@@ -912,54 +860,41 @@
     return load(id).then(function () {
       colourBy = id;
       colour = id ? colours(byId[id]) : {};
-      $('colour').value = id;
     });
   }
 
-  // "Use the area in view": the part of the map in view as a Latitude and a Longitude
-  // condition, worked back from the map's Web Mercator units (tools/components/map.py:
-  // x = SCALE * longitude, y = -SCALE * ln(tan(pi / 4 + latitude / 2)), with the world
-  // WORLD_W = 2 * pi * SCALE wide, as data-world gives it).
-  function useArea() {
-    if (!svg.__lmap) return;
-    var v = svg.__lmap.view(),
-      world = parseFloat((svg.getAttribute('data-world') || '').split(' ')[2]),
-      scale = world / (2 * Math.PI),
-      deg = 180 / Math.PI,
-      lat = function (y) {
-        return Math.round((2 * Math.atan(Math.exp(-y / scale)) - Math.PI / 2) * deg * 100) / 100;
-      },
-      lon = function (x) {
-        return Math.round((((((x / scale) * deg + 180) % 360) + 360) % 360) - 180);
-      };
-    var add = [{ id: 'lat', lo: lat(v.y + v.h), hi: lat(v.y) }];
-    // A view as wide as the world or wider holds every longitude.
-    if (v.w < world) add.push({ id: 'lon', lo: lon(v.x), hi: lon(v.x + v.w) });
-    conds = conds.filter(function (c) {
-      return c.id !== 'lat' && c.id !== 'lon';
-    });
-    if (conds.length) conds[0].or = false;
-    Promise.all([load('lat'), load('lon')]).then(function () {
-      add.forEach(function (a) {
-        conds.push({
-          id: a.id,
-          or: false,
-          not: false,
-          shown: new Set(),
-          lo: a.lo,
-          hi: a.hi,
-          text: '',
-          ref: '',
-        });
+  // The step display of the conditions panel (tools/components/conditions_panel.py): one
+  // tab per step, and only the chosen step's panel is shown. The arrow keys move between the
+  // tabs, as in any tab list.
+  function steps() {
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('.wm-steps [role="tab"]'));
+    function choose(tab) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', String(on));
+        t.tabIndex = on ? 0 : -1;
+        $(t.getAttribute('aria-controls')).hidden = !on;
       });
-      renderConds();
-      update();
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener('click', function () {
+        choose(t);
+      });
+      t.addEventListener('keydown', function (e) {
+        var step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (!step) return;
+        // In a right-to-left page the next step is on the left.
+        if (getComputedStyle(t).direction === 'rtl') step = -step;
+        var next = tabs[(i + step + tabs.length) % tabs.length];
+        choose(next);
+        next.focus();
+        e.preventDefault();
+      });
     });
   }
 
-  // The rows open, the views show and the tree works even when the feature data cannot
-  // load.
-  openableRows();
+  // The map shows even when the feature data cannot load.
+  steps();
   showViews();
   Promise.all([
     get(BASE + 'data/features/languages.json'),
@@ -967,13 +902,12 @@
   ])
     .then(function (res) {
       L = res[0];
-      ROOT = L.fields.indexOf('root');
       NAME = L.fields.indexOf('name');
       folded = L.rows.map(function (r) {
         return fold(r[NAME]);
       });
       L.rows.forEach(function (r, i) {
-        if (!scope || scope.has(r[0])) idx.push(i);
+        idx.push(i);
       });
       F = res[1];
       F.features.forEach(function (f) {
@@ -982,9 +916,16 @@
       var s = readURL();
       conds = s.conds;
       minMatch = s.m;
-      var colourMenu = featureSelect(s.k, 'None (one colour)', colourable);
-      colourMenu.id = 'colour';
-      $('colour-slot').appendChild(colourMenu);
+      $('colour-slot').appendChild(
+        featurePicker({
+          value: s.k,
+          only: colourable,
+          none: 'None (one colour)',
+          pick: function (id) {
+            setColour(id).then(update);
+          },
+        }),
+      );
       var ids = conds
         .map(function (c) {
           return c.id;
@@ -1012,10 +953,6 @@
         });
       }
       update();
-      $('colour').addEventListener('change', function () {
-        setColour(this.value).then(update);
-      });
-      $('use-area').addEventListener('click', useArea);
       $('add-condition').addEventListener('click', function () {
         conds.push({
           id: '',
@@ -1026,10 +963,11 @@
           hi: null,
           text: '',
           ref: '',
+          area: '',
         });
         renderConds();
-        var sels = document.querySelectorAll('#conditions .wm-feature');
-        sels[sels.length - 1].focus();
+        var boxes = document.querySelectorAll('#conditions .wm-cond');
+        boxes[boxes.length - 1].querySelector('.wm-areas button').focus();
       });
       // Country names follow the interface language.
       document.addEventListener('langchange', function () {

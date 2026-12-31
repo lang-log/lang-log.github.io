@@ -1,0 +1,61 @@
+# Build the Android and iOS apps from the site on every change to main (research-aide
+# .claude/rules/mobile-apps.md). The shared workflow in nguekwang/research-aide builds the site,
+# leaves out what only the site needs, turns the header into the sidebar and puts the pages into
+# the native code of lang-log/lang-log-android and lang-log/lang-log-ios. The apps are unsigned
+# test builds, uploaded as the artifacts "android" and "ios".
+name: apps
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: apps
+  cancel-in-progress: true
+jobs:
+  # The releases for dist/releases.html, as in pages.yml.
+  releases:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python3 tools/build_releases.py --fetch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: github-releases
+          path: build/github-releases.json
+          retention-days: 1
+  apps:
+    needs: releases
+    permissions:
+      contents: read
+    uses: nguekwang/research-aide/.github/workflows/mobile-apps.yml@main
+    with:
+      build: |
+        python3 -m pip install --require-hashes -r requirements.txt
+        bash tools/build_site.sh
+      site-dir: dist
+      artifact: github-releases
+      artifact-path: build
+      # Only the site needs these: its own 404 page, and the service worker and manifest of the
+      # web app (.claude/rules/pwa.md); the app ships every page itself.
+      drop: |
+        404.html
+        sw.js
+        pwa.js
+        manifest.webmanifest
+      header: body > header
+      settings: body > header .tools
+      # Interface text: header.menu in i18n/<code>.yaml; the language menu translates it.
+      menu-label: Menu
+      android-repo: lang-log/lang-log-android
+      ios-repo: lang-log/lang-log-ios

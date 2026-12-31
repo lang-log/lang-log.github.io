@@ -37,8 +37,8 @@
     },
     {
       "pattern": "\\b973\\.9\\b|\\b1947\\.8\\b",
-      "source": "tools/components/map.py",
-      "why": "the size of the world map; tools/build_home.py writes it into the top page's map view"
+      "source": "tools/components/map.mjs",
+      "why": "the size of the world map, worked out from the scale in tools/components/map.json; map.mjs writes it into every map"
     },
     {
       "pattern": "--stats-duration\\s*:",
@@ -65,10 +65,35 @@
   "colours": {
     "_comment": "Colours are tokens in dist/style.css; other files use var(--...) or read the token. The files below draw files that are opened on their own, where the stylesheet does not apply.",
     "source": "dist/style.css",
+    "tokens_comment": "The only colour tokens dist/style.css may define (.claude/rules/ui-design.md): white, black, one grey (a light grey in the dark theme), the two accents, the dialog backdrop and the colours of map values.",
+    "tokens": [
+      "bg",
+      "ink",
+      "muted",
+      "primary",
+      "secondary",
+      "on-primary",
+      "on-ink",
+      "backdrop",
+      "value-1",
+      "value-2",
+      "value-3",
+      "value-4",
+      "value-5",
+      "value-6",
+      "value-7",
+      "value-8",
+      "map-sea",
+      "map-inset-sea",
+      "map-land",
+      "map-context",
+      "map-line",
+      "value-other",
+      "value-none"
+    ],
     "also": {
       "tools/build_land.py": "dist/map/*.svg opened on their own",
-      "tools/build_logo.py": "dist/logo.svg opened on its own",
-      "dist/components/tree/tree.js": "the downloadable SVG of the tree"
+      "tools/build_logo.py": "dist/logo.svg opened on its own"
     }
   }
 }

@@ -68,6 +68,7 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.className = 'theme-toggle';
+      b.setAttribute('data-shortcut', 'theme');
       b.innerHTML = BUTTON;
       box.appendChild(b);
     }

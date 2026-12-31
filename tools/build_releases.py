@@ -33,7 +33,7 @@ from html.parser import HTMLParser
 import github_api
 import info_page
 from locations import DIST, ROOT
-from site_brand import REPOSITORY_URL
+from site_brand import NEW_TAB, REPOSITORY_URL
 
 # The API answer saved by --fetch. pages.yml uploads and downloads this file by
 # its folder and name (the artifact "github-releases"); keep the two equal.
@@ -105,7 +105,7 @@ class _Sanitizer(HTMLParser):
         out = self._tag(tag)
         if tag == "a":
             href = safe_link(dict(attrs).get("href"))
-            self.out.append(f'<a href="{escape(href)}">' if href else "<a>")
+            self.out.append(f'<a href="{escape(href)}" {NEW_TAB}>' if href else "<a>")
         else:
             self.out.append(f"<{out}>")
         if tag not in VOID:
@@ -244,7 +244,7 @@ def release_html(r):
     # The tag is shown when the name does not already say it.
     meta = [when] if r["name"] == r["tag"] else [f"<code>{escape(r['tag'])}</code>", when]
     if r["url"]:
-        meta.append(f'<a href="{escape(r["url"])}">View on GitHub</a>')
+        meta.append(f'<a href="{escape(r["url"])}" {NEW_TAB}>View on GitHub</a>')
     # The notes and the name are data in their own language: dir="auto" keeps English notes
     # left to right on an Arabic or Persian page.
     if r["notesHtml"]:
@@ -257,7 +257,7 @@ def release_html(r):
     files = ""
     if r["assets"]:
         rows = "".join(
-            f'<li><a class="notranslate" href="{escape(a["url"])}">{escape(a["name"])}</a></li>'
+            f'<li><a class="notranslate" href="{escape(a["url"])}" {NEW_TAB}>{escape(a["name"])}</a></li>'
             for a in r["assets"]
         )
         files = f'<h3>Downloads</h3><ul class="release-assets">{rows}</ul>'
@@ -271,7 +271,7 @@ def release_html(r):
 
 
 def page_body(releases):
-    head = f'<p class="release-all"><a href="{escape(REPOSITORY_URL)}/releases">All releases on GitHub</a></p>'
+    head = f'<p class="release-all"><a href="{escape(REPOSITORY_URL)}/releases" {NEW_TAB}>All releases on GitHub</a></p>'
     if not releases:
         return head + '<p class="muted">No releases yet.</p>'
     return head + f'<ol class="releases">{"".join(release_html(r) for r in releases)}</ol>'

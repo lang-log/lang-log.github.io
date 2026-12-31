@@ -1,4 +1,4 @@
-// Zoom and pan for the maps drawn by tools/components/map.py (svg.lmap on the record pages)
+// Zoom and pan for the maps drawn by tools/components/map.mjs (svg.lmap on the record pages)
 // and for the map view of the top page (dist/components/explorer/explorer.js). Without JavaScript the map is a still picture; this
 // script only adds movement.
 //
@@ -13,10 +13,10 @@
 // - Points keep one size on screen at every zoom and in the map view, by one rule on every
 //   map (pointPx()): a member point has radius POINT_PX in CSS pixels, smaller on a narrow
 //   map and when many points are shown. The other points keep their size relative to it
-//   (data-r on the svg is the member radius tools/components/map.py wrote; without it, as on the top
+//   (data-r on the svg is the member radius tools/components/map.mjs wrote; without it, as on the top
 //   page, every point is a member point). Border lines keep their width (vector-effect in
 //   the map files), so nothing grows blurry or blobby.
-// - The locator (tools/components/map.py) shows the whole world in the corner while the view is
+// - The locator (tools/components/map.mjs) shows the whole world in the corner while the view is
 //   narrower than half the world, on every map.
 // - Once the view is narrower than TILE_BELOW, the 1:10m tiles in map/tiles/<name>/ for the
 //   part in view are drawn over the 1:50m world map (see tools/build_land.py).
@@ -31,23 +31,31 @@
 //   when it opens and closes, and takes the shape of the window. The address gets
 //   #map-view (one history entry), so a shared link opens the map view at once.
 // - Points: a tap (or click) near a point (circle or square) with data-g (Glottocodes, written by
-//   tools/components/map.py, and by dist/components/explorer/explorer.js on the top page's map view), within TAP_PX on
-//   screen, shows a box with the names of its records, each a link to the record's page.
-//   Names and addresses come from dist/atlas-data.js and dist/lineage-paths.js, loaded on
-//   the first tap. The box moves with its point when the view moves, and is out of sight
-//   while the point is outside the map. Every map that mounts this script shows the same box.
-//   While the box is open, its point is drawn larger, over the others and with a ring
-//   (.lmap-picked), so it stands out among crowded points; the PNG leaves the mark out.
+//   tools/components/map.mjs, and by dist/components/explorer/explorer.js on the top page's map view), within TAP_PX on
+//   screen, picks it: the point is drawn larger, over the others and with a ring
+//   (.lmap-picked), and the map sends lmap:pick from the svg with its Glottocodes
+//   (detail.ids; an empty list when a tap elsewhere or new points drop the pick). The list
+//   under the map (dist/components/point-list/point-list.js) shows those records; the map
+//   draws nothing of its own for them. The PNG leaves the mark out. Hover outlines a point but
+//   picks nothing.
 // - Stepping through points (issue #94): the < and > buttons glide to the previous or next
-//   point, west to east, and show its box. A key entry under the map (data-points, a
+//   point, west to east, and pick it. A key entry under the map (data-points, a
 //   selector written by build_paths.py) or a legend entry of the top page's map
 //   (showGroup(), called by dist/components/explorer/explorer.js) makes its points the ones stepped through, and
 //   goes to the first of them.
-// - PNG: the PNG button downloads the map as it is on screen (land, borders, points), drawn
-//   on a canvas from the same map files and the colours the page's CSS gives them.
+// - Download: the Download menu (the same <details class="menu downloads"> as download_menu() in
+//   tools/components/download_menu.py) saves the map as it is on screen (land, borders, points),
+//   from the same map files and the colours the page's CSS gives them: as a PNG PNG_WIDTH_PX
+//   wide whatever the size of the screen, or as an SVG.
+//
+// - Globe: where the page loads dist/components/globe/globe.js, the Globe button shows the same
+//   map on a globe in the same box; while the globe is shown it becomes the Map button, which
+//   shows the flat map again. Taps, stepping, Reset, + and
+//   -, Download and the map view work on the globe too (they ask the globe where a point is);
+//   the map view of the globe is at #globe-view.
 //
 // Other pages can reuse it: window.LangLogMap.mount(svg) on an <svg> with the attributes
-// tools/components/map.py writes (viewBox, data-map, data-base, data-min, data-world, data-r). The
+// tools/components/map.mjs writes (viewBox, data-map, data-base, data-min, data-world, data-r). The
 // svg receives an "lmap:view" event, detail {k, x, y, w, h}, after every change; k is the
 // view width divided by the starting width. A page that adds or replaces points, or the
 // entries of its key, after mounting calls refresh() on the object mount returns; this
@@ -59,6 +67,7 @@
   var GLIDE_MS = 550; // length of the Reset animation
   var STEP_MS = 220; // length of the + / - animation
   var HASH = '#map-view'; // address of the map view
+  var GLOBE_HASH = '#globe-view'; // address of the map view showing the globe
   var TAP_PX = 14; // how far from a point (screen pixels) a tap still hits it
   var DRAG_PX = 4; // how far (screen pixels) a press may move and still be a tap
   // Radius on screen (CSS pixels) of a member point, at every zoom, on every map.
@@ -78,15 +87,16 @@
   // A point stepped to is shown in a view at most 1/FOCUS_SHARE of the world wide, so the
   // glide to it is visible even from the whole world.
   var FOCUS_SHARE = 4;
-  // The point whose box is open is drawn PICK_SHARE times its size, on top of the others, with
-  // the ring of .lmap-picked (dist/record.css), so it can be told apart among crowded points.
+  // The picked point is drawn PICK_SHARE times its size, on top of the others, with
+  // the ring of .lmap-picked (dist/components/record-page/record-page.css), so it can be told apart among crowded points.
   var PICK_SHARE = 1.8;
   var PICKED = 'lmap-picked';
-  // Pixels of the PNG per CSS pixel of the map on screen.
-  var PNG_SCALE = 2;
-  var PNG_NAME = 'lang-log-map.png';
+  // Width of the PNG in pixels, on every screen (the owner's request, 2026-11-28: a phone gave
+  // 759 x 379); the height follows the map's shape on screen.
+  var PNG_WIDTH_PX = 3000;
+  var FILE_NAME = 'lang-log-map';
   // Points are circles, or squares (<rect>) for the other members of a record's parent
-  // (tools/components/map.py). These read and change a point's centre and its radius (half the
+  // (tools/components/map.mjs). These read and change a point's centre and its radius (half the
   // side of a square), whichever shape it has.
   function isSquare(p) {
     return p.tagName.toLowerCase() === 'rect';
@@ -114,43 +124,12 @@
     if (isSquare(p)) p.setAttribute('x', +(x - pointR(p)).toFixed(2));
     else p.setAttribute('cx', x);
   }
-  // Every point a page draws: the circles, and the squares of tools/components/map.py.
+  // Every point a page draws: the circles, and the squares of tools/components/map.mjs.
   var POINTS = 'circle, .lmap-ctx rect';
 
   var manifest = null,
     manifestWait = [],
-    atlas = null,
     opened = null;
-
-  // [{id, name, url}] of Glottocodes; url is '' for a record without its own page. root is
-  // the site root relative to the page ("../../").
-  function records(ids, root) {
-    var A = window.AtlasData,
-      P = window.LineagePaths;
-    if (!A || !P)
-      return Promise.resolve(
-        ids.map(function (id) {
-          return { id: id, name: id, url: '' };
-        }),
-      );
-    if (!atlas) {
-      A.base = root + 'data/';
-      atlas = A.load().then(function (r) {
-        return P.init(r.d.nodes, r.d.roots, root).then(function () {
-          return r.d.nodes;
-        });
-      });
-      atlas.catch(function () {
-        atlas = null;
-      });
-    }
-    return atlas.then(function (nodes) {
-      return ids.map(function (id) {
-        var n = nodes[id];
-        return { id: id, name: n ? n.name : id, url: n ? root + P.url(id) : '' };
-      });
-    });
-  }
 
   function icon(d) {
     var s = el('svg', {
@@ -175,7 +154,7 @@
   var ICON_OPEN = 'M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4';
   var ICON_CLOSE = 'M3.5 3.5l9 9M12.5 3.5l-9 9';
   // The bar's symbols are drawn, not typed, so they look the same in every font and browser
-  // (the owner's request, 2026-11-23). PREV, NEXT and RESET point left or right; record.css
+  // (the owner's request, 2026-11-23). PREV, NEXT and RESET point left or right; record-page.css
   // mirrors them on right-to-left pages, as the < and > characters were mirrored there.
   var ICON_ZOOM_IN = 'M8 3v10M3 8h10';
   var ICON_ZOOM_OUT = 'M3 8h10';
@@ -184,6 +163,15 @@
   // A back arrow that turns (↩), for Reset.
   var ICON_RESET = 'M6 3L3 6l3 3M3 6h6.5a3.5 3.5 0 0 1 0 7H6';
   var ICON_DOWNLOAD = 'M8 2v8M4.5 6.5L8 10l3.5-3.5M3 13.5h10';
+  // A globe with its equator and a meridian, for the button that shows the globe.
+  var ICON_GLOBE =
+    'M8 1.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M1.5 8h13M8 1.5c-2.6 2-2.6 11 0 13M8 1.5c2.6 2 2.6 11 0 13';
+  // A map folded in three, for the same button while the globe is shown: it goes back to the
+  // flat map.
+  var ICON_MAP = 'M1.5 3.5L5.5 2l5 1.5 4-1.5v10.5l-4 1.5-5-1.5-4 1.5zM5.5 2v10.5M10.5 3.5V14';
+  function viewHash(h) {
+    return h === HASH || h === GLOBE_HASH;
+  }
 
   function loadManifest(base, done) {
     if (manifest) return done(manifest);
@@ -229,7 +217,7 @@
     var full = false,
       px = 1,
       pageW = 0;
-    // Sizes come only from the attributes tools/components/map.py writes; a map without them is not mounted.
+    // Sizes come only from the attributes tools/components/map.mjs writes; a map without them is not mounted.
     var name = svg.getAttribute('data-map');
     var base = svg.getAttribute('data-base');
     var minW = parseFloat(svg.getAttribute('data-min'));
@@ -243,6 +231,10 @@
     var view = { x: home.x, y: home.y, w: home.w, h: home.h };
     var raf = 0,
       glide = 0;
+    // The globe (dist/components/globe/globe.js), made below when the page loads its script, and
+    // whether it is shown instead of the flat map.
+    var globe = null,
+      globeOn = false;
 
     // Background: every layer three times, one world apart.
     var bg = svg.querySelector('.lmap-bg');
@@ -250,7 +242,7 @@
       bg = el('g', { 'class': 'lmap-bg' });
       svg.insertBefore(bg, svg.querySelector(':scope > use'));
     }
-    // The layers, in the order the page draws them (LAYERS in tools/components/map.py): each <use>
+    // The layers, in the order the page draws them (LAYERS in tools/components/map.mjs): each <use>
     // names its file, its layer (#sphere, #land, ...) and its class. Copies of a layer share a class.
     var layers = [],
       seen = {};
@@ -298,7 +290,7 @@
         });
       return scaled;
     }
-    // The point whose box is open (PICK_SHARE), or null. It is moved to the end of its group so
+    // The picked point (PICK_SHARE), or null. It is moved to the end of its group so
     // that it is drawn over its neighbours.
     var picked = null;
     function pick(c) {
@@ -310,6 +302,7 @@
         c.parentNode.appendChild(c);
       }
       schedule();
+      if (globeOn) globe.schedule();
     }
     var points = null;
     function allPoints() {
@@ -413,10 +406,9 @@
         Math.abs(view.w - hv.w) > 0.01 ||
         Math.abs(view.x - hv.x) > 0.01 ||
         Math.abs(view.y - hv.y) > 0.01;
-      svg.classList.toggle('lmap-moved', moved);
+      if (!globeOn) svg.classList.toggle('lmap-moved', moved);
       svg.classList.toggle('lmap-in', e < home.w - 0.01);
       updateTiles(e);
-      follow();
       svg.dispatchEvent(
         new CustomEvent('lmap:view', {
           detail: { k: k, x: view.x, y: view.y, w: view.w, h: view.h },
@@ -528,7 +520,8 @@
       schedule();
     }
     function zoomSmooth(f) {
-      glideTo(zoomed(f), STEP_MS);
+      if (globeOn) globe.zoom(f);
+      else glideTo(zoomed(f), STEP_MS);
     }
 
     function toSvg(clientX, clientY) {
@@ -545,7 +538,8 @@
     }
 
     function reset() {
-      glideTo(homeView(), GLIDE_MS);
+      if (globeOn) globe.reset();
+      else glideTo(homeView(), GLIDE_MS);
     }
 
     // Pointers: one pans (a finger too, from the start: touch-action is none on the map,
@@ -639,6 +633,7 @@
       glideTo(zoomed(e.shiftKey ? 1 / STEP : STEP, p[0], p[1]), STEP_MS);
     });
     svg.setAttribute('tabindex', '0');
+    svg.setAttribute('data-shortcut', 'map');
     svg.addEventListener('keydown', function (e) {
       var d = view.w * 0.15,
         used = true;
@@ -670,18 +665,49 @@
     var bar = document.createElement('div');
     bar.className = 'lmap-tools';
     // Every button shows an icon and carries its label for screen readers and as a tooltip.
-    function toolButton(path, text, onClick) {
+    // `shortcut` names the keyboard shortcut that presses it (dist/components/shortcuts/).
+    function toolButton(path, text, onClick, shortcut) {
       var btn = document.createElement('button');
       btn.type = 'button';
+      if (shortcut) btn.setAttribute('data-shortcut', shortcut);
       btn.appendChild(icon(path));
       btn.setAttribute('aria-label', text);
       btn.title = text;
       btn.addEventListener('click', onClick);
       return btn;
     }
+    // The Download menu: the markup of download_menu() in tools/components/download_menu.py,
+    // with one entry per format, named by its format alone (the owner's choice, 2026-11-28);
+    // both save the current view.
+    function downloadMenu() {
+      var menu = document.createElement('details');
+      menu.className = 'menu downloads';
+      var summary = document.createElement('summary');
+      summary.setAttribute('aria-label', 'Download');
+      summary.title = 'Download';
+      summary.appendChild(icon(ICON_DOWNLOAD));
+      menu.appendChild(summary);
+      var panel = document.createElement('div');
+      panel.className = 'menu-panel';
+      [
+        ['PNG', exportPNG],
+        ['SVG', exportSVG],
+      ].forEach(function (entry) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = entry[0];
+        b.addEventListener('click', function () {
+          menu.open = false;
+          entry[1]();
+        });
+        panel.appendChild(b);
+      });
+      menu.appendChild(panel);
+      return menu;
+    }
     // Two buttons in one box with a line between them, [ - | + ] and [ < | > ] (the owner's
     // requests, 2026-11-23); each half stays its own button, for the keyboard and screen
-    // readers (record.css draws the box).
+    // readers (record-page.css draws the box).
     function pair(className, first, second) {
       var box = document.createElement('span');
       box.className = className;
@@ -708,26 +734,28 @@
       );
     pair(
       'lmap-pair lmap-step',
-      toolButton(ICON_PREV, 'Previous point', function () {
-        step(-1);
-      }),
-      toolButton(ICON_NEXT, 'Next point', function () {
-        step(1);
-      }),
+      toolButton(
+        ICON_PREV,
+        'Previous point',
+        function () {
+          step(-1);
+        },
+        'previous-point',
+      ),
+      toolButton(
+        ICON_NEXT,
+        'Next point',
+        function () {
+          step(1);
+        },
+        'next-point',
+      ),
     );
-    var pngBtn = document.createElement('button');
-    pngBtn.type = 'button';
-    pngBtn.className = 'lmap-png';
-    pngBtn.appendChild(icon(ICON_DOWNLOAD));
-    pngBtn.setAttribute('aria-label', 'Download the map as PNG');
-    pngBtn.title = 'Download the map as PNG';
-    pngBtn.addEventListener('click', function () {
-      exportPNG();
-    });
-    bar.appendChild(pngBtn);
+    bar.appendChild(downloadMenu());
     var fullBtn = document.createElement('button');
     fullBtn.type = 'button';
     fullBtn.className = 'lmap-full-btn';
+    fullBtn.setAttribute('data-shortcut', 'map-view');
     bar.appendChild(fullBtn);
     function label(open) {
       var t = open ? 'Close map view' : 'Map view';
@@ -746,9 +774,84 @@
     wrap.appendChild(bar);
     // The key under the map (written by build_paths.py on record pages, filled by
     // dist/components/explorer/explorer.js on the top page) moves into the box with it, so the map view shows it
-    // too (record.css places it over the map there).
+    // too (record-page.css places it over the map there).
     var key = wrap.parentNode.querySelector(':scope > .lmap-key');
     if (key) wrap.appendChild(key);
+    // The globe: the same points on a globe, in the same box, turned on and off by its button
+    // in the bar. Its svg goes before the map's, so the bar still follows the map's svg
+    // (.lmap-moved + .lmap-tools in map.css).
+    var globeBtn = null;
+    if (window.LangLogGlobe) {
+      globe = window.LangLogGlobe.create({
+        flat: svg,
+        points: allPoints,
+        where: pointXY,
+        radius: function (c, width) {
+          var n = scaledPoints().length;
+          return pointPx(width, n) * c.__share * (c === picked ? PICK_SHARE : 1);
+        },
+        home: function () {
+          var hv = homeView();
+          return [hv.x + hv.w / 2, hv.y + hv.h / 2];
+        },
+        free: function () {
+          return full;
+        },
+        ease: ease,
+        reducedMotion: reducedMotion,
+        step: STEP,
+        glideMs: GLIDE_MS,
+        stepMs: STEP_MS,
+        changed: function () {
+          svg.classList.toggle('lmap-moved', globe.moved());
+        },
+      });
+      wrap.insertBefore(globe.svg, svg);
+      globeBtn = document.createElement('button');
+      globeBtn.type = 'button';
+      globeBtn.addEventListener('click', function () {
+        setGlobe(!globeOn);
+      });
+      globeLabel(false);
+      bar.insertBefore(globeBtn, fullBtn);
+      pointEvents(globe.svg);
+    }
+    // The button shows the view it switches to: the globe while the flat map is shown, the
+    // flat map while the globe is (the owner's request), in the same place in the bar.
+    function globeLabel(on) {
+      var t = on ? 'Map' : 'Globe';
+      globeBtn.textContent = '';
+      globeBtn.appendChild(icon(on ? ICON_MAP : ICON_GLOBE));
+      globeBtn.setAttribute('aria-label', t);
+      globeBtn.title = t;
+    }
+    // Show the globe (on) or the flat map. The globe starts at the centre of the flat map's view.
+    function setGlobe(on) {
+      if (!globe || on === globeOn) return;
+      stop();
+      unchoose();
+      globeOn = on;
+      wrap.classList.toggle('lmap-globe-on', on);
+      globeLabel(on);
+      // The keyboard shortcut that focuses the map goes to the one shown.
+      (on ? globe.svg : svg).setAttribute('data-shortcut', 'map');
+      (on ? svg : globe.svg).removeAttribute('data-shortcut');
+      if (on) globe.show(view.x + view.w / 2, view.y + view.h / 2);
+      else {
+        globe.hide();
+        draw();
+      }
+      if (full && location.hash !== (on ? GLOBE_HASH : HASH))
+        try {
+          history.replaceState(
+            history.state,
+            '',
+            location.pathname + location.search + (on ? GLOBE_HASH : HASH),
+          );
+        } catch {
+          /* keep the address as it is */
+        }
+    }
     // Each key entry that names its points becomes a button that steps through them; run
     // again by refresh() for entries a page adds later.
     function keyButtons() {
@@ -801,7 +904,7 @@
       schedule();
     }
     // The map view's buttons, key and lines keep their size on the screen when the browser
-    // zooms (dist/record.css). The scale is the window's longer side over --lmap-screen-base,
+    // zooms (dist/components/record-page/record-page.css). The scale is the window's longer side over --lmap-screen-base,
     // or 1 where the stylesheet sets no base (touch screens). --lmap-screen-grow is the part
     // above 1 (zoomed out: lengths are multiplied) and --lmap-screen-shrink the part below 1
     // (zoomed in: the boxes are shrunk with transform), so neither the browser's smallest font
@@ -827,25 +930,26 @@
       label(true);
       resize(before);
       draw();
-      if (push && location.hash !== HASH) {
+      var hash = globeOn ? GLOBE_HASH : HASH;
+      if (push && location.hash !== hash) {
         try {
-          history.pushState({ lmap: 1 }, '', location.pathname + location.search + HASH);
+          history.pushState({ lmap: 1 }, '', location.pathname + location.search + hash);
           pushed = true;
         } catch {
           /* no history entry: Back leaves the page */
         }
       }
+      var shown = globeOn ? globe.svg : svg;
       try {
-        svg.focus({ preventScroll: true });
+        shown.focus({ preventScroll: true });
       } catch {
-        svg.focus();
+        shown.focus();
       }
       window.addEventListener('resize', onResize);
     }
     function close(fromHistory) {
       if (!full) return;
       stop();
-      hidePop();
       var before = svg.getBoundingClientRect().width;
       full = false;
       if (opened === api) opened = null;
@@ -858,7 +962,7 @@
       window.removeEventListener('resize', onResize);
       resize(before);
       draw();
-      if (!fromHistory && location.hash === HASH) {
+      if (!fromHistory && viewHash(location.hash)) {
         // Leave the entry the map view added, or drop the mark from an address that came with it.
         if (pushed) history.back();
         else
@@ -884,35 +988,43 @@
     });
 
     // Taps on points: a tap (or click) that did not end a drag picks the nearest circle with
-    // data-g within TAP_PX on screen (points are only a few pixels wide) and shows the box
-    // of its records next to the tap; a tap elsewhere, Escape, closing the map view or new
-    // points (refresh()) hide it. The same on the record maps and the top page's map view.
-    // While it is open, the box moves with its point whenever the view changes (follow()),
-    // and is out of sight while the point is outside the map.
-    var root = base.replace(/map\/$/, '');
-    var pop = null,
-      popAt = null,
-      downAt = null,
+    // data-g within TAP_PX on screen (points are only a few pixels wide), and the map tells the
+    // page which records it stands for (lmap:pick, detail.ids), so the list under the map shows
+    // them (the owner's choice, in place of a box or a drawer over the map). A tap elsewhere or
+    // new points (refresh()) drop the pick, with an empty list. The same on the record maps
+    // and the top page's map.
+    var downAt = null,
       tapAt = null;
-    // Each tap gets a number; a box whose names arrive after a newer tap or after hidePop()
-    // is dropped.
-    var popTap = 0;
-    function hidePop() {
-      popTap++;
-      popAt = null;
-      pick(null);
-      if (pop) pop.hidden = true;
+    function announce(ids) {
+      svg.dispatchEvent(new CustomEvent('lmap:pick', { bubbles: true, detail: { ids: ids } }));
     }
-    // The centre of a point on screen.
-    function onScreen(c) {
-      var r = c.getBoundingClientRect();
-      return [r.left + r.width / 2, r.top + r.height / 2];
+    function choose(c) {
+      if (c === picked) return;
+      pick(c);
+      announce(c.getAttribute('data-g').split(' ').filter(Boolean));
+    }
+    function unchoose() {
+      if (!picked) return;
+      pick(null);
+      announce([]);
     }
     function nearest(clientX, clientY) {
-      var p = toSvg(clientX, clientY),
+      var cs = svg.querySelectorAll('circle[data-g], .lmap-ctx rect[data-g]'),
         best = null,
         bd = Infinity;
-      var cs = svg.querySelectorAll('circle[data-g], .lmap-ctx rect[data-g]');
+      if (globeOn) {
+        for (var g = 0; g < cs.length; g++) {
+          var q = globe.place(cs[g]);
+          if (!q) continue;
+          var dq = Math.hypot(q[0] - clientX, q[1] - clientY);
+          if (dq <= Math.max(TAP_PX, q[2] + 4) && dq < bd) {
+            bd = dq;
+            best = cs[g];
+          }
+        }
+        return best;
+      }
+      var p = toSvg(clientX, clientY);
       for (var i = 0; i < cs.length; i++) {
         var c = cs[i],
           xy = pointXY(c),
@@ -927,95 +1039,30 @@
       }
       return best;
     }
-    // The box opens only once the records' names have loaded (records() fetches the atlas
-    // data on the first tap), so it never shows the bare ids of data-g in the meantime.
-    function showPop(c, clientX, clientY) {
-      var ids = c.getAttribute('data-g').split(' ').filter(Boolean);
-      hidePop();
-      var tap = popTap;
-      records(ids, root).then(
-        function (rs) {
-          if (tap !== popTap) return;
-          if (!pop) {
-            pop = document.createElement('div');
-            pop.className = 'lmap-pop';
-            pop.setAttribute('role', 'dialog');
-            pop.setAttribute('aria-label', 'Records at this point');
-            host.appendChild(pop);
-          }
-          pop.textContent = '';
-          var list = document.createElement('ul');
-          list.className = 'notranslate';
-          rs.forEach(function (r) {
-            var li = document.createElement('li');
-            var a = document.createElement(r.url ? 'a' : 'span');
-            a.textContent = r.name;
-            if (r.url) a.href = r.url;
-            li.appendChild(a);
-            list.appendChild(li);
-          });
-          pop.appendChild(list);
-          var x = document.createElement('button');
-          x.type = 'button';
-          x.className = 'lmap-pop-close';
-          x.setAttribute('aria-label', 'Close');
-          x.appendChild(icon(ICON_CLOSE));
-          x.addEventListener('click', function () {
-            hidePop();
-            svg.focus();
-          });
-          pop.appendChild(x);
-          pop.hidden = false;
-          pick(c);
-          // The box keeps the distance from its point that the tap had.
-          var xy = onScreen(c);
-          popAt = { point: c, dx: clientX - xy[0], dy: clientY - xy[1] };
-          follow();
-        },
-        function () {},
-      );
+    // Taps work alike on the flat map and on the globe (pointEvents() below).
+    pointEvents(svg);
+    function pointEvents(surface) {
+      // Where the finger or pointer went down and came up decides, not the click: phone
+      // browsers move a tap's click towards the nearest element they think it meant.
+      surface.addEventListener('pointerdown', function (e) {
+        downAt = [e.clientX, e.clientY];
+        tapAt = null;
+      });
+      surface.addEventListener('pointerup', function (e) {
+        // A press that moved more than DRAG_PX was a drag, not a tap.
+        var moved = downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > DRAG_PX;
+        tapAt = downAt && !moved ? downAt : null;
+        downAt = null;
+      });
+      surface.addEventListener('click', function () {
+        var at = tapAt;
+        tapAt = null;
+        if (!at) return;
+        var c = nearest(at[0], at[1]);
+        if (c) choose(c);
+        else unchoose();
+      });
     }
-
-    function place(clientX, clientY) {
-      var b = host.getBoundingClientRect();
-      var x = Math.min(clientX - b.left + 10, b.width - pop.offsetWidth - 8);
-      var y = Math.min(clientY - b.top + 10, b.height - pop.offsetHeight - 8);
-      pop.style.left = Math.max(8, x) + 'px';
-      pop.style.top = Math.max(8, y) + 'px';
-    }
-    // Runs after every change of the view (draw()): the open box goes next to its point
-    // again, which draw() may have moved to another copy of the world.
-    function follow() {
-      if (!popAt) return;
-      var xy = onScreen(popAt.point),
-        r = svg.getBoundingClientRect(),
-        inside = xy[0] >= r.left && xy[0] <= r.right && xy[1] >= r.top && xy[1] <= r.bottom;
-      pop.style.visibility = inside ? '' : 'hidden';
-      if (inside) place(xy[0] + popAt.dx, xy[1] + popAt.dy);
-    }
-    // Where the finger or pointer went down and came up decides, not the click: phone
-    // browsers move a tap's click towards the nearest element they think it meant.
-    svg.addEventListener('pointerdown', function (e) {
-      downAt = [e.clientX, e.clientY];
-      tapAt = null;
-    });
-    svg.addEventListener('pointerup', function (e) {
-      // A press that moved more than DRAG_PX was a drag, not a tap.
-      var moved = downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > DRAG_PX;
-      tapAt = downAt && !moved ? downAt : null;
-      downAt = null;
-    });
-    svg.addEventListener('click', function () {
-      var at = tapAt;
-      tapAt = null;
-      if (!at) return;
-      var c = nearest(at[0], at[1]);
-      if (c) showPop(c, at[0], at[1]);
-      else hidePop();
-    });
-    svg.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !full) hidePop();
-    });
 
     // Stepping through points: group is the points the < and > buttons go through, west to
     // east (all points until a key or legend entry chooses some), at the index of the last one.
@@ -1034,7 +1081,12 @@
         });
     }
     function focusPoint(c) {
-      hidePop();
+      if (globeOn) {
+        globe.turnTo(c, function () {
+          choose(c);
+        });
+        return;
+      }
       allPoints();
       var w = lim(Math.min(view.w, W / FOCUS_SHARE)),
         x0 = c.__x0 === undefined ? pointXY(c)[0] : c.__x0,
@@ -1042,8 +1094,7 @@
         x = x0 + W * Math.round((cx - x0) / W),
         y = pointXY(c)[1];
       glideTo({ x: x - w / 2, y: y - w / aspect / 2, w: w }, GLIDE_MS, function () {
-        var xy = onScreen(c);
-        showPop(c, xy[0], xy[1]);
+        choose(c);
       });
     }
     function step(d) {
@@ -1065,7 +1116,7 @@
     // points, painted on a canvas with the colours and line widths the page's CSS gives them.
     // A line with non-scaling-stroke (in the CSS, or written on a map file's path) keeps its
     // width on screen, as on the map; any other line is as wide in the units of the map as the
-    // SVG draws it. Every point's outline is non-scaling (dist/record.css).
+    // SVG draws it. Every point's outline is non-scaling (dist/components/record-page/record-page.css).
     var files = {};
     function mapFile(href) {
       if (!files[href])
@@ -1084,96 +1135,206 @@
       var n = parseFloat(v);
       return isNaN(n) ? 1 : n;
     }
-    // own is the drawn element (a map file's path or a point); a fill, stroke or vector-effect
-    // written on it wins over the CSS, as in the SVG.
-    function paint(ctx, shape, own, cs, k, opacity) {
-      var fill = own.getAttribute('fill') === 'none' ? 'none' : cs.fill,
-        stroke = own.getAttribute('stroke') === 'none' ? 'none' : cs.stroke,
-        sw = parseFloat(cs.strokeWidth) || 0;
-      // k turns screen pixels into units of the map; a scaling line is in those units already.
-      if ((own.getAttribute('vector-effect') || cs.vectorEffect) !== 'non-scaling-stroke') k = 1;
-      ctx.globalAlpha = opacity * share(cs.fillOpacity);
-      if (fill && fill !== 'none') {
-        ctx.fillStyle = fill;
-        ctx.fill(shape);
-      }
-      ctx.globalAlpha = opacity;
-      if (stroke && stroke !== 'none' && sw > 0) {
-        ctx.strokeStyle = stroke;
-        ctx.lineWidth = sw * k;
-        var dash = cs.strokeDasharray;
-        ctx.setLineDash(
-          dash && dash !== 'none'
-            ? dash.split(/[ ,]+/).map(function (v) {
-                return parseFloat(v) * k;
-              })
-            : [],
-        );
-        ctx.stroke(shape);
-      }
-    }
-    function exportPNG() {
-      var box = svg.getBoundingClientRect();
-      if (!box.width || !box.height) return;
-      var canvas = document.createElement('canvas');
-      canvas.width = Math.round(box.width * PNG_SCALE);
-      canvas.height = Math.round(box.height * PNG_SCALE);
-      var ctx = canvas.getContext('2d');
-      // preserveAspectRatio meet: the view, centred, as large as fits.
-      var s = Math.min(canvas.width / view.w, canvas.height / view.h),
-        ox = (canvas.width - view.w * s) / 2 - view.x * s,
-        oy = (canvas.height - view.h * s) / 2 - view.y * s;
-      // One CSS pixel of line width in the units of the map.
-      var k = PNG_SCALE / s;
+    // The map as it is on screen, in the units of the map: the background colour and every
+    // shape drawn (land and borders from the map files, then the points), each with the
+    // colours, lines and opacity its CSS gives it. The mark of the picked point is left out.
+    // On the globe: its sea, land and borders, in the pixels of the globe's svg.
+    function scene() {
+      if (globeOn)
+        return Promise.resolve(
+          globe.layers().map(function (p) {
+            return look(p, getComputedStyle(p), p.getAttribute('d') || '', 0, 1);
+          }),
+        ).then(withPoints);
       var uses = Array.prototype.filter.call(svg.querySelectorAll('.lmap-bg use'), function (u) {
         return getComputedStyle(u).display !== 'none' && !u.closest('[style*="display: none"]');
       });
-      Promise.all(
+      return Promise.all(
         uses.map(function (u) {
           return mapFile(u.getAttribute('href').split('#')[0]);
         }),
       )
         .then(function (docs) {
-          ctx.fillStyle = getComputedStyle(svg).backgroundColor;
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          var shapes = [];
           uses.forEach(function (u, i) {
             var own = docs[i].getElementById(u.getAttribute('href').split('#')[1]);
             if (!own || !own.getAttribute('d')) return;
-            ctx.setTransform(s, 0, 0, s, ox + (parseFloat(u.getAttribute('x')) || 0) * s, oy);
-            paint(ctx, new Path2D(own.getAttribute('d')), own, getComputedStyle(u), k, 1);
+            shapes.push(
+              look(
+                own,
+                getComputedStyle(u),
+                own.getAttribute('d'),
+                parseFloat(u.getAttribute('x')) || 0,
+                1,
+              ),
+            );
           });
-          // The PNG leaves out the box, and so the mark of its point too.
-          var was = picked;
-          pick(null);
-          draw();
-          Array.prototype.forEach.call(svg.querySelectorAll(POINTS), function (c) {
-            if (c.closest('.lmap-inset')) return;
-            var cs = getComputedStyle(c);
-            if (cs.display === 'none') return;
-            var xy = pointXY(c),
-              r = pointR(c),
-              shape = new Path2D();
-            if (isSquare(c)) shape.rect(xy[0] - r, xy[1] - r, 2 * r, 2 * r);
-            else shape.arc(xy[0], xy[1], r, 0, 2 * Math.PI);
-            ctx.setTransform(s, 0, 0, s, ox, oy);
-            paint(ctx, shape, c, cs, k, share(cs.opacity));
+          return shapes;
+        })
+        .then(withPoints);
+    }
+    // The points as drawn, without the mark of the picked point.
+    function withPoints(shapes) {
+      var shown = globeOn ? globe.svg : svg;
+      var redraw = globeOn ? globe.draw : draw;
+      var was = picked;
+      pick(null);
+      redraw();
+      Array.prototype.forEach.call(shown.querySelectorAll(POINTS), function (c) {
+        if (c.closest('.lmap-inset')) return;
+        var cs = getComputedStyle(c);
+        if (cs.display === 'none') return;
+        var xy = pointXY(c),
+          r = pointR(c),
+          d = isSquare(c)
+            ? 'M' + (xy[0] - r) + ' ' + (xy[1] - r) + 'h' + 2 * r + 'v' + 2 * r + 'h' + -2 * r + 'Z'
+            : 'M' +
+              (xy[0] - r) +
+              ' ' +
+              xy[1] +
+              'a' +
+              r +
+              ' ' +
+              r +
+              ' 0 1 0 ' +
+              2 * r +
+              ' 0' +
+              'a' +
+              r +
+              ' ' +
+              r +
+              ' 0 1 0 ' +
+              -2 * r +
+              ' 0Z';
+        shapes.push(look(c, cs, d, 0, share(cs.opacity)));
+      });
+      if (was && was.isConnected) {
+        pick(was);
+        redraw();
+      }
+      return { background: getComputedStyle(shown).backgroundColor, shapes: shapes };
+    }
+    // One shape of scene(): own is the drawn element (a map file's path or a point); a fill,
+    // stroke or vector-effect written on it wins over the CSS, as in the SVG. A line that does
+    // not scale (fixed) is in CSS pixels; the others are in units of the map.
+    function look(own, cs, d, dx, opacity) {
+      return {
+        d: d,
+        dx: dx,
+        fill: own.getAttribute('fill') === 'none' ? 'none' : cs.fill,
+        fillOpacity: share(cs.fillOpacity),
+        stroke: own.getAttribute('stroke') === 'none' ? 'none' : cs.stroke,
+        width: parseFloat(cs.strokeWidth) || 0,
+        fixed: (own.getAttribute('vector-effect') || cs.vectorEffect) === 'non-scaling-stroke',
+        opacity: opacity,
+      };
+    }
+    // The size of the map on screen, in CSS pixels, or null while it has none.
+    function screenBox() {
+      var box = svg.getBoundingClientRect();
+      return box.width && box.height ? box : null;
+    }
+    // The view of the map shown: the flat map's, or the globe's.
+    function shownView() {
+      return globeOn ? globe.view() : view;
+    }
+    function save(blob, ext) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = FILE_NAME + '.' + ext;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () {
+        URL.revokeObjectURL(a.href);
+      });
+    }
+    function exportPNG() {
+      var box = screenBox();
+      if (!box) return;
+      var px = PNG_WIDTH_PX / box.width; // pixels of the PNG per CSS pixel on screen
+      var canvas = document.createElement('canvas');
+      canvas.width = PNG_WIDTH_PX;
+      canvas.height = Math.round(box.height * px);
+      var ctx = canvas.getContext('2d');
+      var view = shownView();
+      // preserveAspectRatio meet: the view, centred, as large as fits.
+      var s = Math.min(canvas.width / view.w, canvas.height / view.h),
+        ox = (canvas.width - view.w * s) / 2 - view.x * s,
+        oy = (canvas.height - view.h * s) / 2 - view.y * s;
+      scene()
+        .then(function (m) {
+          ctx.fillStyle = m.background;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          m.shapes.forEach(function (p) {
+            // k turns CSS pixels of a fixed line into units of the map.
+            var k = p.fixed ? px / s : 1;
+            ctx.setTransform(s, 0, 0, s, ox + p.dx * s, oy);
+            var shape = new Path2D(p.d);
+            ctx.globalAlpha = p.opacity * p.fillOpacity;
+            if (p.fill && p.fill !== 'none') {
+              ctx.fillStyle = p.fill;
+              ctx.fill(shape);
+            }
+            ctx.globalAlpha = p.opacity;
+            if (p.stroke && p.stroke !== 'none' && p.width > 0) {
+              ctx.strokeStyle = p.stroke;
+              ctx.lineWidth = p.width * k;
+              ctx.stroke(shape);
+            }
           });
-          if (was && was.isConnected) {
-            pick(was);
-            draw();
-          }
           canvas.toBlob(function (blob) {
-            if (!blob) return;
-            var a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = PNG_NAME;
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(function () {
-              URL.revokeObjectURL(a.href);
-            });
+            if (blob) save(blob, 'png');
           }, 'image/png');
+        })
+        .catch(function () {});
+    }
+    // The SVG has the size of the map on screen and its view, so fixed lines keep their width
+    // in CSS pixels (vector-effect), and it can be enlarged without loss.
+    function exportSVG() {
+      var box = screenBox();
+      if (!box) return;
+      var view = shownView();
+      scene()
+        .then(function (m) {
+          var NS = 'http://www.w3.org/2000/svg';
+          var doc = document.implementation.createDocument(NS, 'svg', null);
+          var root = doc.documentElement;
+          function attrs(e, a) {
+            Object.keys(a).forEach(function (n) {
+              e.setAttribute(n, a[n]);
+            });
+            return e;
+          }
+          attrs(root, {
+            viewBox: [view.x, view.y, view.w, view.h].join(' '),
+            width: Math.round(box.width),
+            height: Math.round(box.height),
+          });
+          root.appendChild(
+            attrs(doc.createElementNS(NS, 'rect'), {
+              x: view.x,
+              y: view.y,
+              width: view.w,
+              height: view.h,
+              fill: m.background,
+            }),
+          );
+          m.shapes.forEach(function (p) {
+            var e = attrs(doc.createElementNS(NS, 'path'), {
+              d: p.d,
+              fill: p.fill || 'none',
+              stroke: p.width > 0 && p.stroke ? p.stroke : 'none',
+            });
+            if (p.dx) e.setAttribute('transform', 'translate(' + p.dx + ' 0)');
+            if (p.fillOpacity !== 1) e.setAttribute('fill-opacity', p.fillOpacity);
+            if (p.opacity !== 1) e.setAttribute('opacity', p.opacity);
+            if (p.width > 0) e.setAttribute('stroke-width', p.width);
+            if (p.fixed) e.setAttribute('vector-effect', 'non-scaling-stroke');
+            root.appendChild(e);
+          });
+          var text = new XMLSerializer().serializeToString(doc);
+          save(new Blob([text], { type: 'image/svg+xml' }), 'svg');
         })
         .catch(function () {});
     }
@@ -1182,7 +1343,9 @@
       svg: svg,
       zoom: zoom,
       reset: reset,
-      open: function () {
+      // globe: show the globe (true) or the flat map (false) as the view opens.
+      open: function (asGlobe) {
+        if (asGlobe !== undefined) setGlobe(asGlobe);
         openView(true);
       },
       close: close,
@@ -1190,15 +1353,16 @@
         return full;
       },
       refresh: function () {
-        // The points changed: a box for a point that may be gone is closed, and stepping
+        // The points changed: the pick of a point that may be gone is dropped, and stepping
         // starts again from all points.
-        hidePop();
+        unchoose();
         points = null;
         scaled = null;
         group = null;
         keyButtons();
         at = -1;
         schedule();
+        if (globeOn) globe.refresh();
       },
       showGroup: showGroup,
       view: function () {
@@ -1209,17 +1373,20 @@
     // The size of the points depends on the width of the map on screen (pointPx()).
     window.addEventListener('resize', schedule);
     schedule();
-    // An address with #map-view opens the first map in the map view.
-    if (location.hash === HASH && !opened) openView(false);
+    // An address with #map-view opens the first map in the map view, with #globe-view as a globe.
+    if (viewHash(location.hash) && !opened) {
+      if (location.hash === GLOBE_HASH) setGlobe(true);
+      openView(false);
+    }
     return api;
   }
 
   // Back and Forward move between the page and its map view.
   window.addEventListener('popstate', function () {
-    if (location.hash === HASH) {
+    if (viewHash(location.hash)) {
       if (!opened) {
-        var s = document.querySelector('svg.lmap');
-        if (s && s.__lmap) s.__lmap.open();
+        var s = document.querySelector('svg.lmap[data-map]');
+        if (s && s.__lmap) s.__lmap.open(location.hash === GLOBE_HASH);
       }
     } else if (opened) opened.close(true);
   });
@@ -1231,6 +1398,8 @@
   function all() {
     Array.prototype.forEach.call(document.querySelectorAll('svg.lmap[data-map]'), mount);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', all);
-  else all();
+  // Scripts are deferred (tools/components/__init__.py), so they run before DOMContentLoaded,
+  // after the whole page is parsed; start together with the other scripts' DOMContentLoaded work.
+  if (document.readyState === 'complete') all();
+  else document.addEventListener('DOMContentLoaded', all);
 })();
