@@ -56,6 +56,7 @@ STYLES = [
     "source-switch",
     "site-icon",
     "symbol",
+    "data-flow",
     "conditions-panel",
     "list-view",
     "shortcuts",

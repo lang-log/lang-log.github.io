@@ -59,7 +59,7 @@
   var LOAD_WAIT = 3000;
   // Content hashes of i18n/<code>.js, filled in by tools/version_assets.py in CI so a
   // browser never uses an old cached dictionary.
-  var VERSIONS = {'ar': '7df78b7569', 'de': 'd53bba5508', 'es': '3f9d2ca95e', 'fa': '9426dfdef3', 'fr': 'a4d0db2947', 'hi': '6cd7dcc725', 'id': '7f095bf7dc', 'it': '7ffde27bbb', 'ko': '3d70b68c41', 'nl': 'c0bbc1d9fd', 'pl': '8d436cdb36', 'pt': 'ef03218f0a', 'ru': '9da857362d', 'th': 'af9daa8a96', 'tr': 'fee9f6a14c', 'uk': '466a7de3b5', 'vi': 'dfcd929da5', 'zh-Hans': 'b240168104', 'zh-Hant': '08bc7c0e55'};
+  var VERSIONS = {};
   var script = document.currentScript;
   // The site root: this script is at components/language-menu/ under it.
   var BASE = script && script.src ? script.src.replace(/components\/[^/]*\/[^/]*$/, '') : '';
